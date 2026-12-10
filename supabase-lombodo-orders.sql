@@ -33,5 +33,7 @@ create policy "Logged-in users can update orders"
   on public.lombodo_orders for update to authenticated using (true) with check (true);
 
 -- Table-level grants (required in addition to RLS policies).
-grant insert on public.lombodo_orders to anon;
+-- Note: anon needs SELECT too, because the shop's insert returns the created row;
+-- RLS has no select policy for anon, so anonymous users still cannot read any order.
+grant select, insert on public.lombodo_orders to anon;
 grant select, update on public.lombodo_orders to authenticated;
