@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>الأونسوبل الرجالي المخملي — 9500 دج | لومبودو</title>
-<meta name="description" content="أونسوبل رجالي مخملي مضلع — قميص بأزرار + بنطلون، 100% قطن. 9500 دج، الدفع عند الاستلام، التوصيل لـ 58 ولاية.">
+<meta name="description" content="أونسوبل رجالي مخملي مضلع — قميص بأزرار + بنطلون، 100% قطن. 9500 دج، الدفع عند الاستلام، التوصيل لـ 58 ولاية. اطلب مباشرة من هنا.">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: #141414; color: #f2ede4; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; text-align: center; }
@@ -15,12 +15,25 @@ h1 { font-size: 28px; line-height: 1.4; margin: 8px 0 4px; }
 img.hero { width: 100%; max-width: 480px; border-radius: 12px; display: block; margin: 0 auto 16px; }
 .price { font-size: 40px; font-weight: 800; color: #c9a227; line-height: 1.2; }
 .price small { font-size: 18px; font-weight: 400; color: #b8b0a2; }
-.cta { display: block; background: #c9a227; color: #141414; font-size: 20px; font-weight: 800; text-decoration: none; padding: 14px 20px; border-radius: 10px; margin: 18px 0 8px; }
-.cta small { display: block; font-size: 14px; font-weight: 400; }
-.points { list-style: none; margin: 16px 0; font-size: 16px; }
+.points { list-style: none; margin: 14px 0; font-size: 16px; }
 .points li { padding: 5px 0; border-bottom: 1px solid #2a2a2a; }
 .points li:last-child { border-bottom: 0; }
-.note { color: #b8b0a2; font-size: 14px; }
+form { text-align: right; background: #1d1d1d; border: 1px solid #2a2a2a; border-radius: 12px; padding: 18px 16px; margin-top: 18px; }
+form h2 { text-align: center; font-size: 20px; margin-bottom: 12px; }
+label { display: block; font-size: 15px; margin: 10px 0 4px; }
+input, select { width: 100%; padding: 11px 12px; font-size: 16px; font-family: inherit; color: #f2ede4; background: #141414; border: 1px solid #3a3a3a; border-radius: 8px; }
+input:focus, select:focus { outline: 2px solid #c9a227; border-color: #c9a227; }
+.chooser-label { display: block; font-size: 15px; margin: 10px 0 6px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { background: #141414; color: #f2ede4; border: 1px solid #3a3a3a; border-radius: 8px; padding: 8px 14px; font-size: 15px; font-family: inherit; cursor: pointer; }
+.opt.selected { background: #c9a227; color: #141414; border-color: #c9a227; font-weight: 700; }
+.total { text-align: center; font-size: 18px; margin: 14px 0 4px; }
+.total strong { color: #c9a227; font-size: 24px; }
+.muted { color: #b8b0a2; font-size: 13px; }
+button.submit { display: block; width: 100%; background: #c9a227; color: #141414; font-size: 19px; font-weight: 800; font-family: inherit; border: 0; border-radius: 10px; padding: 14px; margin-top: 14px; cursor: pointer; }
+button.submit:disabled { opacity: .6; cursor: wait; }
+#order-status { text-align: center; margin-top: 10px; }
+.notes { text-align: center; color: #b8b0a2; font-size: 13px; margin-top: 10px; }
 .foot { margin-top: 22px; font-size: 13px; color: #8a8378; }
 .foot a { color: #c9a227; text-decoration: none; }
 </style>
@@ -32,15 +45,130 @@ img.hero { width: 100%; max-width: 480px; border-radius: 12px; display: block; m
   <p class="sub">قميص بأزرار + بنطلون — 100% قطن — مريح للاستعمال اليومي</p>
   <img class="hero" src="assets/landing-hero.jpg" alt="الأونسوبل الرجالي المخملي المضلع — أسود" width="480" height="853" loading="eager">
   <p class="price">9500 <small>دج</small></p>
-  <a class="cta" href="boutique.html">اطلب الآن<small>الدفع عند الاستلام</small></a>
   <ul class="points">
     <li>الدفع عند الاستلام — لا تدفع شيئًا قبل وصول طلبك</li>
     <li>التوصيل لـ 58 ولاية — للمنزل أو للمكتب</li>
     <li>المقاسات: S — M — L &nbsp;•&nbsp; 8 ألوان</li>
     <li>نتصل بك هاتفيًا لتأكيد الطلب قبل الشحن</li>
   </ul>
-  <p class="note">تأكد من مقاسك قبل الطلب، فلا استبدال بسبب خطأ في المقاس.</p>
+
+  <form id="order-form">
+    <h2>اطلب الآن — الدفع عند الاستلام</h2>
+    <span class="chooser-label">اللون:</span>
+    <div class="opts" id="color-opts"></div>
+    <span class="chooser-label">المقاس:</span>
+    <div class="opts" id="size-opts"></div>
+    <label>الاسم الكامل
+      <input type="text" id="f-name" required placeholder="مثال: محمد بن أحمد">
+    </label>
+    <label>رقم الهاتف
+      <input type="tel" id="f-phone" required pattern="[0-9+ ]{9,15}" placeholder="مثال: 0550123456">
+    </label>
+    <label>الولاية
+      <select id="f-wilaya" required>
+        <option value="" selected>— اختر ولايتك —</option>
+      </select>
+    </label>
+    <label>البلدية والعنوان
+      <input type="text" id="f-address" required placeholder="البلدية، الحي، الشارع...">
+    </label>
+    <label>طريقة التوصيل
+      <select id="f-delivery" required>
+        <option value="توصيل للمنزل">توصيل للمنزل</option>
+        <option value="مكتب (stopdesk)">مكتب (stopdesk)</option>
+      </select>
+    </label>
+    <label>الكمية
+      <select id="f-qty">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+    </label>
+    <p class="total">المجموع: <strong id="total-show">9500 دج</strong> <span class="muted">+ أجرة التوصيل حسب الولاية، تُدفع عند الاستلام</span></p>
+    <button type="submit" class="submit" id="submit-btn">أكّد الطلب — الدفع عند الاستلام</button>
+    <p id="order-status" class="muted"></p>
+    <p class="notes">تأكد من مقاسك قبل الطلب، فلا استبدال بسبب خطأ في المقاس.</p>
+  </form>
+
   <p class="foot">لومبودو — وهران، الجزائر &nbsp;•&nbsp; <a href="https://www.facebook.com/lambada.shoes">فيسبوك</a> &nbsp;•&nbsp; <a href="index.html">الموقع الرئيسي</a></p>
 </div>
+
+<script>
+var PRICE = 9500;
+var PRODUCT = 'أونسوبل رجالي مخملي مضلع — LOMBODO';
+var COLORS = ['أسود','بيج غامق','بني','بيج فاتح','كريمي','أزرق رمادي','رمادي أخضر فاتح','أبيض'];
+var SIZES = ['S','M','L'];
+var WILAYAS = ["01 — أدرار","02 — الشلف","03 — الأغواط","04 — أم البواقي","05 — باتنة","06 — بجاية","07 — بسكرة","08 — بشار","09 — البليدة","10 — البويرة","11 — تمنراست","12 — تبسة","13 — تلمسان","14 — تيارت","15 — تيزي وزو","16 — الجزائر","17 — الجلفة","18 — جيجل","19 — سطيف","20 — سعيدة","21 — سكيكدة","22 — سيدي بلعباس","23 — عنابة","24 — قالمة","25 — قسنطينة","26 — المدية","27 — مستغانم","28 — المسيلة","29 — معسكر","30 — ورقلة","31 — وهران","32 — البيض","33 — إليزي","34 — برج بوعريريج","35 — بومرداس","36 — الطارف","37 — تندوف","38 — تيسمسيلت","39 — الوادي","40 — خنشلة","41 — سوق أهراس","42 — تيبازة","43 — ميلة","44 — عين الدفلى","45 — النعامة","46 — عين تموشنت","47 — غرداية","48 — غليزان","49 — تيميمون","50 — برج باجي مختار","51 — أولاد جلال","52 — بني عباس","53 — عين صالح","54 — عين قزام","55 — تقرت","56 — جانت","57 — المغير","58 — المنيعة"];
+var SB_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co/rest/v1/lombodo_orders';
+var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
+var state = { color: COLORS[0], size: 'M', qty: 1 };
+
+function buildOpts(id, items, key) {
+  var box = document.getElementById(id);
+  items.forEach(function (v) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt' + (state[key] === v ? ' selected' : '');
+    b.textContent = v;
+    b.addEventListener('click', function () {
+      state[key] = v;
+      box.querySelectorAll('.opt').forEach(function (x) { x.classList.remove('selected'); });
+      b.classList.add('selected');
+    });
+    box.appendChild(b);
+  });
+}
+buildOpts('color-opts', COLORS, 'color');
+buildOpts('size-opts', SIZES, 'size');
+var wsel = document.getElementById('f-wilaya');
+WILAYAS.forEach(function (w) {
+  var o = document.createElement('option');
+  o.value = w; o.textContent = w;
+  wsel.appendChild(o);
+});
+document.getElementById('f-qty').addEventListener('change', function (e) {
+  state.qty = parseInt(e.target.value, 10) || 1;
+  document.getElementById('total-show').textContent = String(PRICE * state.qty) + ' دج';
+});
+document.getElementById('order-form').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  var status = document.getElementById('order-status');
+  var btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  status.textContent = 'جارٍ إرسال طلبك…';
+  try {
+    var res = await fetch(SB_URL, {
+      method: 'POST',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + SB_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({
+        customer_name: document.getElementById('f-name').value.trim(),
+        phone: document.getElementById('f-phone').value.trim(),
+        wilaya: document.getElementById('f-wilaya').value,
+        address: document.getElementById('f-address').value.trim(),
+        delivery_method: document.getElementById('f-delivery').value,
+        product: PRODUCT,
+        color: state.color,
+        size: state.size,
+        quantity: state.qty,
+        total_dzd: PRICE * state.qty,
+        status: 'new'
+      })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    window.location.href = 'thanks.html';
+  } catch (err) {
+    status.textContent = 'تعذّر إرسال الطلب. تحقق من الاتصال وحاول مجددًا.';
+    btn.disabled = false;
+  }
+});
+</script>
 </body>
 </html>
