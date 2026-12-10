@@ -1,5 +1,5 @@
 -- Lombodo orders table — run once in the Supabase SQL Editor
--- Project: bbonxeokapbepmnndcbl (same project as lambadadz.com)
+-- Project: ktnbihzblxlwmvihjsfc (new "lombodo" project, org "Lombodo")
 -- Dashboard → SQL Editor → New query → paste → Run
 
 create table if not exists public.lombodo_orders (
@@ -31,3 +31,7 @@ create policy "Logged-in users can read orders"
 -- Only logged-in users can change an order's status.
 create policy "Logged-in users can update orders"
   on public.lombodo_orders for update to authenticated using (true) with check (true);
+
+-- Table-level grants (required in addition to RLS policies).
+grant insert on public.lombodo_orders to anon;
+grant select, update on public.lombodo_orders to authenticated;

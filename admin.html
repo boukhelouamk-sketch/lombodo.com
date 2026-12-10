@@ -25,11 +25,11 @@
 <main>
   <section class="section admin">
     <h2>لوحة إدارة المتجر</h2>
-    <p class="lead">الطلبات تصل هنا مباشرة — سجّل دخولك بنفس حساب lambadadz.com.</p>
+    <p class="lead">الطلبات تصل هنا مباشرة — سجّل دخولك بحساب إدارة لومبودو.</p>
 
     <div id="auth-box" class="admin-card">
       <h3>تسجيل الدخول</h3>
-      <p>ادخل بنفس الإيميل وكلمة السر اللذين تستعملهما في lambadadz.com/auth.</p>
+      <p>ادخل بالإيميل وكلمة السر الخاصين بإدارة لومبودو.</p>
       <form id="login-form">
         <label>الإيميل
           <input id="login-email" type="email" required placeholder="el.lambada@gmail.com" autocomplete="username">
@@ -88,8 +88,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = 'https://bbonxeokapbepmnndcbl.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJib254ZW9rYXBiZXBtbm5kY2JsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc2NjY0NjAsImV4cCI6MjA4MzI0MjQ2MH0.Hx9DmeCTUYRPN2nIONYMUtfOwq0lqvky-s7U39Kr3ZU';
+const SUPABASE_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const STATUS_LABELS = { new: 'جديد', confirmed: 'مؤكد', shipped: 'تم الشحن', delivered: 'تم التوصيل', cancelled: 'ملغي' };
 
