@@ -8,7 +8,7 @@
 <link rel="preload" as="image" href="assets/landing-hero.jpg">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: #141414; color: #f2ede4; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; text-align: center; }
+body { background: #141414; color: #f2ede4; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; text-align: center; padding-bottom: 84px; }
 .wrap { max-width: 620px; margin: 0 auto; padding: 20px 16px 32px; }
 .brand { color: #c9a227; font-size: 15px; letter-spacing: 2px; margin-bottom: 6px; }
 h1 { font-size: 28px; line-height: 1.4; margin: 8px 0 4px; }
@@ -45,6 +45,11 @@ table.size-guide th { background: #141414; color: #c9a227; }
 .size-tip { color: #b8b0a2; font-size: 13px; text-align: center; margin: 4px 0 6px; }
 .foot { margin-top: 22px; font-size: 13px; color: #8a8378; }
 .foot a { color: #c9a227; text-decoration: underline; }
+.sticky-order { position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: #1d1d1d; border-top: 1px solid #c9a227; box-shadow: 0 -4px 16px rgba(0,0,0,.4); }
+.sticky-order-inner { max-width: 620px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+.sticky-price { color: #fff; font-weight: 800; font-size: 18px; line-height: 1.3; white-space: nowrap; }
+.sticky-price small { display: block; color: #b8b0a2; font-size: 12px; font-weight: 400; }
+a.sticky-btn { flex: 1; max-width: 300px; text-align: center; background: #c9a227; color: #141414; font-size: 18px; font-weight: 800; text-decoration: none; border-radius: 10px; padding: 12px 18px; }
 </style>
 </head>
 <body>
@@ -114,6 +119,13 @@ table.size-guide th { background: #141414; color: #c9a227; }
 
   <p class="foot">لومبودو — وهران، الجزائر &nbsp;•&nbsp; <a href="https://www.facebook.com/lambada.shoes">فيسبوك</a> &nbsp;•&nbsp; <a href="index.html">الموقع الرئيسي</a></p>
 </main>
+
+<div class="sticky-order">
+  <div class="sticky-order-inner">
+    <div class="sticky-price"><span id="sticky-total">9500 دج</span><small>الدفع عند الاستلام</small></div>
+    <a href="#order-form" class="sticky-btn">اطلب الآن</a>
+  </div>
+</div>
 
 <script>
 var PRICE = 9500;
@@ -193,6 +205,7 @@ WILAYAS.forEach(function (w) {
 document.getElementById('f-qty').addEventListener('change', function (e) {
   state.qty = parseInt(e.target.value, 10) || 1;
   document.getElementById('total-show').textContent = String(PRICE * state.qty) + ' دج';
+  document.getElementById('sticky-total').textContent = String(PRICE * state.qty) + ' دج';
 });
 document.getElementById('order-form').addEventListener('submit', async function (e) {
   e.preventDefault();

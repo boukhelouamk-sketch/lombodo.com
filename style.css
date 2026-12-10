@@ -16,6 +16,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   line-height: 1.8;
+  padding-bottom: 84px;
 }
 
 a { color: var(--gold); }
@@ -233,3 +234,10 @@ table.size-guide caption { color: #c9a227; font-weight: 700; margin-bottom: 8px;
 table.size-guide th, table.size-guide td { border: 1px solid #3a3a3a; padding: 8px; text-align: center; }
 table.size-guide th { background: #141414; color: #c9a227; }
 .size-tip { color: #b8b0a2; font-size: 13px; text-align: center; margin: 4px 0 6px; }
+
+/* ---------- Sticky order bar ---------- */
+.sticky-order { position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: #1d1d1d; border-top: 1px solid #c9a227; box-shadow: 0 -4px 16px rgba(0,0,0,.4); }
+.sticky-order-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+.sticky-price { color: #fff; font-weight: 800; font-size: 18px; line-height: 1.3; white-space: nowrap; }
+.sticky-price small { display: block; color: #b8b0a2; font-size: 12px; font-weight: 400; }
+.sticky-order .sticky-btn { flex: 1; max-width: 300px; text-align: center; }

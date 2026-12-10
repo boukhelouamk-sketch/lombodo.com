@@ -46,6 +46,13 @@
   <p class="footer-sub">Lombodo shoes — Fabriqué en Algérie</p>
 </footer>
 
+<div class="sticky-order">
+  <div class="sticky-order-inner">
+    <div class="sticky-price"><span id="sticky-total">9500 دج</span><small>الدفع عند الاستلام</small></div>
+    <a href="#order-form" class="btn btn-gold sticky-btn">اطلب الآن</a>
+  </div>
+</div>
+
 <script>
 const SUPABASE_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
@@ -172,6 +179,8 @@ function render(data, p) {
       <p id="order-status" class="muted"></p>
       <p class="notes">${p.notes}</p>
     </form>`;
+  var st = document.getElementById('sticky-total');
+  if (st) st.textContent = fmt(p.price) + ' دج';
 
   box.querySelectorAll('[data-color]').forEach(b => b.addEventListener('click', () => {
     state.color = p.colors.find(c => c.id === b.dataset.color);
@@ -203,6 +212,8 @@ function render(data, p) {
     const total = fmt(p.price * state.qty);
     document.getElementById('total-show').textContent = total + ' دج';
     document.getElementById('f-total').value = total + ' دج';
+    var st2 = document.getElementById('sticky-total');
+    if (st2) st2.textContent = total + ' دج';
   });
   document.getElementById('order-form').addEventListener('submit', async (e) => {
     e.preventDefault();
