@@ -10,7 +10,7 @@ create table if not exists public.lombodo_orders (
   wilaya text not null,
   address text not null,
   delivery_method text not null,
-  product text not null default 'أونسوبل رجالي مخملي مضلع — LAMBADA',
+  product text not null default 'أونسوبل رجالي مخملي مضلع — LOMBODO',
   color text not null,
   size text not null,
   quantity int not null default 1,
@@ -24,7 +24,7 @@ alter table public.lombodo_orders enable row level security;
 create policy "Anyone can place an order"
   on public.lombodo_orders for insert to anon with check (true);
 
--- Only logged-in users (you, with your lambadadz.com account) can read orders.
+-- Only logged-in users (you, with your Lombodo admin account) can read orders.
 create policy "Logged-in users can read orders"
   on public.lombodo_orders for select to authenticated using (true);
 
