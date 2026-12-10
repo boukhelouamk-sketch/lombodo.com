@@ -53,6 +53,10 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const WILAYAS = ["01 — أدرار","02 — الشلف","03 — الأغواط","04 — أم البواقي","05 — باتنة","06 — بجاية","07 — بسكرة","08 — بشار","09 — البليدة","10 — البويرة","11 — تمنراست","12 — تبسة","13 — تلمسان","14 — تيارت","15 — تيزي وزو","16 — الجزائر","17 — الجلفة","18 — جيجل","19 — سطيف","20 — سعيدة","21 — سكيكدة","22 — سيدي بلعباس","23 — عنابة","24 — قالمة","25 — قسنطينة","26 — المدية","27 — مستغانم","28 — المسيلة","29 — معسكر","30 — ورقلة","31 — وهران","32 — البيض","33 — إليزي","34 — برج بوعريريج","35 — بومرداس","36 — الطارف","37 — تندوف","38 — تيسمسيلت","39 — الوادي","40 — خنشلة","41 — سوق أهراس","42 — تيبازة","43 — ميلة","44 — عين الدفلى","45 — النعامة","46 — عين تموشنت","47 — غرداية","48 — غليزان","49 — تيميمون","50 — برج باجي مختار","51 — أولاد جلال","52 — بني عباس","53 — عين صالح","54 — عين قزام","55 — تقرت","56 — جانت","57 — المغير","58 — المنيعة"];
 const state = { product: null, color: null, size: null, qty: 1 };
+const COLOR_PHOTO = { negro: 'assets/ensemble/negro.jpg', taupe: 'assets/ensemble/taupe.jpg', crema: 'assets/ensemble/crema.jpg' };
+const PHOTO_COLOR = { 'assets/ensemble/negro.jpg': 'negro', 'assets/ensemble/taupe.jpg': 'taupe', 'assets/ensemble/crema.jpg': 'crema' };
+const PHOTO_FALLBACK = 'assets/ensemble/colores.jpg';
+function photoForColor(id) { return COLOR_PHOTO[id] || PHOTO_FALLBACK; }
 
 async function loadShop() {
   const box = document.getElementById('shop');
@@ -79,7 +83,7 @@ function render(data, p) {
     `<button type="button" class="opt ${state.size === s ? 'selected' : ''}" data-size="${s}">${s}</button>`
   ).join('');
   const thumbs = p.photos.map((src, i) =>
-    `<img src="${src}" alt="" class="thumb ${i === 0 ? 'selected' : ''}" data-photo="${src}">`
+    `<img src="${src}" alt="" loading="lazy" class="thumb ${i === 0 ? 'selected' : ''}" data-photo="${src}">`
   ).join('');
   const wilayaOpts = WILAYAS.map(w => `<option value="${w}">${w}</option>`).join('');
 
@@ -104,7 +108,7 @@ function render(data, p) {
           <span class="chooser-label">المقاس:</span>
           <div class="opts">${sizeBtns}</div>
         </div>
-        <p class="stock">المخزون التقريبي لهذا اللون: ${state.color.stock} قطع</p>
+        <p class="stock" id="stock-line">المخزون التقريبي لهذا اللون: ${state.color.stock} قطع</p>
       </div>
     </article>
 
@@ -153,16 +157,28 @@ function render(data, p) {
 
   box.querySelectorAll('[data-color]').forEach(b => b.addEventListener('click', () => {
     state.color = p.colors.find(c => c.id === b.dataset.color);
-    render(data, p);
+    box.querySelectorAll('[data-color]').forEach(x => x.classList.toggle('selected', x === b));
+    document.getElementById('f-color').value = state.color.ar;
+    document.getElementById('stock-line').textContent = 'المخزون التقريبي لهذا اللون: ' + state.color.stock + ' قطع';
+    const src = photoForColor(state.color.id);
+    document.getElementById('main-photo').src = src;
+    box.querySelectorAll('.thumb').forEach(x => x.classList.toggle('selected', x.dataset.photo === src));
   }));
   box.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => {
     state.size = b.dataset.size;
-    render(data, p);
+    box.querySelectorAll('[data-size]').forEach(x => x.classList.toggle('selected', x === b));
+    document.getElementById('f-size').value = state.size;
   }));
   box.querySelectorAll('[data-photo]').forEach(t => t.addEventListener('click', () => {
     document.getElementById('main-photo').src = t.dataset.photo;
-    box.querySelectorAll('.thumb').forEach(x => x.classList.remove('selected'));
-    t.classList.add('selected');
+    box.querySelectorAll('.thumb').forEach(x => x.classList.toggle('selected', x === t));
+    const cid = PHOTO_COLOR[t.dataset.photo];
+    if (cid) {
+      state.color = p.colors.find(c => c.id === cid);
+      box.querySelectorAll('[data-color]').forEach(x => x.classList.toggle('selected', x.dataset.color === cid));
+      document.getElementById('f-color').value = state.color.ar;
+      document.getElementById('stock-line').textContent = 'المخزون التقريبي لهذا اللون: ' + state.color.stock + ' قطع';
+    }
   }));
   document.getElementById('f-qty').addEventListener('change', (e) => {
     state.qty = parseInt(e.target.value, 10);

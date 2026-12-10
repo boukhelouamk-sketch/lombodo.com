@@ -12,7 +12,10 @@ body { background: #141414; color: #f2ede4; font-family: system-ui, -apple-syste
 .brand { color: #c9a227; font-size: 15px; letter-spacing: 2px; margin-bottom: 6px; }
 h1 { font-size: 28px; line-height: 1.4; margin: 8px 0 4px; }
 .sub { color: #b8b0a2; font-size: 16px; margin-bottom: 16px; }
-img.hero { width: 100%; max-width: 480px; border-radius: 12px; display: block; margin: 0 auto 16px; }
+img.hero { width: 100%; max-width: 480px; border-radius: 12px; display: block; margin: 0 auto 12px; object-fit: cover; aspect-ratio: 9 / 16; }
+.thumbs { display: flex; gap: 8px; justify-content: center; margin: 0 auto 16px; }
+.thumbs img { width: 60px; height: 107px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; }
+.thumbs img.selected { border-color: #c9a227; }
 .price { font-size: 40px; font-weight: 800; color: #c9a227; line-height: 1.2; }
 .price small { font-size: 18px; font-weight: 400; color: #b8b0a2; }
 .points { list-style: none; margin: 14px 0; font-size: 16px; }
@@ -44,6 +47,7 @@ button.submit:disabled { opacity: .6; cursor: wait; }
   <h1>الأونسوبل الرجالي المخملي المضلع</h1>
   <p class="sub">قميص بأزرار + بنطلون — 100% قطن — مريح للاستعمال اليومي</p>
   <img class="hero" src="assets/landing-hero.jpg" alt="الأونسوبل الرجالي المخملي المضلع — أسود" width="480" height="853" loading="eager">
+  <div class="thumbs" id="thumbs"></div>
   <p class="price">9500 <small>دج</small></p>
   <ul class="points">
     <li>الدفع عند الاستلام — لا تدفع شيئًا قبل وصول طلبك</li>
@@ -105,6 +109,22 @@ var WILAYAS = ["01 — أدرار","02 — الشلف","03 — الأغواط","
 var SB_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co/rest/v1/lombodo_orders';
 var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
 var state = { color: COLORS[0], size: 'M', qty: 1 };
+var PHOTO_FOR_COLOR = { 'أسود': 'assets/landing-hero.jpg', 'بيج غامق': 'assets/landing-taupe.jpg', 'كريمي': 'assets/landing-crema.jpg' };
+var PHOTO_FALLBACK = 'assets/landing-colores.jpg';
+function photoFor(color) { return PHOTO_FOR_COLOR[color] || PHOTO_FALLBACK; }
+function setPhoto(src) {
+  document.querySelector('img.hero').src = src;
+  document.querySelectorAll('#thumbs img').forEach(function (t) {
+    t.classList.toggle('selected', t.dataset.photo === src);
+  });
+}
+function selectColor(color, updatePhoto) {
+  state.color = color;
+  document.querySelectorAll('#color-opts .opt').forEach(function (b) {
+    b.classList.toggle('selected', b.textContent === color);
+  });
+  if (updatePhoto !== false) setPhoto(photoFor(color));
+}
 
 function buildOpts(id, items, key) {
   var box = document.getElementById(id);
@@ -117,12 +137,33 @@ function buildOpts(id, items, key) {
       state[key] = v;
       box.querySelectorAll('.opt').forEach(function (x) { x.classList.remove('selected'); });
       b.classList.add('selected');
+      if (key === 'color') setPhoto(photoFor(v));
     });
     box.appendChild(b);
   });
 }
 buildOpts('color-opts', COLORS, 'color');
 buildOpts('size-opts', SIZES, 'size');
+var THUMBS = [
+  { src: 'assets/landing-hero.jpg', color: 'أسود' },
+  { src: 'assets/landing-taupe.jpg', color: 'بيج غامق' },
+  { src: 'assets/landing-crema.jpg', color: 'كريمي' },
+  { src: 'assets/landing-colores.jpg', color: null }
+];
+var tbox = document.getElementById('thumbs');
+THUMBS.forEach(function (t) {
+  var im = document.createElement('img');
+  im.src = t.src;
+  im.alt = t.color || 'كل الألوان';
+  im.loading = 'lazy';
+  im.dataset.photo = t.src;
+  if (t.src === photoFor(state.color)) im.classList.add('selected');
+  im.addEventListener('click', function () {
+    setPhoto(t.src);
+    if (t.color) selectColor(t.color, false);
+  });
+  tbox.appendChild(im);
+});
 var wsel = document.getElementById('f-wilaya');
 WILAYAS.forEach(function (w) {
   var o = document.createElement('option');
