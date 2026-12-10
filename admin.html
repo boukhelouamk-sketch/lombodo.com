@@ -41,6 +41,22 @@
         <button type="button" id="logout-btn" class="btn btn-ghost btn-dark" style="display:none">تسجيل الخروج</button>
         <p id="login-status" class="muted"></p>
       </form>
+      <p><a href="#" id="forgot-link">نسيت كلمة السر؟</a></p>
+      <form id="reset-form" style="display:none">
+        <label>إيميلك
+          <input id="reset-email" type="email" required placeholder="el.lambada@gmail.com">
+        </label>
+        <button type="submit" class="btn btn-gold">أرسل لي رابط إعادة التعيين</button>
+        <p id="reset-status" class="muted"></p>
+      </form>
+      <form id="new-password-form" style="display:none">
+        <h4>تعيين كلمة سر جديدة</h4>
+        <label>كلمة السر الجديدة
+          <input id="new-password" type="password" required minlength="6" autocomplete="new-password">
+        </label>
+        <button type="submit" class="btn btn-gold">حفظ كلمة السر الجديدة</button>
+        <p id="new-password-status" class="muted"></p>
+      </form>
     </div>
 
     <div id="orders-box" class="admin-card" style="display:none">
@@ -126,6 +142,35 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
 
 logoutBtn.addEventListener('click', async () => {
   await supabaseClient.auth.signOut();
+  refreshSession();
+});
+
+document.getElementById('forgot-link').addEventListener('click', (e) => {
+  e.preventDefault();
+  document.getElementById('reset-form').style.display = 'block';
+});
+document.getElementById('reset-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const status = document.getElementById('reset-status');
+  status.textContent = 'جارٍ الإرسال…';
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(
+    document.getElementById('reset-email').value.trim(),
+    { redirectTo: 'https://lombodo.com/admin.html' }
+  );
+  status.textContent = error ? ('تعذّر الإرسال: ' + error.message) : 'تم إرسال رابط إعادة التعيين إلى إيميلك — افتحه واضغط على الرابط.';
+});
+supabaseClient.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    document.getElementById('new-password-form').style.display = 'block';
+  }
+});
+document.getElementById('new-password-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const status = document.getElementById('new-password-status');
+  const { error } = await supabaseClient.auth.updateUser({ password: document.getElementById('new-password').value });
+  if (error) { status.textContent = 'فشل الحفظ: ' + error.message; return; }
+  status.textContent = 'تم حفظ كلمة السر الجديدة ✓ — أنت متصل الآن.';
+  document.getElementById('new-password-form').style.display = 'none';
   refreshSession();
 });
 
