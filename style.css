@@ -227,3 +227,9 @@ a { color: var(--gold); }
   .nav a { font-size: 14px; }
   .product { grid-template-columns: 1fr; }
 }
+
+table.size-guide { width: 100%; border-collapse: collapse; font-size: 15px; margin: 12px 0 4px; }
+table.size-guide caption { color: #c9a227; font-weight: 700; margin-bottom: 8px; text-align: center; }
+table.size-guide th, table.size-guide td { border: 1px solid #3a3a3a; padding: 8px; text-align: center; }
+table.size-guide th { background: #141414; color: #c9a227; }
+.size-tip { color: #b8b0a2; font-size: 13px; text-align: center; margin: 4px 0 6px; }

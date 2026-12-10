@@ -37,6 +37,11 @@ button.submit { display: block; width: 100%; background: #c9a227; color: #141414
 button.submit:disabled { opacity: .6; cursor: wait; }
 #order-status { text-align: center; margin-top: 10px; }
 .notes { text-align: center; color: #b8b0a2; font-size: 13px; margin-top: 10px; }
+table.size-guide { width: 100%; border-collapse: collapse; font-size: 15px; margin: 12px 0 4px; }
+table.size-guide caption { color: #c9a227; font-weight: 700; margin-bottom: 8px; text-align: center; }
+table.size-guide th, table.size-guide td { border: 1px solid #3a3a3a; padding: 8px; text-align: center; }
+table.size-guide th { background: #141414; color: #c9a227; }
+.size-tip { color: #b8b0a2; font-size: 13px; text-align: center; margin: 4px 0 6px; }
 .foot { margin-top: 22px; font-size: 13px; color: #8a8378; }
 .foot a { color: #c9a227; text-decoration: none; }
 </style>
@@ -62,6 +67,16 @@ button.submit:disabled { opacity: .6; cursor: wait; }
     <div class="opts" id="color-opts"></div>
     <span class="chooser-label">المقاس:</span>
     <div class="opts" id="size-opts"></div>
+<table class="size-guide">
+      <caption>دليل المقاسات — اختر مقاسك حسب طولك ووزنك</caption>
+      <thead><tr><th>المقاس</th><th>الطول</th><th>الوزن</th></tr></thead>
+      <tbody>
+        <tr><td>S</td><td>165 – 172 سم</td><td>55 – 65 كغ</td></tr>
+        <tr><td>M</td><td>170 – 178 سم</td><td>65 – 75 كغ</td></tr>
+        <tr><td>L</td><td>175 – 185 سم</td><td>75 – 85 كغ</td></tr>
+      </tbody>
+    </table>
+    <p class="size-tip">الأرقام تقريبية — إذا كنت بين مقاسين، اختر المقاس الأكبر.</p>
     <label>الاسم الكامل
       <input type="text" id="f-name" required placeholder="مثال: محمد بن أحمد">
     </label>
@@ -94,7 +109,6 @@ button.submit:disabled { opacity: .6; cursor: wait; }
     <p class="total">المجموع: <strong id="total-show">9500 دج</strong> <span class="muted">+ أجرة التوصيل حسب الولاية، تُدفع عند الاستلام</span></p>
     <button type="submit" class="submit" id="submit-btn">أكّد الطلب — الدفع عند الاستلام</button>
     <p id="order-status" class="muted"></p>
-    <p class="notes">تأكد من مقاسك قبل الطلب، فلا استبدال بسبب خطأ في المقاس.</p>
   </form>
 
   <p class="foot">لومبودو — وهران، الجزائر &nbsp;•&nbsp; <a href="https://www.facebook.com/lambada.shoes">فيسبوك</a> &nbsp;•&nbsp; <a href="index.html">الموقع الرئيسي</a></p>
