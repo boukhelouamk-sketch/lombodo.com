@@ -189,7 +189,7 @@ async function loadOrders() {
   status.textContent = data.length + ' طلب';
   list.innerHTML = data.map(o => `
     <article class="order-card">
-      <p><strong>#${o.id}</strong> · ${new Date(o.created_at).toLocaleString('ar-DZ')} · <strong>${o.total_dzd.toLocaleString('en-US')} دج</strong></p>
+      <p><strong>#${o.id}</strong> · ${new Date(o.created_at).toLocaleString('ar-DZ')} · <strong>${o.total_dzd} دج</strong></p>
       <p>${o.customer_name} — <a href="tel:${o.phone}">${o.phone}</a></p>
       <p>${o.wilaya} · ${o.address} · ${o.delivery_method}</p>
       <p>${o.product} · ${o.color} · مقاس ${o.size} · الكمية ${o.quantity}</p>

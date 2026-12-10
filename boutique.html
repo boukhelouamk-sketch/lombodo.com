@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>المتجر | لومبودو</title>
-<meta name="description" content="متجر لومبودو — الأونسوبل الرجالي المخملي، 9,500 دج، الدفع عند الاستلام، التوصيل لـ 58 ولاية.">
+<meta name="description" content="متجر لومبودو — الأونسوبل الرجالي المخملي، 9500 دج، الدفع عند الاستلام، التوصيل لـ 58 ولاية.">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="assets/logo.jpg">
 </head>
@@ -68,7 +68,7 @@ async function loadShop() {
   }
 }
 
-function fmt(n) { return n.toLocaleString('en-US').replace(/,/g, ' '); }
+function fmt(n) { return String(n); }
 
 function render(data, p) {
   const box = document.getElementById('shop');
