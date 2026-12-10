@@ -51,6 +51,23 @@ table.size-guide th { background: #141414; color: #c9a227; }
 .sticky-price small { display: block; color: #b8b0a2; font-size: 12px; font-weight: 400; }
 a.sticky-btn { flex: 1; max-width: 300px; text-align: center; background: #c9a227; color: #141414; font-size: 18px; font-weight: 800; text-decoration: none; border-radius: 10px; padding: 12px 18px; }
 </style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1568072157754810');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 </head>
 <body>
 <main class="wrap">
@@ -236,6 +253,7 @@ document.getElementById('order-form').addEventListener('submit', async function 
       })
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (window.fbq) fbq('track', 'Purchase', { content_name: PRODUCT, value: PRICE * state.qty, currency: 'DZD' });
     window.location.href = 'thanks.html';
   } catch (err) {
     status.textContent = 'تعذّر إرسال الطلب. تحقق من الاتصال وحاول مجددًا.';
