@@ -96,7 +96,7 @@ a { color: var(--gold); }
   background: #fff; border: 1px solid #e8e2d4; border-radius: 14px;
   padding: 20px; text-align: center;
 }
-.stat-num { display: block; font-size: 34px; font-weight: 800; color: var(--gold); }
+.stat-num { display: block; font-size: 34px; font-weight: 800; color: #8a6d1a; }
 .stat-label { font-size: 15px; color: var(--muted); }
 
 /* ---------- Steps ---------- */
@@ -148,7 +148,7 @@ a { color: var(--gold); }
 .thumb.selected { border-color: var(--gold); }
 .details h3 { margin: 0 0 4px; font-size: 24px; }
 .details-ar { color: var(--muted); margin: 0 0 10px; }
-.price { font-size: 32px; font-weight: 800; color: var(--gold); margin: 6px 0 12px; }
+.price { font-size: 32px; font-weight: 800; color: #8a6d1a; margin: 6px 0 12px; }
 .fabric { color: var(--muted); font-size: 15px; }
 .chooser { margin: 16px 0; }
 .chooser-label { font-weight: 700; display: block; margin-bottom: 8px; }
