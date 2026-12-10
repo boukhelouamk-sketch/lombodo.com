@@ -191,7 +191,7 @@ function render(data, p) {
       quantity: qty,
       total_dzd: p.price * qty,
       status: 'new'
-    }]);
+    }], { returning: 'minimal' });
     if (error) {
       status.textContent = 'تعذّر إرسال الطلب. تحقق من الاتصال وحاول مجددًا.';
       btn.disabled = false;
