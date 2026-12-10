@@ -13,7 +13,7 @@ body { background: #141414; color: #f2ede4; font-family: system-ui, -apple-syste
 h1 { font-size: 28px; line-height: 1.4; margin: 8px 0 4px; }
 .sub { color: #b8b0a2; font-size: 16px; margin-bottom: 16px; }
 img.hero { width: 100%; max-width: 480px; border-radius: 12px; display: block; margin: 0 auto 12px; object-fit: cover; aspect-ratio: 9 / 16; }
-.thumbs { display: flex; gap: 8px; justify-content: center; margin: 0 auto 16px; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 auto 16px; }
 .thumbs img { width: 60px; height: 107px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; }
 .thumbs img.selected { border-color: #c9a227; }
 .price { font-size: 40px; font-weight: 800; color: #c9a227; line-height: 1.2; }
@@ -109,7 +109,7 @@ var WILAYAS = ["01 — أدرار","02 — الشلف","03 — الأغواط","
 var SB_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co/rest/v1/lombodo_orders';
 var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
 var state = { color: COLORS[0], size: 'M', qty: 1 };
-var PHOTO_FOR_COLOR = { 'أسود': 'assets/landing-hero.jpg', 'بيج غامق': 'assets/landing-taupe.jpg', 'كريمي': 'assets/landing-crema.jpg' };
+var PHOTO_FOR_COLOR = { 'أسود': 'assets/landing-hero.jpg', 'بيج غامق': 'assets/landing-taupe.jpg', 'كريمي': 'assets/landing-crema.jpg', 'بني': 'assets/ensemble/marron.jpg', 'بيج فاتح': 'assets/ensemble/beige-claro.jpg', 'أزرق رمادي': 'assets/ensemble/azul-gris.jpg', 'رمادي أخضر فاتح': 'assets/ensemble/gris-verde.jpg' };
 var PHOTO_FALLBACK = 'assets/landing-colores.jpg';
 function photoFor(color) { return PHOTO_FOR_COLOR[color] || PHOTO_FALLBACK; }
 function setPhoto(src) {
@@ -148,6 +148,10 @@ var THUMBS = [
   { src: 'assets/landing-hero.jpg', color: 'أسود' },
   { src: 'assets/landing-taupe.jpg', color: 'بيج غامق' },
   { src: 'assets/landing-crema.jpg', color: 'كريمي' },
+  { src: 'assets/ensemble/marron.jpg', color: 'بني' },
+  { src: 'assets/ensemble/beige-claro.jpg', color: 'بيج فاتح' },
+  { src: 'assets/ensemble/azul-gris.jpg', color: 'أزرق رمادي' },
+  { src: 'assets/ensemble/gris-verde.jpg', color: 'رمادي أخضر فاتح' },
   { src: 'assets/landing-colores.jpg', color: null }
 ];
 var tbox = document.getElementById('thumbs');
