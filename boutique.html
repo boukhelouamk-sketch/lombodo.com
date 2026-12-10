@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>المتجر | لومبودو</title>
-<meta name="description" content="متجر لومبودو — الأونسوبل الرجالي المخملي، 49,99 €. استلام في إلتشي أو شحن 24 ساعة.">
+<meta name="description" content="متجر لومبودو — الأونسوبل الرجالي المخملي، 9,500 دج، الدفع عند الاستلام، التوصيل لـ 58 ولاية.">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="assets/logo.jpg">
 </head>
@@ -27,7 +27,7 @@
 <main>
   <section class="section">
     <h2>المتجر — Boutique</h2>
-    <p class="lead">أول منتجات لومبودو، مباشرة من إلتشي.</p>
+    <p class="lead">اطلب مباشرة من الموقع، والدفع عند الاستلام.</p>
 
     <div id="shop" class="shop">
       <p>جارٍ تحميل المنتجات…</p>
@@ -47,7 +47,8 @@
 </footer>
 
 <script>
-const state = { product: null, color: null, size: null };
+const WILAYAS = ["01 — أدرار","02 — الشلف","03 — الأغواط","04 — أم البواقي","05 — باتنة","06 — بجاية","07 — بسكرة","08 — بشار","09 — البليدة","10 — البويرة","11 — تمنراست","12 — تبسة","13 — تلمسان","14 — تيارت","15 — تيزي وزو","16 — الجزائر","17 — الجلفة","18 — جيجل","19 — سطيف","20 — سعيدة","21 — سكيكدة","22 — سيدي بلعباس","23 — عنابة","24 — قالمة","25 — قسنطينة","26 — المدية","27 — مستغانم","28 — المسيلة","29 — معسكر","30 — ورقلة","31 — وهران","32 — البيض","33 — إليزي","34 — برج بوعريريج","35 — بومرداس","36 — الطارف","37 — تندوف","38 — تيسمسيلت","39 — الوادي","40 — خنشلة","41 — سوق أهراس","42 — تيبازة","43 — ميلة","44 — عين الدفلى","45 — النعامة","46 — عين تموشنت","47 — غرداية","48 — غليزان","49 — تيميمون","50 — برج باجي مختار","51 — أولاد جلال","52 — بني عباس","53 — عين صالح","54 — عين قزام","55 — تقرت","56 — جانت","57 — المغير","58 — المنيعة"];
+const state = { product: null, color: null, size: null, qty: 1 };
 
 async function loadShop() {
   const box = document.getElementById('shop');
@@ -63,44 +64,91 @@ async function loadShop() {
   }
 }
 
+function fmt(n) { return n.toLocaleString('en-US').replace(/,/g, ' '); }
+
 function render(data, p) {
   const box = document.getElementById('shop');
   const colorBtns = p.colors.map(c =>
-    `<button class="opt ${state.color.id === c.id ? 'selected' : ''}" data-color="${c.id}">${c.es} · ${c.ar}${c.stock <= 0 ? ' (نفد)' : ''}</button>`
+    `<button type="button" class="opt ${state.color.id === c.id ? 'selected' : ''}" data-color="${c.id}">${c.ar}${c.stock <= 0 ? ' (نفد)' : ''}</button>`
   ).join('');
   const sizeBtns = p.sizes.map(s =>
-    `<button class="opt ${state.size === s ? 'selected' : ''}" data-size="${s}">${s}</button>`
+    `<button type="button" class="opt ${state.size === s ? 'selected' : ''}" data-size="${s}">${s}</button>`
   ).join('');
   const thumbs = p.photos.map((src, i) =>
     `<img src="${src}" alt="" class="thumb ${i === 0 ? 'selected' : ''}" data-photo="${src}">`
   ).join('');
+  const wilayaOpts = WILAYAS.map(w => `<option value="${w}">${w}</option>`).join('');
 
   box.innerHTML = `
     <article class="product">
       <div class="gallery">
-        <img id="main-photo" src="${p.photos[0]}" alt="${p.name}">
+        <img id="main-photo" src="${p.photos[0]}" alt="${p.name_ar}">
         <div class="thumbs">${thumbs}</div>
       </div>
       <div class="details">
-        <h3>${p.name}</h3>
-        <p class="details-ar">${p.name_ar}</p>
-        <p class="price">${p.price.toFixed(2).replace('.', ',')} €</p>
+        <h3>${p.name_ar}</h3>
+        <p class="details-ar">${p.name}</p>
+        <p class="price">${fmt(p.price)} دج</p>
+        <p class="pay-badge">الدفع عند الاستلام · Paiement à la livraison</p>
         <p>${p.description}</p>
-        <p class="fabric">${p.fabric} · ${p.brand}</p>
+        <p class="fabric">${p.fabric_ar} · ${p.brand}</p>
         <div class="chooser">
-          <span class="chooser-label">Color / اللون:</span>
+          <span class="chooser-label">اللون:</span>
           <div class="opts">${colorBtns}</div>
         </div>
         <div class="chooser">
-          <span class="chooser-label">Talla / المقاس:</span>
+          <span class="chooser-label">المقاس:</span>
           <div class="opts">${sizeBtns}</div>
         </div>
-        <p class="stock">المخزون التقريبي لهذا اللون: ${state.color.stock} قطع · Stock aprox.: ${state.color.stock}</p>
-        <a id="order-btn" class="btn btn-gold btn-order" href="#" target="_blank" rel="noopener">اطلب عبر واتساب · Pedir por WhatsApp</a>
-        <p class="notes">${p.notes}</p>
-        <p class="notes">الدفع مسبقًا · Pago por adelantado — استلام في إلتشي مجانًا أو شحن 24 ساعة بـ ${data.shipping_price.toFixed(2).replace('.', ',')} €.</p>
+        <p class="stock">المخزون التقريبي لهذا اللون: ${state.color.stock} قطع</p>
       </div>
-    </article>`;
+    </article>
+
+    <form id="order-form" class="order-form" action="https://formsubmit.co/${data.order_email}" method="POST">
+      <h3>اطلب الآن — الدفع عند الاستلام</h3>
+      <input type="hidden" name="_subject" value="طلب جديد — أونسوبل لومبودو">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_next" value="https://lombodo.com/thanks.html">
+      <input type="hidden" name="المنتج" value="${p.name_ar} — ${p.brand}">
+      <input type="hidden" name="اللون" id="f-color" value="${state.color.ar}">
+      <input type="hidden" name="المقاس" id="f-size" value="${state.size}">
+      <input type="hidden" name="المجموع" id="f-total" value="${fmt(p.price)} دج">
+
+      <label>الاسم الكامل
+        <input type="text" name="الاسم الكامل" required placeholder="مثال: محمد بن أحمد">
+      </label>
+      <label>رقم الهاتف
+        <input type="tel" name="رقم الهاتف" required pattern="[0-9+ ]{9,15}" placeholder="مثال: 0550123456">
+      </label>
+      <label>الولاية
+        <select name="الولاية" required>
+          <option value="" selected>— اختر ولايتك —</option>
+          ${wilayaOpts}
+        </select>
+      </label>
+      <label>البلدية والعنوان
+        <input type="text" name="العنوان" required placeholder="البلدية، الحي، الشارع...">
+      </label>
+      <label>طريقة التوصيل
+        <select name="طريقة التوصيل" required>
+          <option value="توصيل للمنزل">توصيل للمنزل</option>
+          <option value="مكتب (stopdesk)">مكتب (stopdesk)</option>
+        </select>
+      </label>
+      <label>الكمية
+        <select name="الكمية" id="f-qty">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </label>
+      <p class="total">المجموع: <strong id="total-show">${fmt(p.price)} دج</strong> <span class="muted">+ أجرة التوصيل حسب الولاية، تُدفع عند الاستلام</span></p>
+      <button type="submit" class="btn btn-gold btn-order">أكّد الطلب — الدفع عند الاستلام</button>
+      <p class="notes">${p.notes}</p>
+    </form>`;
 
   box.querySelectorAll('[data-color]').forEach(b => b.addEventListener('click', () => {
     state.color = p.colors.find(c => c.id === b.dataset.color);
@@ -115,14 +163,12 @@ function render(data, p) {
     box.querySelectorAll('.thumb').forEach(x => x.classList.remove('selected'));
     t.classList.add('selected');
   }));
-  updateOrderLink(data, p);
-}
-
-function updateOrderLink(data, p) {
-  const btn = document.getElementById('order-btn');
-  if (!btn) return;
-  const msg = `Hola, quiero pedir el conjunto de hombre pana, color ${state.color.es}, talla ${state.size}, ${p.price.toFixed(2)} €. Recogida en Elche / Envío.`;
-  btn.href = `https://wa.me/${data.whatsapp}?text=${encodeURIComponent(msg)}`;
+  document.getElementById('f-qty').addEventListener('change', (e) => {
+    state.qty = parseInt(e.target.value, 10);
+    const total = fmt(p.price * state.qty);
+    document.getElementById('total-show').textContent = total + ' دج';
+    document.getElementById('f-total').value = total + ' دج';
+  });
 }
 
 loadShop();

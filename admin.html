@@ -43,15 +43,12 @@
       <h3>2 — المنتج: الأونسوبل الرجالي</h3>
       <p id="load-status" class="muted">جارٍ تحميل بيانات المنتج…</p>
       <form id="product-form" style="display:none">
-        <label>السعر (€)
-          <input id="f-price" type="number" step="0.01" min="0">
+        <label>السعر (دج)
+          <input id="f-price" type="number" step="1" min="0">
         </label>
         <label class="check"><input id="f-active" type="checkbox"> المنتج ظاهر في المتجر</label>
         <label>المقاسات (افصل بينها بفاصلة)
           <input id="f-sizes" type="text">
-        </label>
-        <label>سعر الشحن (€)
-          <input id="f-shipping" type="number" step="0.01" min="0">
         </label>
         <h4>المخزون حسب اللون</h4>
         <div id="f-colors"></div>
@@ -117,7 +114,6 @@ function fillForm() {
   document.getElementById('f-price').value = p.price;
   document.getElementById('f-active').checked = !!p.active;
   document.getElementById('f-sizes').value = p.sizes.join(', ');
-  document.getElementById('f-shipping').value = data.shipping_price;
   const box = document.getElementById('f-colors');
   box.innerHTML = '';
   p.colors.forEach(c => {
@@ -137,7 +133,6 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
   p.price = parseFloat(document.getElementById('f-price').value);
   p.active = document.getElementById('f-active').checked;
   p.sizes = document.getElementById('f-sizes').value.split(',').map(s => s.trim()).filter(Boolean);
-  data.shipping_price = parseFloat(document.getElementById('f-shipping').value);
   document.querySelectorAll('#f-colors input').forEach(inp => {
     const c = p.colors.find(x => x.id === inp.dataset.color);
     if (c) c.stock = parseInt(inp.value, 10) || 0;
