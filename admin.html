@@ -25,11 +25,34 @@
 <main>
   <section class="section admin">
     <h2>لوحة إدارة المتجر</h2>
-    <p class="lead">غيّر السعر والمخزون هنا، ويتحدث المتجر مباشرة.</p>
+    <p class="lead">الطلبات تصل هنا مباشرة — سجّل دخولك بنفس حساب lambadadz.com.</p>
+
+    <div id="auth-box" class="admin-card">
+      <h3>تسجيل الدخول</h3>
+      <p>ادخل بنفس الإيميل وكلمة السر اللذين تستعملهما في lambadadz.com/auth.</p>
+      <form id="login-form">
+        <label>الإيميل
+          <input id="login-email" type="email" required placeholder="el.lambada@gmail.com" autocomplete="username">
+        </label>
+        <label>كلمة السر
+          <input id="login-password" type="password" required autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn btn-gold">دخول</button>
+        <button type="button" id="logout-btn" class="btn btn-ghost btn-dark" style="display:none">تسجيل الخروج</button>
+        <p id="login-status" class="muted"></p>
+      </form>
+    </div>
+
+    <div id="orders-box" class="admin-card" style="display:none">
+      <h3>الطلبات</h3>
+      <button id="refresh-orders" class="btn btn-ghost btn-dark">تحديث القائمة</button>
+      <p id="orders-status" class="muted">جارٍ تحميل الطلبات…</p>
+      <div id="orders-list"></div>
+    </div>
 
     <div id="token-box" class="admin-card">
-      <h3>1 — رمز GitHub (مرة واحدة)</h3>
-      <p>الحفظ يتم مباشرة في مستودع GitHub، لذلك تحتاج رمز وصول. الرمز يبقى في هذا المتصفح فقط، ولا يُرسل إلا إلى api.github.com.</p>
+      <h3>تعديل المنتج (السعر والمخزون)</h3>
+      <p>الحفظ يتم في مستودع GitHub، لذلك تحتاج رمز وصول. الرمز يبقى في هذا المتصفح فقط، ولا يُرسل إلا إلى api.github.com.</p>
       <p>لإنشاء الرمز: افتح <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">GitHub — Fine-grained tokens</a>، اضغط «Generate new token»، اختر مستودع <strong>lombodo.com</strong> فقط، وفعّل صلاحية <strong>Contents: Read and write</strong>، ثم انسخ الرمز والصقه هنا.</p>
       <div class="token-row">
         <input id="token" type="password" placeholder="ghp_… أو github_pat_…" autocomplete="off">
@@ -40,7 +63,7 @@
     </div>
 
     <div id="product-box" class="admin-card">
-      <h3>2 — المنتج: الأونسوبل الرجالي</h3>
+      <h3>المنتج: الأونسوبل الرجالي</h3>
       <p id="load-status" class="muted">جارٍ تحميل بيانات المنتج…</p>
       <form id="product-form" style="display:none">
         <label>السعر (دج)
@@ -56,13 +79,6 @@
         <p id="save-status" class="muted"></p>
       </form>
     </div>
-
-    <div class="admin-card">
-      <h3>3 — الطلبات</h3>
-      <p>الطلبات تصلك على واتساب مباشرة من زر «اطلب عبر واتساب» في المتجر. لا يوجد سجل طلبات هنا — راجع محادثات واتساب.</p>
-      <a class="btn btn-gold" href="https://wa.me/34654471304" target="_blank" rel="noopener">فتح واتساب</a>
-      <a class="btn btn-ghost btn-dark" href="boutique.html" target="_blank" rel="noopener">عرض المتجر</a>
-    </div>
   </section>
 </main>
 
@@ -70,7 +86,84 @@
   <p>© 2026 Lombodo — لوحة الإدارة (صفحة خاصة، لا تظهر في محركات البحث).</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = 'https://bbonxeokapbepmnndcbl.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJib254ZW9rYXBiZXBtbm5kY2JsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc2NjY0NjAsImV4cCI6MjA4MzI0MjQ2MH0.Hx9DmeCTUYRPN2nIONYMUtfOwq0lqvky-s7U39Kr3ZU';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const STATUS_LABELS = { new: 'جديد', confirmed: 'مؤكد', shipped: 'تم الشحن', delivered: 'تم التوصيل', cancelled: 'ملغي' };
+
+/* ---------- Auth + orders ---------- */
+const loginStatus = document.getElementById('login-status');
+const ordersBox = document.getElementById('orders-box');
+const logoutBtn = document.getElementById('logout-btn');
+
+async function refreshSession() {
+  const { data } = await supabaseClient.auth.getSession();
+  const user = data.session?.user;
+  if (user) {
+    loginStatus.textContent = 'متصل بـ ' + user.email;
+    logoutBtn.style.display = '';
+    ordersBox.style.display = 'block';
+    loadOrders();
+  } else {
+    loginStatus.textContent = '';
+    logoutBtn.style.display = 'none';
+    ordersBox.style.display = 'none';
+  }
+}
+
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  loginStatus.textContent = 'جارٍ تسجيل الدخول…';
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email: document.getElementById('login-email').value.trim(),
+    password: document.getElementById('login-password').value
+  });
+  if (error) { loginStatus.textContent = 'فشل الدخول: تحقق من الإيميل وكلمة السر.'; return; }
+  refreshSession();
+});
+
+logoutBtn.addEventListener('click', async () => {
+  await supabaseClient.auth.signOut();
+  refreshSession();
+});
+
+async function loadOrders() {
+  const status = document.getElementById('orders-status');
+  const list = document.getElementById('orders-list');
+  status.textContent = 'جارٍ تحميل الطلبات…';
+  const { data, error } = await supabaseClient.from('lombodo_orders')
+    .select('*').order('created_at', { ascending: false }).limit(100);
+  if (error) {
+    status.textContent = 'تعذّر تحميل الطلبات: ' + error.message + ' — إذا كان الجدول غير موجود بعد، نفّذ ملف supabase-lombodo-orders.sql في Supabase أولًا.';
+    list.innerHTML = '';
+    return;
+  }
+  if (!data.length) { status.textContent = 'لا توجد طلبات بعد.'; list.innerHTML = ''; return; }
+  status.textContent = data.length + ' طلب';
+  list.innerHTML = data.map(o => `
+    <article class="order-card">
+      <p><strong>#${o.id}</strong> · ${new Date(o.created_at).toLocaleString('ar-DZ')} · <strong>${o.total_dzd.toLocaleString('en-US')} دج</strong></p>
+      <p>${o.customer_name} — <a href="tel:${o.phone}">${o.phone}</a></p>
+      <p>${o.wilaya} · ${o.address} · ${o.delivery_method}</p>
+      <p>${o.product} · ${o.color} · مقاس ${o.size} · الكمية ${o.quantity}</p>
+      <label>الحالة
+        <select data-order="${o.id}">
+          ${Object.entries(STATUS_LABELS).map(([v, l]) => `<option value="${v}" ${o.status === v ? 'selected' : ''}>${l}</option>`).join('')}
+        </select>
+      </label>
+    </article>`).join('');
+  list.querySelectorAll('select[data-order]').forEach(sel => sel.addEventListener('change', async () => {
+    const { error } = await supabaseClient.from('lombodo_orders')
+      .update({ status: sel.value }).eq('id', parseInt(sel.dataset.order, 10));
+    if (error) { alert('فشل حفظ الحالة: ' + error.message); loadOrders(); }
+  }));
+}
+
+document.getElementById('refresh-orders').addEventListener('click', loadOrders);
+
+/* ---------- Product editor (GitHub) ---------- */
 const OWNER = 'boukhelouamk-sketch';
 const REPO = 'lombodo.com';
 const PATH = 'products.json';
@@ -128,7 +221,7 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
   e.preventDefault();
   const status = document.getElementById('save-status');
   const token = localStorage.getItem('lombodo_admin_token');
-  if (!token) { status.textContent = 'أدخل رمز GitHub أولًا في الخطوة 1.'; return; }
+  if (!token) { status.textContent = 'أدخل رمز GitHub أولًا.'; return; }
   const p = data.products[0];
   p.price = parseFloat(document.getElementById('f-price').value);
   p.active = document.getElementById('f-active').checked;
@@ -154,6 +247,7 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
   }
 });
 
+refreshSession();
 loadProduct();
 </script>
 

@@ -1,0 +1,33 @@
+-- Lombodo orders table — run once in the Supabase SQL Editor
+-- Project: bbonxeokapbepmnndcbl (same project as lambadadz.com)
+-- Dashboard → SQL Editor → New query → paste → Run
+
+create table if not exists public.lombodo_orders (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  customer_name text not null,
+  phone text not null,
+  wilaya text not null,
+  address text not null,
+  delivery_method text not null,
+  product text not null default 'أونسوبل رجالي مخملي مضلع — LAMBADA',
+  color text not null,
+  size text not null,
+  quantity int not null default 1,
+  total_dzd int not null,
+  status text not null default 'new'
+);
+
+alter table public.lombodo_orders enable row level security;
+
+-- Anyone (the shop) can place an order, but cannot read or change orders.
+create policy "Anyone can place an order"
+  on public.lombodo_orders for insert to anon with check (true);
+
+-- Only logged-in users (you, with your lambadadz.com account) can read orders.
+create policy "Logged-in users can read orders"
+  on public.lombodo_orders for select to authenticated using (true);
+
+-- Only logged-in users can change an order's status.
+create policy "Logged-in users can update orders"
+  on public.lombodo_orders for update to authenticated using (true) with check (true);

@@ -46,7 +46,11 @@
   <p class="footer-sub">Lombodo shoes — Fabriqué en Algérie</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = 'https://bbonxeokapbepmnndcbl.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJib254ZW9rYXBiZXBtbm5kY2JsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc2NjY0NjAsImV4cCI6MjA4MzI0MjQ2MH0.Hx9DmeCTUYRPN2nIONYMUtfOwq0lqvky-s7U39Kr3ZU';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const WILAYAS = ["01 — أدرار","02 — الشلف","03 — الأغواط","04 — أم البواقي","05 — باتنة","06 — بجاية","07 — بسكرة","08 — بشار","09 — البليدة","10 — البويرة","11 — تمنراست","12 — تبسة","13 — تلمسان","14 — تيارت","15 — تيزي وزو","16 — الجزائر","17 — الجلفة","18 — جيجل","19 — سطيف","20 — سعيدة","21 — سكيكدة","22 — سيدي بلعباس","23 — عنابة","24 — قالمة","25 — قسنطينة","26 — المدية","27 — مستغانم","28 — المسيلة","29 — معسكر","30 — ورقلة","31 — وهران","32 — البيض","33 — إليزي","34 — برج بوعريريج","35 — بومرداس","36 — الطارف","37 — تندوف","38 — تيسمسيلت","39 — الوادي","40 — خنشلة","41 — سوق أهراس","42 — تيبازة","43 — ميلة","44 — عين الدفلى","45 — النعامة","46 — عين تموشنت","47 — غرداية","48 — غليزان","49 — تيميمون","50 — برج باجي مختار","51 — أولاد جلال","52 — بني عباس","53 — عين صالح","54 — عين قزام","55 — تقرت","56 — جانت","57 — المغير","58 — المنيعة"];
 const state = { product: null, color: null, size: null, qty: 1 };
 
@@ -104,12 +108,8 @@ function render(data, p) {
       </div>
     </article>
 
-    <form id="order-form" class="order-form" action="https://formsubmit.co/${data.order_email}" method="POST">
+    <form id="order-form" class="order-form">
       <h3>اطلب الآن — الدفع عند الاستلام</h3>
-      <input type="hidden" name="_subject" value="طلب جديد — أونسوبل لومبودو">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_next" value="https://lombodo.com/thanks.html">
       <input type="hidden" name="المنتج" value="${p.name_ar} — ${p.brand}">
       <input type="hidden" name="اللون" id="f-color" value="${state.color.ar}">
       <input type="hidden" name="المقاس" id="f-size" value="${state.size}">
@@ -147,6 +147,7 @@ function render(data, p) {
       </label>
       <p class="total">المجموع: <strong id="total-show">${fmt(p.price)} دج</strong> <span class="muted">+ أجرة التوصيل حسب الولاية، تُدفع عند الاستلام</span></p>
       <button type="submit" class="btn btn-gold btn-order">أكّد الطلب — الدفع عند الاستلام</button>
+      <p id="order-status" class="muted"></p>
       <p class="notes">${p.notes}</p>
     </form>`;
 
@@ -168,6 +169,35 @@ function render(data, p) {
     const total = fmt(p.price * state.qty);
     document.getElementById('total-show').textContent = total + ' دج';
     document.getElementById('f-total').value = total + ' دج';
+  });
+  document.getElementById('order-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const status = document.getElementById('order-status');
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    status.textContent = 'جارٍ إرسال طلبك…';
+    const fd = new FormData(form);
+    const qty = parseInt(fd.get('الكمية'), 10) || 1;
+    const { error } = await supabaseClient.from('lombodo_orders').insert([{
+      customer_name: fd.get('الاسم الكامل'),
+      phone: fd.get('رقم الهاتف'),
+      wilaya: fd.get('الولاية'),
+      address: fd.get('العنوان'),
+      delivery_method: fd.get('طريقة التوصيل'),
+      product: fd.get('المنتج'),
+      color: state.color.ar,
+      size: state.size,
+      quantity: qty,
+      total_dzd: p.price * qty,
+      status: 'new'
+    }]);
+    if (error) {
+      status.textContent = 'تعذّر إرسال الطلب. تحقق من الاتصال وحاول مجددًا.';
+      btn.disabled = false;
+      return;
+    }
+    window.location.href = 'thanks.html';
   });
 }
 

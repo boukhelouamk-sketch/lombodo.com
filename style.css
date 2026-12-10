@@ -186,6 +186,17 @@ a { color: var(--gold); }
 }
 .total { font-size: 18px; }
 
+/* ---------- Orders dashboard ---------- */
+.order-card {
+  border: 1px solid #e8e2d4; border-radius: 12px; padding: 16px; margin: 12px 0;
+  background: #fbfaf7;
+}
+.order-card p { margin: 4px 0; }
+.order-card select {
+  padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px;
+  font-size: 15px; font-family: inherit; background: #fff; margin-top: 4px;
+}
+
 /* ---------- Admin ---------- */
 .admin-card {
   background: #fff; border: 1px solid #e8e2d4; border-radius: 14px;
