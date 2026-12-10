@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة الإدارة | لومبودو</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="assets/logo.jpg">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <img src="assets/logo.jpg" alt="LOMBODO" class="brand-logo">
+    <span class="brand-name">LOMBODO</span>
+  </a>
+  <nav class="nav">
+    <a href="index.html">الرئيسية</a>
+    <a href="boutique.html">المتجر</a>
+    <a href="admin.html">لوحة الإدارة</a>
+  </nav>
+</header>
+
+<main>
+  <section class="section admin">
+    <h2>لوحة إدارة المتجر</h2>
+    <p class="lead">غيّر السعر والمخزون هنا، ويتحدث المتجر مباشرة.</p>
+
+    <div id="token-box" class="admin-card">
+      <h3>1 — رمز GitHub (مرة واحدة)</h3>
+      <p>الحفظ يتم مباشرة في مستودع GitHub، لذلك تحتاج رمز وصول. الرمز يبقى في هذا المتصفح فقط، ولا يُرسل إلا إلى api.github.com.</p>
+      <p>لإنشاء الرمز: افتح <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">GitHub — Fine-grained tokens</a>، اضغط «Generate new token»، اختر مستودع <strong>lombodo.com</strong> فقط، وفعّل صلاحية <strong>Contents: Read and write</strong>، ثم انسخ الرمز والصقه هنا.</p>
+      <div class="token-row">
+        <input id="token" type="password" placeholder="ghp_… أو github_pat_…" autocomplete="off">
+        <button id="save-token" class="btn btn-gold">حفظ الرمز في هذا المتصفح</button>
+        <button id="clear-token" class="btn btn-ghost btn-dark">حذف الرمز</button>
+      </div>
+      <p id="token-status" class="muted">لم يتم إدخال رمز بعد — يمكنك عرض المنتج أدناه، لكن الحفظ يحتاج الرمز.</p>
+    </div>
+
+    <div id="product-box" class="admin-card">
+      <h3>2 — المنتج: الأونسوبل الرجالي</h3>
+      <p id="load-status" class="muted">جارٍ تحميل بيانات المنتج…</p>
+      <form id="product-form" style="display:none">
+        <label>السعر (€)
+          <input id="f-price" type="number" step="0.01" min="0">
+        </label>
+        <label class="check"><input id="f-active" type="checkbox"> المنتج ظاهر في المتجر</label>
+        <label>المقاسات (افصل بينها بفاصلة)
+          <input id="f-sizes" type="text">
+        </label>
+        <label>سعر الشحن (€)
+          <input id="f-shipping" type="number" step="0.01" min="0">
+        </label>
+        <h4>المخزون حسب اللون</h4>
+        <div id="f-colors"></div>
+        <button type="submit" class="btn btn-gold">حفظ التغييرات في المتجر</button>
+        <p id="save-status" class="muted"></p>
+      </form>
+    </div>
+
+    <div class="admin-card">
+      <h3>3 — الطلبات</h3>
+      <p>الطلبات تصلك على واتساب مباشرة من زر «اطلب عبر واتساب» في المتجر. لا يوجد سجل طلبات هنا — راجع محادثات واتساب.</p>
+      <a class="btn btn-gold" href="https://wa.me/34654471304" target="_blank" rel="noopener">فتح واتساب</a>
+      <a class="btn btn-ghost btn-dark" href="boutique.html" target="_blank" rel="noopener">عرض المتجر</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>© 2026 Lombodo — لوحة الإدارة (صفحة خاصة، لا تظهر في محركات البحث).</p>
+</footer>
+
+<script>
+const OWNER = 'boukhelouamk-sketch';
+const REPO = 'lombodo.com';
+const PATH = 'products.json';
+let data = null, sha = null;
+
+const tokenInput = document.getElementById('token');
+const tokenStatus = document.getElementById('token-status');
+const saved = localStorage.getItem('lombodo_admin_token');
+if (saved) { tokenInput.value = saved; tokenStatus.textContent = 'الرمز محفوظ في هذا المتصفح — جاهز للحفظ.'; }
+
+document.getElementById('save-token').addEventListener('click', () => {
+  const t = tokenInput.value.trim();
+  if (!t) { tokenStatus.textContent = 'الصق الرمز أولًا.'; return; }
+  localStorage.setItem('lombodo_admin_token', t);
+  tokenStatus.textContent = 'تم حفظ الرمز في هذا المتصفح — جاهز للحفظ.';
+});
+document.getElementById('clear-token').addEventListener('click', () => {
+  localStorage.removeItem('lombodo_admin_token');
+  tokenInput.value = '';
+  tokenStatus.textContent = 'تم حذف الرمز من هذا المتصفح.';
+});
+
+async function loadProduct() {
+  const status = document.getElementById('load-status');
+  try {
+    const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const j = await res.json();
+    sha = j.sha;
+    data = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
+    fillForm();
+    status.textContent = '';
+    document.getElementById('product-form').style.display = 'block';
+  } catch (e) {
+    status.textContent = 'تعذّر تحميل بيانات المنتج من GitHub. تحقق من الاتصال وحاول مجددًا.';
+  }
+}
+
+function fillForm() {
+  const p = data.products[0];
+  document.getElementById('f-price').value = p.price;
+  document.getElementById('f-active').checked = !!p.active;
+  document.getElementById('f-sizes').value = p.sizes.join(', ');
+  document.getElementById('f-shipping').value = data.shipping_price;
+  const box = document.getElementById('f-colors');
+  box.innerHTML = '';
+  p.colors.forEach(c => {
+    const row = document.createElement('label');
+    row.className = 'color-row';
+    row.innerHTML = `${c.es} · ${c.ar} <input type="number" min="0" step="1" value="${c.stock}" data-color="${c.id}">`;
+    box.appendChild(row);
+  });
+}
+
+document.getElementById('product-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const status = document.getElementById('save-status');
+  const token = localStorage.getItem('lombodo_admin_token');
+  if (!token) { status.textContent = 'أدخل رمز GitHub أولًا في الخطوة 1.'; return; }
+  const p = data.products[0];
+  p.price = parseFloat(document.getElementById('f-price').value);
+  p.active = document.getElementById('f-active').checked;
+  p.sizes = document.getElementById('f-sizes').value.split(',').map(s => s.trim()).filter(Boolean);
+  data.shipping_price = parseFloat(document.getElementById('f-shipping').value);
+  document.querySelectorAll('#f-colors input').forEach(inp => {
+    const c = p.colors.find(x => x.id === inp.dataset.color);
+    if (c) c.stock = parseInt(inp.value, 10) || 0;
+  });
+  status.textContent = 'جارٍ الحفظ في GitHub…';
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
+  try {
+    const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`, {
+      method: 'PUT',
+      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'تحديث المتجر من لوحة الإدارة', content, sha })
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.message || ('HTTP ' + res.status));
+    sha = j.content.sha;
+    status.textContent = 'تم الحفظ ✓ — سيظهر التغيير في المتجر خلال دقيقة.';
+  } catch (err) {
+    status.textContent = 'فشل الحفظ: ' + err.message + ' — تحقق من الرمز وصلاحياته.';
+  }
+});
+
+loadProduct();
+</script>
+
+</body>
+</html>
