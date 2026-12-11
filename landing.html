@@ -7,7 +7,7 @@
 <meta name="description" content="أونسوبل رجالي مخملي مضلع 3 قطع — قميص بأزرار + بنطلون + تيشيرت أبيض معاه، 100% قطن. تخفيض: 8900 دج بدل 12800 دج، الدفع عند الاستلام، التوصيل لـ 58 ولاية. اطلب مباشرة من هنا.">
 <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
 <link rel="apple-touch-icon" href="assets/logo.jpg">
-<link rel="preload" as="image" href="assets/landing-hero.jpg?v=hq3">
+<link rel="preload" as="image" type="image/webp" href="assets/webp/negro-810.webp" imagesrcset="assets/webp/negro-540.webp 540w, assets/webp/negro-810.webp 810w, assets/webp/negro-1080.webp 1080w" imagesizes="(max-width: 620px) 92vw, 560px" fetchpriority="high">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: #141414; color: #f2ede4; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; text-align: center; padding-bottom: 84px; }
@@ -111,7 +111,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
   <p class="top-cod">الدفع عند الاستلام — ما تخلّص والو دروك &nbsp;•&nbsp; التوصيل لـ 58 ولاية، للمنزل أو للمكتب</p>
   <h1>الأونسوبل الرجالي المخملي المضلع</h1>
   <p class="sub">أونسوبل 3 قطع: قميص بأزرار + بنطلون + <strong>تيشيرت أبيض معاه</strong> — 100% قطن — مريح للاستعمال اليومي</p>
-  <img class="hero" src="assets/landing-hero.jpg?v=hq3" alt="الأونسوبل الرجالي المخملي المضلع — أسود" width="480" height="853" loading="eager">
+  <img class="hero" src="assets/landing-hero.jpg?v=hq3" srcset="assets/webp/negro-540.webp 540w, assets/webp/negro-810.webp 810w, assets/webp/negro-1080.webp 1080w" sizes="(max-width: 620px) 92vw, 560px" alt="الأونسوبل الرجالي المخملي المضلع — أسود" width="480" height="853" loading="eager" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='assets/landing-hero.jpg?v=hq3'">
   <div class="thumbs" id="thumbs"></div>
   <p class="price">8900 <small>دج</small><span class="old-price">12800 دج</span><span class="promo-badge">تخفيض</span></p>
   <p class="fee-note">+ أجرة التوصيل حسب الولاية: في وهران <strong>450 دج</strong> للمكتب و<strong>590 دج</strong> للمنزل، وفي باقي الولايات حسب المسافة حتى <strong>1150 دج</strong> للجنوب البعيد. اختر ولايتك في الأسفل ويظهر لك المجموع النهائي قبل تأكيد الطلب — بلا مفاجآت.</p>
@@ -126,7 +126,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
   <section class="fabric">
     <h2>تفاصيل القماش</h2>
     <figure>
-      <img class="fabric-main" src="assets/ensemble/tejido.jpg?v=hq3" alt="تفاصيل المخمل المضلع عن قرب" width="800" height="1422" loading="lazy">
+      <img class="fabric-main" src="assets/webp/tejido.webp" onerror="this.onerror=null;this.src='assets/ensemble/tejido.jpg?v=hq3'" alt="تفاصيل المخمل المضلع عن قرب" width="800" height="1422" loading="lazy">
       <figcaption>مخمل مضلع — قطن 100%، شوف الخطوط والتفاصيل عن قرب</figcaption>
     </figure>
     <ul class="fabric-points">
@@ -135,7 +135,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
       <li>قماش ثقيل يدوم، وما يتبدلش لونو مع الغسيل</li>
     </ul>
     <figure>
-      <img class="fabric-label" src="assets/ensemble/etiqueta.jpg?v=hq3" alt="ملصق LAMBADA — 100% قطن" width="800" height="1422" loading="lazy">
+      <img class="fabric-label" src="assets/webp/etiqueta.webp" onerror="this.onerror=null;this.src='assets/ensemble/etiqueta.jpg?v=hq3'" alt="ملصق LAMBADA — 100% قطن" width="800" height="1422" loading="lazy">
       <figcaption>ملصق LAMBADA — 100% قطن</figcaption>
     </figure>
   </section>
@@ -235,13 +235,16 @@ var FEES = {1:[1150,950],2:[700,550],3:[900,750],4:[800,650],5:[800,650],6:[800,
 var SB_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co/rest/v1/lombodo_orders';
 var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
 var state = { color: COLORS[0], size: 'M', qty: 1 };
-var PHOTO_FOR_COLOR = { 'أسود': 'assets/landing-hero.jpg?v=hq3', 'بيج غامق': 'assets/landing-taupe.jpg?v=hq3', 'كريمي': 'assets/landing-crema.jpg?v=hq3', 'بني': 'assets/ensemble/marron.jpg?v=hq3', 'بيج فاتح': 'assets/ensemble/beige-claro.jpg?v=hq3', 'أزرق رمادي': 'assets/ensemble/azul-gris.jpg?v=hq3', 'تاوب رمادي': 'assets/ensemble/gris-verde.jpg?v=hq3', 'رمادي غامق': 'assets/ensemble/gris-fonce.jpg?v=hq3', 'أبيض': 'assets/ensemble/blanco.jpg?v=hq3' };
+var PHOTO_FOR_COLOR = { 'أسود': 'negro', 'بيج غامق': 'taupe', 'كريمي': 'crema', 'بني': 'marron', 'بيج فاتح': 'beige-claro', 'أزرق رمادي': 'azul-gris', 'تاوب رمادي': 'gris-verde', 'رمادي غامق': 'gris-fonce', 'أبيض': 'blanco' };
 var PHOTO_FALLBACK = 'assets/landing-colores.jpg?v=hq3';
 function photoFor(color) { return PHOTO_FOR_COLOR[color] || PHOTO_FALLBACK; }
-function setPhoto(src) {
-  document.querySelector('img.hero').src = src;
+function setPhoto(name) {
+  var hero = document.querySelector('img.hero');
+  hero.srcset = 'assets/webp/' + name + '-540.webp 540w, assets/webp/' + name + '-810.webp 810w, assets/webp/' + name + '-1080.webp 1080w';
+  hero.sizes = '(max-width: 620px) 92vw, 560px';
+  hero.src = 'assets/webp/' + name + '-810.webp';
   document.querySelectorAll('#thumbs img').forEach(function (t) {
-    t.classList.toggle('selected', t.dataset.photo === src);
+    t.classList.toggle('selected', t.dataset.photo === name);
   });
 }
 function selectColor(color, updatePhoto) {
@@ -302,22 +305,22 @@ fetch('https://ktnbihzblxlwmvihjsfc.supabase.co/rest/v1/rpc/lombodo_reserved_sto
   if (Array.isArray(rows)) { RESERVED = rows; recomputeStock(); }
 }).catch(function () { /* SQL pas encore lancé : stock de base */ });
 var THUMBS = [
-  { src: 'assets/landing-hero.jpg?v=hq3', thumb: 'assets/thumbs/negro.jpg?v=hq3', color: 'أسود' },
-  { src: 'assets/landing-taupe.jpg?v=hq3', thumb: 'assets/thumbs/taupe.jpg?v=hq3', color: 'بيج غامق' },
-  { src: 'assets/landing-crema.jpg?v=hq3', thumb: 'assets/thumbs/crema.jpg?v=hq3', color: 'كريمي' },
-  { src: 'assets/ensemble/marron.jpg?v=hq3', thumb: 'assets/thumbs/marron.jpg?v=hq3', color: 'بني' },
-  { src: 'assets/ensemble/beige-claro.jpg?v=hq3', thumb: 'assets/thumbs/beige-claro.jpg?v=hq3', color: 'بيج فاتح' },
-  { src: 'assets/ensemble/azul-gris.jpg?v=hq3', thumb: 'assets/thumbs/azul-gris.jpg?v=hq3', color: 'أزرق رمادي' },
-  { src: 'assets/ensemble/gris-verde.jpg?v=hq3', thumb: 'assets/thumbs/gris-verde.jpg?v=hq3', color: 'تاوب رمادي' },
-  { src: 'assets/ensemble/gris-fonce.jpg?v=hq3', thumb: 'assets/thumbs/gris-fonce.jpg?v=hq3', color: 'رمادي غامق' },
-  { src: 'assets/ensemble/blanco.jpg?v=hq3', thumb: 'assets/thumbs/blanco.jpg?v=hq3', color: 'أبيض' },
+  { src: 'negro', thumb: 'assets/webp/thumbs/negro.webp', color: 'أسود' },
+  { src: 'taupe', thumb: 'assets/webp/thumbs/taupe.webp', color: 'بيج غامق' },
+  { src: 'crema', thumb: 'assets/webp/thumbs/crema.webp', color: 'كريمي' },
+  { src: 'marron', thumb: 'assets/webp/thumbs/marron.webp', color: 'بني' },
+  { src: 'beige-claro', thumb: 'assets/webp/thumbs/beige-claro.webp', color: 'بيج فاتح' },
+  { src: 'azul-gris', thumb: 'assets/webp/thumbs/azul-gris.webp', color: 'أزرق رمادي' },
+  { src: 'gris-verde', thumb: 'assets/webp/thumbs/gris-verde.webp', color: 'تاوب رمادي' },
+  { src: 'gris-fonce', thumb: 'assets/webp/thumbs/gris-fonce.webp', color: 'رمادي غامق' },
+  { src: 'blanco', thumb: 'assets/webp/thumbs/blanco.webp', color: 'أبيض' },
 ];
 var tbox = document.getElementById('thumbs');
 THUMBS.forEach(function (t) {
   var im = document.createElement('img');
   im.src = t.thumb || t.src;
   im.alt = t.color || 'كل الألوان';
-  im.loading = 'lazy';
+  im.loading = 'lazy'; im.decoding = 'async'; im.onerror = function () { this.onerror = null; this.src = 'assets/thumbs/' + t.src + '.jpg?v=hq3'; }; im.width = 180; im.height = 320;
   im.dataset.photo = t.src;
   if (t.src === photoFor(state.color)) im.classList.add('selected');
   im.addEventListener('click', function () {
