@@ -6,6 +6,13 @@
 <title>Panel de contrôle | Lombodo</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/logo.jpg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6E0E20">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lombodo">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -290,6 +297,11 @@
         <a class="menu-link" href="landing.html">Page de commande <span>›</span></a>
         <a class="menu-link" href="index.html">Site LOMBODO <span>›</span></a>
         <a class="menu-link" href="https://facebook.com/lambada.shoes" target="_blank" rel="noopener">Page Facebook <span>›</span></a>
+      </div>
+      <div class="card" id="install-card" style="display:none">
+        <h3>Installer l'application</h3>
+        <p class="sub" id="install-text">Installez le panel sur votre téléphone pour y accéder comme une application.</p>
+        <button id="install-btn" class="btn" style="display:none">Installer Lombodo Admin</button>
       </div>
       <button id="logout-btn" class="btn btn-danger">Se déconnecter</button>
     </section>
@@ -721,6 +733,39 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
 });
 
 refreshSession();
+</script>
+<script>
+/* PWA : service worker + installation (Android/Chrome bouton, iOS instructions) */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+(function () {
+  const card = document.getElementById('install-card');
+  const btn = document.getElementById('install-btn');
+  const text = document.getElementById('install-text');
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (standalone || !card) return;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    card.style.display = '';
+    btn.style.display = '';
+  });
+  btn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice.catch(() => null);
+    deferredPrompt = null;
+    card.style.display = 'none';
+  });
+  window.addEventListener('appinstalled', () => { card.style.display = 'none'; });
+  if (isIOS) {
+    card.style.display = '';
+    text.textContent = 'Sur iPhone/iPad : touchez Partager (⬆) en bas de Safari, puis « Sur l’écran d’accueil », puis Ajouter.';
+  }
+})();
 </script>
 
 </body>
