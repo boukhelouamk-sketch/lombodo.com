@@ -273,13 +273,34 @@ function buildOpts(id, items, key) {
 buildOpts('color-opts', COLORS, 'color');
 buildOpts('size-opts', SIZES, 'size');
 updateStock();
-// Stock réel depuis products.json (mis à jour par le panel à la confirmation des commandes)
+// Stock affiché = stock de base (products.json) moins quantités réservées
+// (commandes confirmées/expédiées/livrées, via RPC Supabase en agrégats seuls).
+// Si la RPC n'existe pas encore (SQL non lancé), repli sûr : stock de base.
+var BASE_STOCK = JSON.parse(JSON.stringify(STOCK));
+var RESERVED = [];
+function recomputeStock() {
+  STOCK = JSON.parse(JSON.stringify(BASE_STOCK));
+  RESERVED.forEach(function (r) {
+    if (STOCK[r.color] && STOCK[r.color][r.size] != null) {
+      STOCK[r.color][r.size] = Math.max(0, STOCK[r.color][r.size] - (parseInt(r.reserved, 10) || 0));
+    }
+  });
+  updateStock();
+}
 fetch('products.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (doc) {
   var prod = (doc.products || [])[0];
-  if (!prod || !prod.colors) return;
-  prod.colors.forEach(function (c) { if (c.ar && c.stock_sizes) STOCK[c.ar] = c.stock_sizes; });
-  updateStock();
+  if (prod && prod.colors) {
+    prod.colors.forEach(function (c) { if (c.ar && c.stock_sizes) BASE_STOCK[c.ar] = c.stock_sizes; });
+  }
+  recomputeStock();
 }).catch(function () { /* garder le stock intégré */ });
+fetch('https://ktnbihzblxlwmvihjsfc.supabase.co/rest/v1/rpc/lombodo_reserved_stock', {
+  method: 'POST',
+  headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+  body: '{}'
+}).then(function (r) { if (!r.ok) throw new Error('RPC ' + r.status); return r.json(); }).then(function (rows) {
+  if (Array.isArray(rows)) { RESERVED = rows; recomputeStock(); }
+}).catch(function () { /* SQL pas encore lancé : stock de base */ });
 var THUMBS = [
   { src: 'assets/landing-hero.jpg?v=hq3', thumb: 'assets/thumbs/negro.jpg?v=hq3', color: 'أسود' },
   { src: 'assets/landing-taupe.jpg?v=hq3', thumb: 'assets/thumbs/taupe.jpg?v=hq3', color: 'بيج غامق' },

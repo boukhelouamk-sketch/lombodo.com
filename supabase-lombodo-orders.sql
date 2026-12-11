@@ -62,3 +62,26 @@ alter table public.lombodo_orders
   add column if not exists delivery_updated_at timestamptz;
 
 grant update on public.lombodo_orders to service_role;
+
+-- Added 2026-12-11: computed stock (works from any admin browser, e.g. Nihed).
+-- Run this block once in the Supabase SQL Editor (Dashboard -> SQL Editor).
+-- products.json holds the BASE stock. The shop displays base minus reserved,
+-- where reserved = quantities of confirmed/shipped/delivered orders.
+-- Cancelled/returned/new orders reserve nothing, so a return restores stock.
+-- This function returns ONLY aggregate quantities per color/size:
+-- no customer names, phones or addresses are exposed to anonymous visitors.
+create or replace function public.lombodo_reserved_stock()
+returns table (color text, size text, reserved bigint)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select color, size, sum(quantity)::bigint
+  from public.lombodo_orders
+  where status in ('confirmed', 'shipped', 'delivered')
+  group by color, size;
+$$;
+
+revoke all on function public.lombodo_reserved_stock() from public;
+grant execute on function public.lombodo_reserved_stock() to anon, authenticated;

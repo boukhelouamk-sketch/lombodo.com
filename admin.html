@@ -244,7 +244,7 @@
         <div class="pulse"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div>
         <h2>Produits</h2>
       </div>
-      <p class="dash-sub">Prix, tailles et stock de l'ensemble</p>
+      <p class="dash-sub">Prix, tailles et stock de base de l'ensemble (le stock affiché en boutique = base moins commandes confirmées/expédiées/livrées)</p>
 
       <div class="card">
         <h3>Ensemble homme — velours côtelé</h3>
@@ -318,7 +318,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const STATUS_LABELS = { new: 'Nouveau', confirmed: 'Confirmé', shipped: 'Expédié', delivered: 'Livré', cancelled: 'Annulé', returned: 'Retour' };
 
-/* ---------- Stock: déduit à la confirmation, rendu à l'annulation/retour ---------- */
+/* ---------- Stock calculé : base (products.json) - réservé (confirmées/expédiées/livrées) via RPC Supabase. Aucune clé GitHub requise pour changer un statut : ça marche depuis n'importe quel navigateur admin (Mohammed, Nihed…). ---------- */
 const DEDUCTED_STATUSES = ['confirmed', 'shipped', 'delivered'];
 function stockDelta(oldStatus, newStatus, qty) {
   const was = DEDUCTED_STATUSES.includes(oldStatus);
@@ -326,36 +326,6 @@ function stockDelta(oldStatus, newStatus, qty) {
   if (!was && is) return -Math.abs(qty || 1);
   if (was && !is) return Math.abs(qty || 1);
   return 0;
-}
-async function adjustStock(order, delta) {
-  if (!delta) return;
-  const token = localStorage.getItem('lombodo_admin_token');
-  if (!token) throw new Error('clé GitHub absente dans ce navigateur');
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const getRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?t=${Date.now()}`, {
-      headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' }, cache: 'no-store'
-    });
-    if (!getRes.ok) throw new Error('GitHub HTTP ' + getRes.status);
-    const j = await getRes.json();
-    const doc = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
-    const prod = doc.products[0];
-    const color = prod.colors.find(c => c.ar === order.color) || prod.colors.find(c => c.id === order.color);
-    if (!color) throw new Error('couleur introuvable : ' + order.color);
-    if (!color.stock_sizes) color.stock_sizes = { S: 0, M: 0, L: 0 };
-    const size = ['S','M','L'].includes(order.size) ? order.size : 'M';
-    color.stock_sizes[size] = Math.max(0, (parseInt(color.stock_sizes[size], 10) || 0) + delta);
-    color.stock = ['S','M','L'].reduce((sum, k) => sum + (parseInt(color.stock_sizes[k], 10) || 0), 0);
-    const content = btoa(unescape(encodeURIComponent(JSON.stringify(doc, null, 2))));
-    const putRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`, {
-      method: 'PUT',
-      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: `Stock ${delta < 0 ? '-' : '+'}${Math.abs(delta)} (${order.color} ${size}) commande #${order.id}`, content, sha: j.sha })
-    });
-    if (putRes.ok) { data = doc; const pj = await putRes.json(); sha = pj.content.sha; fillForm(); return; }
-    if (putRes.status === 409 && attempt === 0) continue;
-    const pj = await putRes.json().catch(() => ({}));
-    throw new Error(pj.message || ('GitHub HTTP ' + putRes.status));
-  }
 }
 
 
@@ -548,22 +518,13 @@ async function loadOrders() {
     const newStatus = sel.value;
     const delta = stockDelta(oldStatus, newStatus, parseInt(order.quantity, 10) || 1);
     sel.disabled = true;
-    try {
-      if (delta) {
-        status.textContent = 'Mise à jour du stock…';
-        await adjustStock(order, delta);
-      }
-      const { error } = await supabaseClient.from('lombodo_orders')
-        .update({ status: newStatus }).eq('id', order.id);
-      if (error) {
-        if (delta) { try { await adjustStock(order, -delta); } catch (e) { /* stock à corriger à la main */ } }
-        status.textContent = 'Échec de l\'enregistrement du statut : ' + error.message;
-      } else if (delta) {
-        status.textContent = delta < 0 ? 'Statut enregistré — stock déduit ✓' : 'Statut enregistré — stock rendu ✓';
-      }
-    } catch (e) {
+    const { error } = await supabaseClient.from('lombodo_orders')
+      .update({ status: newStatus }).eq('id', order.id);
+    if (error) {
       sel.value = oldStatus;
-      status.textContent = '⚠ Statut NON changé : le stock n\'a pas pu être mis à jour (' + e.message + '). Enregistrez la clé GitHub dans Produits, puis réessayez.';
+      status.textContent = 'Échec de l\'enregistrement du statut : ' + error.message;
+    } else if (delta) {
+      status.textContent = delta < 0 ? 'Statut enregistré — stock déduit automatiquement ✓' : 'Statut enregistré — stock rendu automatiquement ✓';
     }
     sel.disabled = false;
     loadOrders();
@@ -606,18 +567,8 @@ async function loadOrders() {
     }
     btn.disabled = true;
     btn.textContent = 'Suppression…';
-    const delOrder = data.find(o => o.id === id);
-    const delDelta = delOrder ? stockDelta(delOrder.status, 'cancelled', parseInt(delOrder.quantity, 10) || 1) : 0;
-    try {
-      if (delDelta) await adjustStock(delOrder, delDelta);
-    } catch (e) {
-      status.textContent = '⚠ Suppression annulée : le stock n\'a pas pu être rendu (' + e.message + ').';
-      btn.disabled = false; btn.classList.remove('armed'); btn.textContent = 'Supprimer';
-      return;
-    }
     const { error } = await supabaseClient.from('lombodo_orders').delete().eq('id', id);
     if (error) {
-      if (delDelta) { try { await adjustStock(delOrder, -delDelta); } catch (e) { /* stock à corriger à la main */ } }
       status.textContent = 'Échec de la suppression : ' + error.message;
       btn.disabled = false;
       btn.classList.remove('armed');

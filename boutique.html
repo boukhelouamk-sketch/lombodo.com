@@ -118,6 +118,25 @@ async function loadShop() {
     const res = await fetch('products.json?t=' + Date.now(), { cache: 'no-store' });
     const data = await res.json();
     const p = (data.products || []).find(x => x.active);
+    // Stock affiché = base (products.json) - réservé (confirmées/expédiées/livrées).
+    // Repli sûr si la RPC n'existe pas encore : stock de base.
+    try {
+      const rr = await fetch(SUPABASE_URL + '/rest/v1/rpc/lombodo_reserved_stock', {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+        body: '{}'
+      });
+      if (rr.ok) {
+        const rows = await rr.json();
+        if (Array.isArray(rows) && p) rows.forEach(r => {
+          const c = p.colors.find(x => x.ar === r.color || x.id === r.color);
+          if (c && c.stock_sizes && c.stock_sizes[r.size] != null) {
+            c.stock_sizes[r.size] = Math.max(0, c.stock_sizes[r.size] - (parseInt(r.reserved, 10) || 0));
+            c.stock = ['S','M','L'].reduce((sum, k) => sum + (c.stock_sizes[k] || 0), 0);
+          }
+        });
+      }
+    } catch (e) { /* stock de base */ }
     if (!p) { box.innerHTML = '<p>لا توجد منتجات متاحة حاليًا. عُد قريبًا.</p>'; return; }
     state.product = p; state.color = p.colors[0]; state.size = p.sizes[1] || p.sizes[0];
     render(data, p);
