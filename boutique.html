@@ -296,7 +296,13 @@ function render(data, p) {
       : 'شامل التوصيل (' + fee + ' دج) — الدفع عند الاستلام';
   }
   function capQty() {
-    const avail = state.color && state.color.stock_sizes ? state.color.stock_sizes[state.size] : null;
+    const ss = state.color && state.color.stock_sizes ? state.color.stock_sizes : null;
+    if (ss && ss[state.size] <= 0) {
+      const availSize = p.sizes.filter(x => ss[x] > 0)[0];
+      if (availSize) { state.size = availSize; document.getElementById('f-size').value = availSize; box.querySelectorAll('[data-size]').forEach(x => x.classList.toggle('selected', x.dataset.size === availSize)); }
+    }
+    box.querySelectorAll('[data-size]').forEach(x => { x.disabled = !!(ss && ss[x.dataset.size] <= 0); });
+    const avail = ss ? ss[state.size] : null;
     const maxQty = avail == null ? 5 : Math.max(1, Math.min(5, avail));
     const qsel = document.getElementById('f-qty');
     if (!qsel) return;

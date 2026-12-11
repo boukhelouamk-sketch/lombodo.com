@@ -206,11 +206,16 @@ var PRICE = 8900;
 var PRODUCT = 'أونسوبل رجالي مخملي مضلع 3 قطع (قميص + بنطلون + تيشيرت أبيض) — LOMBODO';
 var COLORS = ['أسود','بيج غامق','بني','بيج فاتح','كريمي','أزرق رمادي','تاوب رمادي','رمادي غامق','أبيض'];
 var SIZES = ['S','M','L'];
-var STOCK = { 'تاوب رمادي': {S:3,M:1,L:3}, 'أبيض': {S:3,M:6,L:2}, 'كريمي': {S:2,M:5,L:3}, 'بيج فاتح': {S:2,M:5,L:3} };
+var STOCK = { 'أسود': {S:3,M:2,L:2}, 'بيج غامق': {S:3,M:4,L:0}, 'بني': {S:1,M:1,L:0}, 'بيج فاتح': {S:2,M:5,L:3}, 'كريمي': {S:2,M:5,L:3}, 'أزرق رمادي': {S:2,M:5,L:3}, 'تاوب رمادي': {S:3,M:1,L:3}, 'رمادي غامق': {S:3,M:3,L:4}, 'أبيض': {S:3,M:6,L:2} };
 function updateStock() {
   var el = document.getElementById('stock-line');
   if (!el) return;
   var st = STOCK[state.color];
+  if (st && st[state.size] <= 0) {
+    var availSize = SIZES.filter(function (x) { return st[x] > 0; })[0];
+    if (availSize) { state.size = availSize; document.querySelectorAll('#size-opts .opt').forEach(function (b) { b.classList.toggle('selected', b.textContent === availSize); }); }
+  }
+  document.querySelectorAll('#size-opts .opt').forEach(function (b) { b.disabled = !!(st && st[b.textContent] <= 0); });
   el.textContent = st ? ('المتبقي في ' + state.color + ': S: ' + st.S + ' · M: ' + st.M + ' · L: ' + st.L + ' — مقاسك ' + state.size + ': ' + st[state.size] + ' قطع') : '';
   var maxQty = st ? Math.max(1, Math.min(5, st[state.size])) : 5;
   var qsel = document.getElementById('f-qty');
