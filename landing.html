@@ -163,7 +163,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
       <input type="text" id="f-name" required autocomplete="name" placeholder="مثال: محمد بن أحمد">
     </label>
     <label>رقم الهاتف
-      <input type="tel" id="f-phone" required autocomplete="tel" inputmode="tel" pattern="[0-9+ ]{9,15}" placeholder="مثال: 0550123456">
+      <input type="tel" id="f-phone" required autocomplete="tel" inputmode="tel" pattern="(\+213|00213|0)(5|6|7)[0-9 .\-]{8,12}" title="رقم هاتف جزائري صحيح: 05 أو 06 أو 07 + 8 أرقام" placeholder="مثال: 0550123456">
     </label>
     </div>
     <label>الولاية
@@ -340,10 +340,38 @@ function trackInitiateCheckout() {
 });
 var stickyBtn = document.querySelector('.sticky-btn');
 if (stickyBtn) stickyBtn.addEventListener('click', trackInitiateCheckout);
+
+function normalizePhoneDZ(raw) {
+  var d = String(raw || '').replace(/\D/g, '');
+  if (d.indexOf('00213') === 0) d = '0' + d.slice(5);
+  else if (d.indexOf('213') === 0 && d.length === 12) d = '0' + d.slice(3);
+  return /^0[567]\d{8}$/.test(d) ? d : null;
+}
+var submittingOrder = false;
 document.getElementById('order-form').addEventListener('submit', async function (e) {
   e.preventDefault();
   var status = document.getElementById('order-status');
   var btn = document.getElementById('submit-btn');
+  if (submittingOrder) return;
+  var phone = normalizePhoneDZ(document.getElementById('f-phone').value);
+  if (!phone) {
+    status.textContent = 'رقم الهاتف غير صحيح. دخّل رقم جزائري يبدأ بـ 05 أو 06 أو 07 وفيه 10 أرقام، مثال: 0550123456';
+    document.getElementById('f-phone').focus();
+    return;
+  }
+  var orderKey = phone + '|' + state.color + '|' + state.size + '|' + state.qty;
+  try {
+    var last = JSON.parse(localStorage.getItem('lombodo_last_order') || 'null');
+    if (last && last.phone === phone && Date.now() - last.at < 30 * 60 * 1000 && last.key === orderKey) {
+      status.textContent = 'طلبك وصلنا من قبل بنفس الرقم. ما تعاودش الإرسال، غادي نعيّطولك للتأكيد.';
+      return;
+    }
+    if (last && last.phone === phone && Date.now() - last.at < 2 * 60 * 1000) {
+      status.textContent = 'استنى شوية قبل ما تعاود الإرسال، طلبك راهو يتسجل.';
+      return;
+    }
+  } catch (err) {}
+  submittingOrder = true;
   btn.disabled = true;
   status.textContent = 'جارٍ إرسال طلبك…';
   try {
@@ -357,7 +385,7 @@ document.getElementById('order-form').addEventListener('submit', async function 
       },
       body: JSON.stringify({
         customer_name: document.getElementById('f-name').value.trim(),
-        phone: document.getElementById('f-phone').value.trim(),
+        phone: phone,
         wilaya: document.getElementById('f-wilaya').value,
         address: document.getElementById('f-address').value.trim(),
         delivery_method: document.getElementById('f-delivery').value,
@@ -370,10 +398,12 @@ document.getElementById('order-form').addEventListener('submit', async function 
       })
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
+    try { localStorage.setItem('lombodo_last_order', JSON.stringify({ phone: phone, key: orderKey, at: Date.now() })); } catch (err) {}
     if (window.fbq) fbq('track', 'Purchase', { content_name: PRODUCT, value: grandTotal(), currency: 'DZD' });
     window.location.href = 'thanks.html';
   } catch (err) {
     status.textContent = 'تعذّر إرسال الطلب. تحقق من الاتصال وحاول مجددًا.';
+    submittingOrder = false;
     btn.disabled = false;
   }
 });

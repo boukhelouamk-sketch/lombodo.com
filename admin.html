@@ -101,6 +101,15 @@
   .order-actions .del{padding:12px 16px;border-radius:12px;border:1px solid #F1CFCB;background:#fff;color:#B3261E;font-weight:700}
   .order-actions .del.armed{background:#B3261E;color:#fff;border-color:#B3261E}
   .empty{text-align:center;color:var(--muted);padding:34px 10px;font-size:15px}
+  .trust{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:800}
+  .trust-new{background:#EEF2F7;color:#475467}
+  .trust-ok{background:var(--green-soft);color:#147A43}
+  .trust-risk{background:#FDECEA;color:#B3261E}
+  .trust-pending{background:var(--gold-soft);color:#8A6408}
+  .history{background:#FCF8F4;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+  .history p{margin:3px 0;font-size:13px}
+  .alert{background:#FDECEA;border:1px solid #F1CFCB;color:#8F1D16;border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:700;font-size:14px}
+  .alert-dup{background:var(--gold-soft);border-color:#EBD9A0;color:#7A5806}
 
   /* ---------- Product / menu ---------- */
   .card h3{margin:0 0 6px;font-size:21px}
@@ -304,7 +313,7 @@
 const SUPABASE_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const STATUS_LABELS = { new: 'Nouveau', confirmed: 'Confirmé', shipped: 'Expédié', delivered: 'Livré', cancelled: 'Annulé' };
+const STATUS_LABELS = { new: 'Nouveau', confirmed: 'Confirmé', shipped: 'Expédié', delivered: 'Livré', cancelled: 'Annulé', returned: 'Retour' };
 
 /* ---------- Navigation ---------- */
 document.querySelectorAll('.nav-item').forEach(item => item.addEventListener('click', () => {
@@ -391,6 +400,38 @@ function setStat(name, rows) {
   document.getElementById('stat-' + name + '-cnt').textContent = rows.length + ' cmd';
 }
 
+
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function normalizePhoneDZ(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.startsWith('00213')) d = '0' + d.slice(5);
+  else if (d.startsWith('213') && d.length === 12) d = '0' + d.slice(3);
+  return d;
+}
+function phoneHistory(order, all) {
+  const phone = normalizePhoneDZ(order.phone);
+  const same = phone ? all.filter(o => normalizePhoneDZ(o.phone) === phone) : [order];
+  const prev = same.filter(o => o.id !== order.id && new Date(o.created_at) <= new Date(order.created_at));
+  const count = (rows, statuses) => rows.filter(o => statuses.includes(o.status)).length;
+  const total = same.length;
+  const delivered = count(same, ['delivered']);
+  const bad = count(same, ['cancelled', 'returned']);
+  const fresh = count(same, ['new']);
+  const prevBad = count(prev, ['cancelled', 'returned']);
+  const prevDelivered = count(prev, ['delivered']);
+  const t = new Date(order.created_at).getTime();
+  const nearDup = prev.filter(o => Math.abs(t - new Date(o.created_at).getTime()) <= 24 * 60 * 60 * 1000);
+  const exactDup = nearDup.filter(o => o.color === order.color && o.size === order.size && Number(o.quantity) === Number(order.quantity));
+  let badge, cls;
+  if (prevBad >= 2 || (prevBad >= 1 && prevDelivered === 0)) { badge = '⚠ خطر retour'; cls = 'trust-risk'; }
+  else if (prevDelivered >= 1) { badge = '✓ موثوق'; cls = 'trust-ok'; }
+  else if (!prev.length) { badge = 'جديد'; cls = 'trust-new'; }
+  else { badge = 'قيد التأكيد'; cls = 'trust-pending'; }
+  return { total, delivered, bad, fresh, prev, prevBad, prevDelivered, nearDup, exactDup, badge, cls };
+}
+
 async function loadOrders() {
   const status = document.getElementById('orders-status');
   const list = document.getElementById('orders-list');
@@ -418,24 +459,37 @@ async function loadOrders() {
     return;
   }
   status.textContent = data.length + ' commande(s)';
-  list.innerHTML = data.map(o => `
+  list.innerHTML = data.map(o => {
+    const h = phoneHistory(o, data);
+    const alerts = [];
+    if (h.prevBad > 0) alerts.push(`<div class="alert">⚠ تنبيه: هذا الرقم عندو ${h.prevBad} طلبية سابقة ملغاة/مرجعة (retour)${h.prevDelivered ? ' و' + h.prevDelivered + ' موصّلة' : ''} — أكّد مليح قبل الإرسال.</div>`);
+    if (h.exactDup.length) alerts.push(`<div class="alert alert-dup">⚠ طلبية مكررة قريبة: نفس الرقم طلب نفس اللون/المقاس/الكمية خلال 24 ساعة — تحقق قبل الإرسال.</div>`);
+    else if (h.nearDup.length) alerts.push(`<div class="alert alert-dup">⚠ نفس الرقم عندو طلبية أخرى خلال 24 ساعة — تحقق أنها ماشي مكررة.</div>`);
+    return `
     <article class="order-card">
       <div class="order-top">
         <span class="oid">#${o.id}</span>
-        <span class="pill">${STATUS_LABELS[o.status] || o.status}</span>
-        <span class="total">${o.total_dzd} DA</span>
+        <span class="pill">${esc(STATUS_LABELS[o.status] || o.status)}</span>
+        <span class="trust ${h.cls}">${h.badge}</span>
+        <span class="total">${esc(o.total_dzd)} DA</span>
       </div>
       <p class="muted">${new Date(o.created_at).toLocaleString('fr-FR')}</p>
-      <p><strong>${o.customer_name}</strong> — <a href="tel:${o.phone}">${o.phone}</a></p>
-      <p>${o.wilaya} · ${o.address} · ${o.delivery_method}</p>
-      <p>${o.product} · ${o.color} · taille ${o.size} · quantité ${o.quantity}</p>
+      <p><strong>${esc(o.customer_name)}</strong> — <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></p>
+      <p>${esc(o.wilaya)} · ${esc(o.address)} · ${esc(o.delivery_method)}</p>
+      <p>${esc(o.product)} · ${esc(o.color)} · taille ${esc(o.size)} · quantité ${esc(o.quantity)}</p>
+      <div class="history">
+        <p><strong>تاريخ هذا الرقم في طلبيات الموقع:</strong> المجموع ${h.total} · Livré ${h.delivered} · Annulé/Retour ${h.bad} · Nouveau ${h.fresh}</p>
+        <p class="muted">قبل هذه الطلبية: ${h.prev.length} طلبية (${h.prevDelivered} موصّلة، ${h.prevBad} ملغاة/مرجعة).</p>
+      </div>
+      ${alerts.join('')}
       <div class="order-actions">
         <select data-order="${o.id}">
           ${Object.entries(STATUS_LABELS).map(([v, l]) => `<option value="${v}" ${o.status === v ? 'selected' : ''}>${l}</option>`).join('')}
         </select>
         <button type="button" class="del" data-delete="${o.id}">Supprimer</button>
       </div>
-    </article>`).join('');
+    </article>`;
+  }).join('');
   list.querySelectorAll('select[data-order]').forEach(sel => sel.addEventListener('change', async () => {
     const { error } = await supabaseClient.from('lombodo_orders')
       .update({ status: sel.value }).eq('id', parseInt(sel.dataset.order, 10));

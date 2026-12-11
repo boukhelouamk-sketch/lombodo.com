@@ -211,7 +211,7 @@ function render(data, p) {
         <input type="text" name="الاسم الكامل" required placeholder="مثال: محمد بن أحمد">
       </label>
       <label>رقم الهاتف
-        <input type="tel" name="رقم الهاتف" required pattern="[0-9+ ]{9,15}" placeholder="مثال: 0550123456">
+        <input type="tel" name="رقم الهاتف" required autocomplete="tel" inputmode="tel" pattern="(\+213|00213|0)(5|6|7)[0-9 .\-]{8,12}" title="رقم هاتف جزائري صحيح: 05 أو 06 أو 07 + 8 أرقام" placeholder="مثال: 0550123456">
       </label>
       <label>الولاية
         <select name="الولاية" id="f-wilaya" required>
@@ -322,21 +322,50 @@ function render(data, p) {
   ['focusin','click','change','input'].forEach(ev => document.getElementById('order-form').addEventListener(ev, trackInitiateCheckout));
   const stickyBtn = document.querySelector('.sticky-btn');
   if (stickyBtn) stickyBtn.addEventListener('click', trackInitiateCheckout);
+
+  const normalizePhoneDZ = (raw) => {
+    let d = String(raw || '').replace(/\D/g, '');
+    if (d.startsWith('00213')) d = '0' + d.slice(5);
+    else if (d.startsWith('213') && d.length === 12) d = '0' + d.slice(3);
+    return /^0[567]\d{8}$/.test(d) ? d : null;
+  };
+  let submittingOrder = false;
   document.getElementById('order-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
     const status = document.getElementById('order-status');
     const btn = form.querySelector('button[type="submit"]');
-    btn.disabled = true;
-    status.textContent = 'جارٍ إرسال طلبك…';
+    if (submittingOrder) return;
     const fd = new FormData(form);
     const qty = parseInt(fd.get('الكمية'), 10) || 1;
+    const phone = normalizePhoneDZ(fd.get('رقم الهاتف'));
+    if (!phone) {
+      status.textContent = 'رقم الهاتف غير صحيح. دخّل رقم جزائري يبدأ بـ 05 أو 06 أو 07 وفيه 10 أرقام، مثال: 0550123456';
+      const phoneInput = form.querySelector('input[name="رقم الهاتف"]');
+      if (phoneInput) phoneInput.focus();
+      return;
+    }
+    const orderKey = phone + '|' + state.color.ar + '|' + state.size + '|' + qty;
+    try {
+      const last = JSON.parse(localStorage.getItem('lombodo_last_order') || 'null');
+      if (last && last.phone === phone && Date.now() - last.at < 30 * 60 * 1000 && last.key === orderKey) {
+        status.textContent = 'طلبك وصلنا من قبل بنفس الرقم. ما تعاودش الإرسال، غادي نعيّطولك للتأكيد.';
+        return;
+      }
+      if (last && last.phone === phone && Date.now() - last.at < 2 * 60 * 1000) {
+        status.textContent = 'استنى شوية قبل ما تعاود الإرسال، طلبك راهو يتسجل.';
+        return;
+      }
+    } catch (err) {}
+    submittingOrder = true;
+    btn.disabled = true;
+    status.textContent = 'جارٍ إرسال طلبك…';
     try {
       const sb = await loadSupabase();
       const supabaseClient = sb.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       const { error } = await supabaseClient.from('lombodo_orders').insert([{
         customer_name: fd.get('الاسم الكامل'),
-        phone: fd.get('رقم الهاتف'),
+        phone: phone,
         wilaya: fd.get('الولاية'),
         address: fd.get('العنوان'),
         delivery_method: fd.get('طريقة التوصيل'),
@@ -348,8 +377,10 @@ function render(data, p) {
         status: 'new'
       }], { returning: 'minimal' });
       if (error) throw error;
+      try { localStorage.setItem('lombodo_last_order', JSON.stringify({ phone: phone, key: orderKey, at: Date.now() })); } catch (err) {}
     } catch (err) {
       status.textContent = 'تعذّر إرسال الطلب. تحقق من الاتصال وحاول مجددًا.';
+      submittingOrder = false;
       btn.disabled = false;
       return;
     }
