@@ -254,6 +254,7 @@ function render(data, p) {
     box.querySelectorAll('[data-color]').forEach(x => x.classList.toggle('selected', x === b));
     document.getElementById('f-color').value = state.color.ar;
     document.getElementById('stock-line').textContent = stockText(state.color);
+    capQty();
     const src = photoForColor(state.color.id);
     document.getElementById('main-photo').src = src;
     box.querySelectorAll('.thumb').forEach(x => x.classList.toggle('selected', x.dataset.photo === src));
@@ -262,6 +263,7 @@ function render(data, p) {
     state.size = b.dataset.size;
     box.querySelectorAll('[data-size]').forEach(x => x.classList.toggle('selected', x === b));
     document.getElementById('f-size').value = state.size;
+    capQty();
   }));
   box.querySelectorAll('[data-photo]').forEach(t => t.addEventListener('click', () => {
     document.getElementById('main-photo').src = t.dataset.photo;
@@ -272,6 +274,7 @@ function render(data, p) {
       box.querySelectorAll('[data-color]').forEach(x => x.classList.toggle('selected', x.dataset.color === cid));
       document.getElementById('f-color').value = state.color.ar;
       document.getElementById('stock-line').textContent = stockText(state.color);
+      capQty();
     }
   }));
   function deliveryFee() {
@@ -292,6 +295,15 @@ function render(data, p) {
       ? '+ أجرة التوصيل حسب الولاية، تُدفع عند الاستلام'
       : 'شامل التوصيل (' + fee + ' دج) — الدفع عند الاستلام';
   }
+  function capQty() {
+    const avail = state.color && state.color.stock_sizes ? state.color.stock_sizes[state.size] : null;
+    const maxQty = avail == null ? 5 : Math.max(1, Math.min(5, avail));
+    const qsel = document.getElementById('f-qty');
+    if (!qsel) return;
+    Array.prototype.forEach.call(qsel.options, function (o) { o.disabled = parseInt(o.value, 10) > maxQty; });
+    if (state.qty > maxQty) { state.qty = maxQty; qsel.value = String(maxQty); updateTotal(); }
+  }
+  capQty();
   document.getElementById('f-qty').addEventListener('change', (e) => {
     state.qty = parseInt(e.target.value, 10);
     updateTotal();
