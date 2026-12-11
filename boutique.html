@@ -115,7 +115,7 @@ function photoForColor(id) { return COLOR_PHOTO[id] || PHOTO_FALLBACK; }
 async function loadShop() {
   const box = document.getElementById('shop');
   try {
-    const res = await fetch('products.json');
+    const res = await fetch('products.json?t=' + Date.now(), { cache: 'no-store' });
     const data = await res.json();
     const p = (data.products || []).find(x => x.active);
     if (!p) { box.innerHTML = '<p>لا توجد منتجات متاحة حاليًا. عُد قريبًا.</p>'; return; }

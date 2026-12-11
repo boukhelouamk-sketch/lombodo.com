@@ -273,6 +273,13 @@ function buildOpts(id, items, key) {
 buildOpts('color-opts', COLORS, 'color');
 buildOpts('size-opts', SIZES, 'size');
 updateStock();
+// Stock réel depuis products.json (mis à jour par le panel à la confirmation des commandes)
+fetch('products.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (doc) {
+  var prod = (doc.products || [])[0];
+  if (!prod || !prod.colors) return;
+  prod.colors.forEach(function (c) { if (c.ar && c.stock_sizes) STOCK[c.ar] = c.stock_sizes; });
+  updateStock();
+}).catch(function () { /* garder le stock intégré */ });
 var THUMBS = [
   { src: 'assets/landing-hero.jpg?v=hq3', thumb: 'assets/thumbs/negro.jpg?v=hq3', color: 'أسود' },
   { src: 'assets/landing-taupe.jpg?v=hq3', thumb: 'assets/thumbs/taupe.jpg?v=hq3', color: 'بيج غامق' },
