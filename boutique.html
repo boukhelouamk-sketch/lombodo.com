@@ -13,6 +13,16 @@
 .trust li { padding: 3px 0; }
 .trust li::before { content: "✓ "; color: #8a6d1a; font-weight: 800; }
 .reassure { text-align: center; color: var(--muted); font-size: 14px; margin-top: 8px; }
+.fabric { margin: 18px 0 4px; text-align: center; }
+.fabric h3 { margin-bottom: 10px; }
+.fabric figure { margin: 0 0 14px; }
+.fabric img { width: 100%; display: block; border-radius: 12px; object-fit: cover; }
+.fabric img.fabric-main { aspect-ratio: 4 / 3; object-position: 50% 35%; }
+.fabric img.fabric-label { max-width: 340px; margin: 0 auto; aspect-ratio: 4 / 5; object-position: 50% 22%; }
+.fabric figcaption { color: var(--muted); font-size: 15px; margin-top: 6px; }
+.fabric-points { list-style: none; text-align: right; font-size: 16px; margin: 4px 0 14px; padding: 0; }
+.fabric-points li { padding: 4px 0; }
+.fabric-points li::before { content: "✓ "; color: #8a6d1a; font-weight: 800; }
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -162,6 +172,23 @@ function render(data, p) {
         <p class="stock" id="stock-line">المخزون التقريبي لهذا اللون: ${state.color.stock} قطع</p>
       </div>
     </article>
+
+    <section class="fabric">
+      <h3>تفاصيل القماش</h3>
+      <figure>
+        <img class="fabric-main" src="assets/ensemble/tejido.jpg" alt="تفاصيل المخمل المضلع عن قرب" width="800" height="1422" loading="lazy">
+        <figcaption>مخمل مضلع — قطن 100%، شوف الخطوط والتفاصيل عن قرب</figcaption>
+      </figure>
+      <ul class="fabric-points">
+        <li>مخمل مضلع — قطن 100%</li>
+        <li>خياطة نظيفة وتشطيب متقن (finition)</li>
+        <li>قماش ثقيل يدوم، وما يتبدلش لونو مع الغسيل</li>
+      </ul>
+      <figure>
+        <img class="fabric-label" src="assets/ensemble/etiqueta.jpg" alt="ملصق LAMBADA — 100% قطن" width="800" height="1422" loading="lazy">
+        <figcaption>ملصق LAMBADA — 100% قطن</figcaption>
+      </figure>
+    </section>
 
     <form id="order-form" class="order-form">
       <h3>اطلب الآن — الدفع عند الاستلام</h3>

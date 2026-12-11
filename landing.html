@@ -25,6 +25,16 @@ img.hero { width: 100%; max-width: 480px; border-radius: 12px; display: block; m
 .points li { padding: 5px 0; border-bottom: 1px solid #2a2a2a; }
 .points li:last-child { border-bottom: 0; }
 .points li::before { content: "✓ "; color: #c9a227; font-weight: 800; }
+.fabric { margin: 18px 0 4px; }
+.fabric h2 { font-size: 20px; color: #c9a227; margin-bottom: 10px; }
+.fabric figure { margin: 0 0 14px; }
+.fabric img { width: 100%; display: block; border-radius: 12px; object-fit: cover; }
+.fabric img.fabric-main { aspect-ratio: 4 / 3; object-position: 50% 35%; }
+.fabric img.fabric-label { max-width: 340px; margin: 0 auto; aspect-ratio: 4 / 5; object-position: 50% 22%; }
+.fabric figcaption { color: #b8b0a2; font-size: 15px; margin-top: 6px; }
+.fabric-points { list-style: none; text-align: right; font-size: 16px; margin: 4px 0 14px; }
+.fabric-points li { padding: 4px 0; }
+.fabric-points li::before { content: "✓ "; color: #c9a227; font-weight: 800; }
 .trust { list-style: none; background: #141414; border: 1px solid #2a2a2a; border-radius: 8px; padding: 10px 14px; margin: 12px 0 2px; font-size: 15px; }
 .trust li { padding: 3px 0; }
 .trust li::before { content: "✓ "; color: #c9a227; font-weight: 800; }
@@ -91,6 +101,23 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
     <li>المقاسات: S — M — L &nbsp;•&nbsp; 8 ألوان</li>
     <li>نتصل بك هاتفيًا لتأكيد الطلب قبل الشحن</li>
   </ul>
+
+  <section class="fabric">
+    <h2>تفاصيل القماش</h2>
+    <figure>
+      <img class="fabric-main" src="assets/ensemble/tejido.jpg" alt="تفاصيل المخمل المضلع عن قرب" width="800" height="1422" loading="lazy">
+      <figcaption>مخمل مضلع — قطن 100%، شوف الخطوط والتفاصيل عن قرب</figcaption>
+    </figure>
+    <ul class="fabric-points">
+      <li>مخمل مضلع — قطن 100%</li>
+      <li>خياطة نظيفة وتشطيب متقن (finition)</li>
+      <li>قماش ثقيل يدوم، وما يتبدلش لونو مع الغسيل</li>
+    </ul>
+    <figure>
+      <img class="fabric-label" src="assets/ensemble/etiqueta.jpg" alt="ملصق LAMBADA — 100% قطن" width="800" height="1422" loading="lazy">
+      <figcaption>ملصق LAMBADA — 100% قطن</figcaption>
+    </figure>
+  </section>
 
   <form id="order-form">
     <h2>اطلب الآن — الدفع عند الاستلام</h2>
