@@ -1,146 +1,355 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة الإدارة | لومبودو</title>
+<title>Panel de contrôle | Lombodo</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="style.css">
 <link rel="icon" href="assets/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAF5EF; --card:#FFFFFF; --ink:#2B1B1E; --muted:#93737A;
+    --wine:#6E0E20; --wine-dark:#570B19; --wine-soft:#F7E9EC;
+    --gold:#B8860B; --gold-soft:#FBF3DC; --green:#1E9E57; --green-soft:#E5F6EC;
+    --line:#EFE3E4; --radius:18px; --shadow:0 6px 24px rgba(87,11,25,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  h1,h2,h3,.serif{font-family:"Playfair Display",Georgia,serif}
+  a{color:var(--wine)}
+  button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 16px 110px}
+
+  /* ---------- Login ---------- */
+  .back{display:inline-flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;font-size:15px}
+  .login-hero{text-align:center;margin:34px 0 22px}
+  .logo-tile{width:84px;height:84px;margin:0 auto 18px;border-radius:22px;background:var(--wine-soft);
+    display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .logo-tile img{width:100%;height:100%;object-fit:cover}
+  .login-hero h1{font-size:34px;margin:0 0 8px}
+  .login-hero p{margin:0;color:var(--muted);font-size:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px;margin-bottom:16px}
+  .field{margin-bottom:16px}
+  .field label{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin-bottom:8px}
+  .field label svg{width:18px;height:18px;stroke:var(--wine)}
+  .input-row{position:relative}
+  .input-row input{width:100%;padding:15px 16px;border:1px solid var(--line);border-radius:14px;
+    background:#FCF8F4;font-size:16px;color:var(--ink);outline:none}
+  .input-row input:focus{border-color:var(--wine);background:#fff}
+  .eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;padding:6px}
+  .eye svg{width:22px;height:22px;stroke:var(--muted);display:block}
+  .btn{display:block;width:100%;padding:16px;border:0;border-radius:14px;font-size:17px;font-weight:700;
+    background:var(--wine);color:#fff;box-shadow:0 10px 22px rgba(110,14,32,.25)}
+  .btn:active{background:var(--wine-dark)}
+  .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .btn-danger{background:#fff;color:#B3261E;border:1px solid #F1CFCB;box-shadow:none}
+  .muted{color:var(--muted);font-size:14px}
+  .center{text-align:center}
+  .ssl{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--green);font-size:14px;margin-top:16px}
+  .ssl svg{width:17px;height:17px;stroke:var(--green)}
+
+  /* ---------- App shell ---------- */
+  .appbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:2px;font-size:19px}
+  .brand img{width:40px;height:40px;border-radius:11px;object-fit:cover}
+  .icon-btn{width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:#fff;
+    display:flex;align-items:center;justify-content:center}
+  .icon-btn svg{width:21px;height:21px;stroke:var(--ink)}
+  .hello{display:flex;gap:14px;align-items:flex-start}
+  .hello .crown{width:54px;height:54px;flex:0 0 54px;border-radius:50%;background:var(--wine-soft);
+    display:flex;align-items:center;justify-content:center}
+  .hello .crown svg{width:26px;height:26px;stroke:var(--wine)}
+  .hello h2{margin:2px 0 4px;font-size:22px}
+  .hello h2 .name{color:var(--wine)}
+  .hello p{margin:0;color:var(--muted);font-size:14px}
+  .badge{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:7px 14px;border-radius:999px;
+    background:var(--gold-soft);color:var(--gold);font-weight:700;font-size:14px}
+  .badge svg{width:16px;height:16px;stroke:var(--gold)}
+  .dash-head{display:flex;align-items:center;gap:12px;margin:24px 0 4px}
+  .dash-head .pulse{width:42px;height:42px;border-radius:12px;background:var(--wine-soft);
+    display:flex;align-items:center;justify-content:center}
+  .dash-head .pulse svg{width:22px;height:22px;stroke:var(--wine)}
+  .dash-head h2{margin:0;font-size:27px}
+  .dash-sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .stat .lbl{font-size:12px;letter-spacing:1.5px;color:var(--muted);font-weight:700;text-transform:uppercase}
+  .stat .amt{font-size:27px;font-weight:800;margin:10px 0 4px}
+  .stat .cnt{color:var(--muted);font-size:14px}
+  .stat.hot{background:linear-gradient(150deg,#7D1226,var(--wine-dark));color:#fff;border:0}
+  .stat.hot .lbl{color:#E9C3CB}.stat.hot .cnt{color:#E9C3CB}
+  .refresh-row{display:flex;gap:12px;margin-bottom:16px}
+  .refresh-row .btn{flex:1}
+  .refresh-row .icon-btn{width:54px;height:auto;border-radius:14px}
+
+  /* ---------- Orders ---------- */
+  .order-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+  .order-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .order-top .oid{font-weight:800}
+  .order-top .total{font-weight:800;color:var(--wine);font-size:18px}
+  .pill{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;background:var(--wine-soft);color:var(--wine)}
+  .order-card p{margin:7px 0;font-size:15px}
+  .order-card .muted{font-size:13px}
+  .order-actions{display:flex;gap:10px;margin-top:14px}
+  .order-actions select{flex:1;padding:12px;border:1px solid var(--line);border-radius:12px;background:#FCF8F4;font-size:15px}
+  .order-actions .del{padding:12px 16px;border-radius:12px;border:1px solid #F1CFCB;background:#fff;color:#B3261E;font-weight:700}
+  .empty{text-align:center;color:var(--muted);padding:34px 10px;font-size:15px}
+
+  /* ---------- Product / menu ---------- */
+  .card h3{margin:0 0 6px;font-size:21px}
+  .card .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .check{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;margin:14px 0}
+  .check input{width:20px;height:20px;accent-color:var(--wine)}
+  .color-row{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .color-row:last-of-type{border-bottom:0}
+  .color-row input{width:90px;padding:10px;border:1px solid var(--line);border-radius:11px;background:#FCF8F4;font-size:15px;text-align:center}
+  .menu-link{display:flex;justify-content:space-between;align-items:center;padding:16px 2px;
+    border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:16px;font-weight:600}
+  .menu-link:last-of-type{border-bottom:0}
+  .menu-link span{color:var(--muted)}
+
+  /* ---------- Bottom nav ---------- */
+  .bottom-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20}
+  .nav-item{flex:1;max-width:110px;background:none;border:0;border-radius:14px;padding:8px 4px 6px;
+    display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:12px;font-weight:600}
+  .nav-item svg{width:23px;height:23px;stroke:currentColor}
+  .nav-item.active{background:var(--wine-soft);color:var(--wine)}
+  .view{display:none}.view.active{display:block}
+</style>
 </head>
 <body>
 
-<header class="topbar">
-  <a class="brand" href="index.html">
-    <img src="assets/logo.jpg" alt="LOMBODO" class="brand-logo">
-    <span class="brand-name">LOMBODO</span>
-  </a>
-  <nav class="nav">
-    <a href="index.html">الرئيسية</a>
-    <a href="boutique.html">المتجر</a>
-    <a href="admin.html">لوحة الإدارة</a>
-  </nav>
-</header>
+<div class="wrap">
 
-<main>
-  <section class="section admin">
-    <h2>لوحة إدارة المتجر</h2>
-    <p class="lead">الطلبات تصل هنا مباشرة — سجّل دخولك بحساب إدارة لومبودو.</p>
+  <!-- ======== LOGIN ======== -->
+  <div id="login-view">
+    <a class="back" href="index.html">← Retour</a>
+    <div class="login-hero">
+      <div class="logo-tile"><img src="assets/logo.jpg" alt="Lombodo"></div>
+      <h1>Bon retour&nbsp;!</h1>
+      <p>Connectez-vous pour accéder à votre espace</p>
+    </div>
 
-    <div id="auth-box" class="admin-card">
-      <h3>تسجيل الدخول</h3>
-      <p>ادخل بالإيميل وكلمة السر الخاصين بإدارة لومبودو.</p>
+    <div class="card">
       <form id="login-form">
-        <label>الإيميل
-          <input id="login-email" type="email" required placeholder="el.lambada@gmail.com" autocomplete="username">
-        </label>
-        <label>كلمة السر
-          <input id="login-password" type="password" required autocomplete="current-password">
-        </label>
-        <button type="submit" class="btn btn-gold">دخول</button>
-        <button type="button" id="logout-btn" class="btn btn-ghost btn-dark" style="display:none">تسجيل الخروج</button>
-        <p id="login-status" class="muted"></p>
+        <div class="field">
+          <label for="login-email"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email</label>
+          <div class="input-row"><input id="login-email" type="email" required placeholder="votre@email.com" autocomplete="username"></div>
+        </div>
+        <div class="field">
+          <label for="login-password"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Mot de passe</label>
+          <div class="input-row">
+            <input id="login-password" type="password" required placeholder="••••••••" autocomplete="current-password">
+            <button type="button" class="eye" id="eye-btn" aria-label="Afficher le mot de passe">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn">Se connecter</button>
+        <p id="login-status" class="muted center"></p>
       </form>
-      <p><a href="#" id="forgot-link">نسيت كلمة السر؟</a></p>
+      <p class="center"><a href="#" id="forgot-link">Mot de passe oublié&nbsp;?</a></p>
       <form id="reset-form" style="display:none">
-        <label>إيميلك
-          <input id="reset-email" type="email" required placeholder="el.lambada@gmail.com">
-        </label>
-        <button type="submit" class="btn btn-gold">أرسل لي رابط إعادة التعيين</button>
-        <p id="reset-status" class="muted"></p>
+        <div class="field">
+          <label for="reset-email">Votre email</label>
+          <div class="input-row"><input id="reset-email" type="email" required placeholder="votre@email.com"></div>
+        </div>
+        <button type="submit" class="btn">Envoyer le lien de réinitialisation</button>
+        <p id="reset-status" class="muted center"></p>
       </form>
       <form id="new-password-form" style="display:none">
-        <h4>تعيين كلمة سر جديدة</h4>
-        <label>كلمة السر الجديدة
-          <input id="new-password" type="password" required minlength="6" autocomplete="new-password">
-        </label>
-        <button type="submit" class="btn btn-gold">حفظ كلمة السر الجديدة</button>
-        <p id="new-password-status" class="muted"></p>
+        <h3 class="serif">Nouveau mot de passe</h3>
+        <div class="field">
+          <label for="new-password">Mot de passe</label>
+          <div class="input-row"><input id="new-password" type="password" required minlength="6" autocomplete="new-password"></div>
+        </div>
+        <button type="submit" class="btn">Enregistrer</button>
+        <p id="new-password-status" class="muted center"></p>
       </form>
     </div>
+    <div class="ssl"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>Connexion sécurisée SSL</div>
+  </div>
 
-    <div id="orders-box" class="admin-card" style="display:none">
-      <h3>الطلبات</h3>
-      <button id="refresh-orders" class="btn btn-ghost btn-dark">تحديث القائمة</button>
-      <p id="orders-status" class="muted">جارٍ تحميل الطلبات…</p>
-      <div id="orders-list"></div>
+  <!-- ======== APP ======== -->
+  <div id="app-view" style="display:none">
+    <div class="appbar">
+      <div class="brand"><img src="assets/logo.jpg" alt="">LOMBODO</div>
+      <button class="icon-btn" id="bell-btn" aria-label="Actualiser">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+      </button>
     </div>
 
-    <div id="token-box" class="admin-card">
-      <h3>تعديل المنتج (السعر والمخزون)</h3>
-      <p>الحفظ يتم في مستودع GitHub، لذلك تحتاج رمز وصول. الرمز يبقى في هذا المتصفح فقط، ولا يُرسل إلا إلى api.github.com.</p>
-      <p>لإنشاء الرمز: افتح <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">GitHub — Fine-grained tokens</a>، اضغط «Generate new token»، اختر مستودع <strong>lombodo.com</strong> فقط، وفعّل صلاحية <strong>Contents: Read and write</strong>، ثم انسخ الرمز والصقه هنا.</p>
-      <div class="token-row">
-        <input id="token" type="password" placeholder="ghp_… أو github_pat_…" autocomplete="off">
-        <button id="save-token" class="btn btn-gold">حفظ الرمز في هذا المتصفح</button>
-        <button id="clear-token" class="btn btn-ghost btn-dark">حذف الرمز</button>
+    <!-- Accueil / Dashboard -->
+    <section class="view active" id="view-home">
+      <div class="card hello">
+        <div class="crown"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m3 8 4 4 5-6 5 6 4-4-1.5 9h-15L3 8Z"/></svg></div>
+        <div>
+          <h2>Bonjour, <span class="name">Mohammed</span> 👋</h2>
+          <p>Accès complet à toutes les fonctionnalités</p>
+          <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m3 8 4 4 5-6 5 6 4-4-1.5 9h-15L3 8Z"/></svg>Propriétaire</span>
+        </div>
       </div>
-      <p id="token-status" class="muted">لم يتم إدخال رمز بعد — يمكنك عرض المنتج أدناه، لكن الحفظ يحتاج الرمز.</p>
-    </div>
 
-    <div id="product-box" class="admin-card">
-      <h3>المنتج: الأونسوبل الرجالي</h3>
-      <p id="load-status" class="muted">جارٍ تحميل بيانات المنتج…</p>
-      <form id="product-form" style="display:none">
-        <label>السعر (دج)
-          <input id="f-price" type="number" step="1" min="0">
-        </label>
-        <label class="check"><input id="f-active" type="checkbox"> المنتج ظاهر في المتجر</label>
-        <label>المقاسات (افصل بينها بفاصلة)
-          <input id="f-sizes" type="text">
-        </label>
-        <h4>المخزون حسب اللون</h4>
-        <div id="f-colors"></div>
-        <button type="submit" class="btn btn-gold">حفظ التغييرات في المتجر</button>
-        <p id="save-status" class="muted"></p>
-      </form>
-    </div>
-  </section>
-</main>
+      <div class="dash-head">
+        <div class="pulse"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+        <h2>Dashboard</h2>
+      </div>
+      <p class="dash-sub">Vue d'ensemble de votre boutique LOMBODO</p>
 
-<footer class="footer">
-  <p>© 2026 Lombodo — لوحة الإدارة (صفحة خاصة، لا تظهر في محركات البحث).</p>
-</footer>
+      <div class="stats">
+        <div class="stat hot"><div class="lbl">Aujourd'hui</div><div class="amt" id="stat-today-amt">0 DA</div><div class="cnt" id="stat-today-cnt">0 cmd</div></div>
+        <div class="stat"><div class="lbl">Semaine</div><div class="amt" id="stat-week-amt">0 DA</div><div class="cnt" id="stat-week-cnt">0 cmd</div></div>
+        <div class="stat"><div class="lbl">Mois</div><div class="amt" id="stat-month-amt">0 DA</div><div class="cnt" id="stat-month-cnt">0 cmd</div></div>
+        <div class="stat"><div class="lbl">Total</div><div class="amt" id="stat-total-amt">0 DA</div><div class="cnt" id="stat-total-cnt">0 cmd</div></div>
+      </div>
+    </section>
+
+    <!-- Commandes -->
+    <section class="view" id="view-orders">
+      <div class="dash-head">
+        <div class="pulse"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg></div>
+        <h2>Commandes</h2>
+      </div>
+      <p class="dash-sub" id="orders-status">Chargement des commandes…</p>
+      <div class="refresh-row">
+        <button id="refresh-orders" class="btn btn-ghost">Actualiser la liste</button>
+      </div>
+      <div id="orders-list"></div>
+    </section>
+
+    <!-- Produits -->
+    <section class="view" id="view-products">
+      <div class="dash-head">
+        <div class="pulse"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div>
+        <h2>Produits</h2>
+      </div>
+      <p class="dash-sub">Prix, tailles et stock de l'ensemble</p>
+
+      <div class="card">
+        <h3>Ensemble homme — velours côtelé</h3>
+        <p class="sub" id="load-status">Chargement du produit…</p>
+        <form id="product-form" style="display:none">
+          <div class="field">
+            <label for="f-price">Prix (DA)</label>
+            <div class="input-row"><input id="f-price" type="number" step="1" min="0"></div>
+          </div>
+          <label class="check"><input id="f-active" type="checkbox">Produit visible dans la boutique</label>
+          <div class="field">
+            <label for="f-sizes">Tailles (séparées par une virgule)</label>
+            <div class="input-row"><input id="f-sizes" type="text"></div>
+          </div>
+          <h3 style="font-size:17px;margin:18px 0 4px">Stock par couleur</h3>
+          <div id="f-colors"></div>
+          <button type="submit" class="btn" style="margin-top:18px">Enregistrer dans la boutique</button>
+          <p id="save-status" class="muted center"></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Clé d'enregistrement</h3>
+        <p class="sub">L'enregistrement se fait sur GitHub : la clé reste dans ce navigateur uniquement et n'est envoyée qu'à api.github.com.</p>
+        <div class="field">
+          <div class="input-row"><input id="token" type="password" placeholder="ghp_… أو github_pat_…" autocomplete="off"></div>
+        </div>
+        <button id="save-token" class="btn">حفظ الرمز في هذا المتصفح</button>
+        <button id="clear-token" class="btn btn-ghost" style="margin-top:10px">Supprimer la clé</button>
+        <p id="token-status" class="muted center">Aucune clé enregistrée pour le moment.</p>
+      </div>
+    </section>
+
+    <!-- Menu -->
+    <section class="view" id="view-menu">
+      <div class="dash-head">
+        <div class="pulse"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div>
+        <h2>Menu</h2>
+      </div>
+      <p class="dash-sub" id="account-email"></p>
+      <div class="card">
+        <a class="menu-link" href="boutique.html">Voir la boutique <span>›</span></a>
+        <a class="menu-link" href="landing.html">Page de commande <span>›</span></a>
+        <a class="menu-link" href="index.html">Site LOMBODO <span>›</span></a>
+        <a class="menu-link" href="https://facebook.com/lambada.shoes" target="_blank" rel="noopener">Page Facebook <span>›</span></a>
+      </div>
+      <button id="logout-btn" class="btn btn-danger">Se déconnecter</button>
+    </section>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-view="view-home">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Accueil</button>
+      <button class="nav-item" data-view="view-orders">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg>
+        Commandes</button>
+      <button class="nav-item" data-view="view-products">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
+        Produits</button>
+      <button class="nav-item" data-view="view-menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        Menu</button>
+    </nav>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const STATUS_LABELS = { new: 'جديد', confirmed: 'مؤكد', shipped: 'تم الشحن', delivered: 'تم التوصيل', cancelled: 'ملغي' };
+const STATUS_LABELS = { new: 'Nouveau', confirmed: 'Confirmé', shipped: 'Expédié', delivered: 'Livré', cancelled: 'Annulé' };
 
-/* ---------- Auth + orders ---------- */
+/* ---------- Navigation ---------- */
+document.querySelectorAll('.nav-item').forEach(item => item.addEventListener('click', () => {
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  item.classList.add('active');
+  document.getElementById(item.dataset.view).classList.add('active');
+  window.scrollTo(0, 0);
+}));
+document.getElementById('eye-btn').addEventListener('click', () => {
+  const input = document.getElementById('login-password');
+  input.type = input.type === 'password' ? 'text' : 'password';
+});
+
+/* ---------- Auth ---------- */
 const loginStatus = document.getElementById('login-status');
-const ordersBox = document.getElementById('orders-box');
-const logoutBtn = document.getElementById('logout-btn');
+const loginView = document.getElementById('login-view');
+const appView = document.getElementById('app-view');
 
 async function refreshSession() {
   const { data } = await supabaseClient.auth.getSession();
   const user = data.session?.user;
   if (user) {
-    loginStatus.textContent = 'متصل بـ ' + user.email;
-    logoutBtn.style.display = '';
-    ordersBox.style.display = 'block';
+    loginView.style.display = 'none';
+    appView.style.display = 'block';
+    document.getElementById('account-email').textContent = 'Connecté : ' + user.email;
     loadOrders();
   } else {
-    loginStatus.textContent = '';
-    logoutBtn.style.display = 'none';
-    ordersBox.style.display = 'none';
+    loginView.style.display = 'block';
+    appView.style.display = 'none';
   }
 }
 
 document.getElementById('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  loginStatus.textContent = 'جارٍ تسجيل الدخول…';
+  loginStatus.textContent = 'Connexion…';
   const { error } = await supabaseClient.auth.signInWithPassword({
     email: document.getElementById('login-email').value.trim(),
     password: document.getElementById('login-password').value
   });
-  if (error) { loginStatus.textContent = 'فشل الدخول: تحقق من الإيميل وكلمة السر.'; return; }
+  if (error) { loginStatus.textContent = 'Échec de la connexion : vérifiez l\'email et le mot de passe.'; return; }
+  loginStatus.textContent = '';
   refreshSession();
 });
 
-logoutBtn.addEventListener('click', async () => {
+document.getElementById('logout-btn').addEventListener('click', async () => {
   await supabaseClient.auth.signOut();
   refreshSession();
 });
@@ -152,12 +361,12 @@ document.getElementById('forgot-link').addEventListener('click', (e) => {
 document.getElementById('reset-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const status = document.getElementById('reset-status');
-  status.textContent = 'جارٍ الإرسال…';
+  status.textContent = 'Envoi…';
   const { error } = await supabaseClient.auth.resetPasswordForEmail(
     document.getElementById('reset-email').value.trim(),
     { redirectTo: 'https://lombodo.com/admin.html' }
   );
-  status.textContent = error ? ('تعذّر الإرسال: ' + error.message) : 'تم إرسال رابط إعادة التعيين إلى إيميلك — افتحه واضغط على الرابط.';
+  status.textContent = error ? ('Échec de l\'envoi : ' + error.message) : 'Lien de réinitialisation envoyé à votre email — ouvrez-le et cliquez sur le lien.';
 });
 supabaseClient.auth.onAuthStateChange((event) => {
   if (event === 'PASSWORD_RECOVERY') {
@@ -168,54 +377,82 @@ document.getElementById('new-password-form').addEventListener('submit', async (e
   e.preventDefault();
   const status = document.getElementById('new-password-status');
   const { error } = await supabaseClient.auth.updateUser({ password: document.getElementById('new-password').value });
-  if (error) { status.textContent = 'فشل الحفظ: ' + error.message; return; }
-  status.textContent = 'تم حفظ كلمة السر الجديدة ✓ — أنت متصل الآن.';
+  if (error) { status.textContent = 'Échec : ' + error.message; return; }
+  status.textContent = 'Mot de passe enregistré ✓ — vous êtes connecté.';
   document.getElementById('new-password-form').style.display = 'none';
   refreshSession();
 });
 
+/* ---------- Orders + stats ---------- */
+function setStat(name, rows) {
+  const total = rows.reduce((sum, o) => sum + (o.total_dzd || 0), 0);
+  document.getElementById('stat-' + name + '-amt').textContent = total + ' DA';
+  document.getElementById('stat-' + name + '-cnt').textContent = rows.length + ' cmd';
+}
+
 async function loadOrders() {
   const status = document.getElementById('orders-status');
   const list = document.getElementById('orders-list');
-  status.textContent = 'جارٍ تحميل الطلبات…';
+  status.textContent = 'Chargement des commandes…';
   const { data, error } = await supabaseClient.from('lombodo_orders')
-    .select('*').order('created_at', { ascending: false }).limit(100);
+    .select('*').order('created_at', { ascending: false }).limit(500);
   if (error) {
-    status.textContent = 'تعذّر تحميل الطلبات: ' + error.message + ' — إذا كان الجدول غير موجود بعد، نفّذ ملف supabase-lombodo-orders.sql في Supabase أولًا.';
+    status.textContent = 'Impossible de charger les commandes : ' + error.message;
     list.innerHTML = '';
     return;
   }
-  if (!data.length) { status.textContent = 'لا توجد طلبات بعد.'; list.innerHTML = ''; return; }
-  status.textContent = data.length + ' طلب';
+  const now = new Date();
+  const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startWeek = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const inRange = (from) => data.filter(o => new Date(o.created_at) >= from);
+  setStat('today', inRange(startToday));
+  setStat('week', inRange(startWeek));
+  setStat('month', inRange(startMonth));
+  setStat('total', data);
+
+  if (!data.length) {
+    status.textContent = 'Aucune commande pour le moment.';
+    list.innerHTML = '<div class="empty">Les nouvelles commandes apparaîtront ici.</div>';
+    return;
+  }
+  status.textContent = data.length + ' commande(s)';
   list.innerHTML = data.map(o => `
     <article class="order-card">
-      <p><strong>#${o.id}</strong> · ${new Date(o.created_at).toLocaleString('ar-DZ')} · <strong>${o.total_dzd} دج</strong></p>
-      <p>${o.customer_name} — <a href="tel:${o.phone}">${o.phone}</a></p>
+      <div class="order-top">
+        <span class="oid">#${o.id}</span>
+        <span class="pill">${STATUS_LABELS[o.status] || o.status}</span>
+        <span class="total">${o.total_dzd} DA</span>
+      </div>
+      <p class="muted">${new Date(o.created_at).toLocaleString('fr-FR')}</p>
+      <p><strong>${o.customer_name}</strong> — <a href="tel:${o.phone}">${o.phone}</a></p>
       <p>${o.wilaya} · ${o.address} · ${o.delivery_method}</p>
-      <p>${o.product} · ${o.color} · مقاس ${o.size} · الكمية ${o.quantity}</p>
-      <label>الحالة
+      <p>${o.product} · ${o.color} · taille ${o.size} · quantité ${o.quantity}</p>
+      <div class="order-actions">
         <select data-order="${o.id}">
           ${Object.entries(STATUS_LABELS).map(([v, l]) => `<option value="${v}" ${o.status === v ? 'selected' : ''}>${l}</option>`).join('')}
         </select>
-      </label>
-      <button type="button" class="btn btn-ghost btn-dark" data-delete="${o.id}">حذف الطلبية</button>
+        <button type="button" class="del" data-delete="${o.id}">Supprimer</button>
+      </div>
     </article>`).join('');
   list.querySelectorAll('select[data-order]').forEach(sel => sel.addEventListener('change', async () => {
     const { error } = await supabaseClient.from('lombodo_orders')
       .update({ status: sel.value }).eq('id', parseInt(sel.dataset.order, 10));
-    if (error) { alert('فشل حفظ الحالة: ' + error.message); loadOrders(); }
+    if (error) { alert('Échec de l\'enregistrement du statut : ' + error.message); }
+    loadOrders();
   }));
   list.querySelectorAll('button[data-delete]').forEach(btn => btn.addEventListener('click', async () => {
     const id = parseInt(btn.dataset.delete, 10);
-    if (!confirm('هل أنت متأكد من حذف الطلبية #' + id + '؟ لا يمكن التراجع.')) return;
+    if (!confirm('Supprimer définitivement la commande #' + id + ' ?')) return;
     btn.disabled = true;
     const { error } = await supabaseClient.from('lombodo_orders').delete().eq('id', id);
-    if (error) { alert('فشل حذف الطلبية: ' + error.message); btn.disabled = false; return; }
+    if (error) { alert('Échec de la suppression : ' + error.message); btn.disabled = false; return; }
     loadOrders();
   }));
 }
 
 document.getElementById('refresh-orders').addEventListener('click', loadOrders);
+document.getElementById('bell-btn').addEventListener('click', loadOrders);
 
 /* ---------- Product editor (GitHub) ---------- */
 const OWNER = 'boukhelouamk-sketch';
@@ -226,18 +463,18 @@ let data = null, sha = null;
 const tokenInput = document.getElementById('token');
 const tokenStatus = document.getElementById('token-status');
 const saved = localStorage.getItem('lombodo_admin_token');
-if (saved) { tokenInput.value = saved; tokenStatus.textContent = 'الرمز محفوظ في هذا المتصفح — جاهز للحفظ.'; }
+if (saved) { tokenInput.value = saved; tokenStatus.textContent = 'Clé enregistrée dans ce navigateur — prêt à enregistrer.'; }
 
 document.getElementById('save-token').addEventListener('click', () => {
   const t = tokenInput.value.trim();
-  if (!t) { tokenStatus.textContent = 'الصق الرمز أولًا.'; return; }
+  if (!t) { tokenStatus.textContent = 'Collez d\'abord la clé.'; return; }
   localStorage.setItem('lombodo_admin_token', t);
-  tokenStatus.textContent = 'تم حفظ الرمز في هذا المتصفح — جاهز للحفظ.';
+  tokenStatus.textContent = 'Clé enregistrée dans ce navigateur — prêt à enregistrer.';
 });
 document.getElementById('clear-token').addEventListener('click', () => {
   localStorage.removeItem('lombodo_admin_token');
   tokenInput.value = '';
-  tokenStatus.textContent = 'تم حذف الرمز من هذا المتصفح.';
+  tokenStatus.textContent = 'Clé supprimée de ce navigateur.';
 });
 
 async function loadProduct() {
@@ -252,7 +489,7 @@ async function loadProduct() {
     status.textContent = '';
     document.getElementById('product-form').style.display = 'block';
   } catch (e) {
-    status.textContent = 'تعذّر تحميل بيانات المنتج من GitHub. تحقق من الاتصال وحاول مجددًا.';
+    status.textContent = 'Impossible de charger le produit depuis GitHub. Vérifiez la connexion et réessayez.';
   }
 }
 
@@ -264,9 +501,9 @@ function fillForm() {
   const box = document.getElementById('f-colors');
   box.innerHTML = '';
   p.colors.forEach(c => {
-    const row = document.createElement('label');
+    const row = document.createElement('div');
     row.className = 'color-row';
-    row.innerHTML = `${c.es} · ${c.ar} <input type="number" min="0" step="1" value="${c.stock}" data-color="${c.id}">`;
+    row.innerHTML = `<span>${c.fr || c.es || c.ar}</span><input type="number" min="0" step="1" value="${c.stock}" data-color="${c.id}">`;
     box.appendChild(row);
   });
 }
@@ -275,7 +512,7 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
   e.preventDefault();
   const status = document.getElementById('save-status');
   const token = localStorage.getItem('lombodo_admin_token');
-  if (!token) { status.textContent = 'أدخل رمز GitHub أولًا.'; return; }
+  if (!token) { status.textContent = 'Enregistrez d\'abord la clé ci-dessous.'; return; }
   const p = data.products[0];
   p.price = parseFloat(document.getElementById('f-price').value);
   p.active = document.getElementById('f-active').checked;
@@ -284,20 +521,20 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
     const c = p.colors.find(x => x.id === inp.dataset.color);
     if (c) c.stock = parseInt(inp.value, 10) || 0;
   });
-  status.textContent = 'جارٍ الحفظ في GitHub…';
+  status.textContent = 'Enregistrement sur GitHub…';
   const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
   try {
     const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`, {
       method: 'PUT',
       headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: 'تحديث المتجر من لوحة الإدارة', content, sha })
+      body: JSON.stringify({ message: 'Mise à jour de la boutique depuis le panel', content, sha })
     });
     const j = await res.json();
     if (!res.ok) throw new Error(j.message || ('HTTP ' + res.status));
     sha = j.content.sha;
-    status.textContent = 'تم الحفظ ✓ — سيظهر التغيير في المتجر خلال دقيقة.';
+    status.textContent = 'Enregistré ✓ — le changement apparaîtra dans la boutique sous une minute.';
   } catch (err) {
-    status.textContent = 'فشل الحفظ: ' + err.message + ' — تحقق من الرمز وصلاحياته.';
+    status.textContent = 'Échec de l\'enregistrement : ' + err.message + ' — vérifiez la clé et ses autorisations.';
   }
 });
 
