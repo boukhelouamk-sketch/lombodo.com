@@ -19,9 +19,16 @@ img.hero { width: 100%; max-width: 480px; border-radius: 12px; display: block; m
 .thumbs img.selected { border-color: #c9a227; }
 .price { font-size: 40px; font-weight: 800; color: #c9a227; line-height: 1.2; }
 .price small { font-size: 18px; font-weight: 400; color: #b8b0a2; }
+.fee-note { color: #b8b0a2; font-size: 14px; margin-top: 6px; }
+.fee-note strong { color: #f2ede4; }
 .points { list-style: none; margin: 14px 0; font-size: 16px; }
 .points li { padding: 5px 0; border-bottom: 1px solid #2a2a2a; }
 .points li:last-child { border-bottom: 0; }
+.points li::before { content: "✓ "; color: #c9a227; font-weight: 800; }
+.trust { list-style: none; background: #141414; border: 1px solid #2a2a2a; border-radius: 8px; padding: 10px 14px; margin: 12px 0 2px; font-size: 15px; }
+.trust li { padding: 3px 0; }
+.trust li::before { content: "✓ "; color: #c9a227; font-weight: 800; }
+.reassure { text-align: center; color: #b8b0a2; font-size: 14px; margin-top: 8px; }
 form { text-align: right; background: #1d1d1d; border: 1px solid #2a2a2a; border-radius: 12px; padding: 18px 16px; margin-top: 18px; }
 form h2 { text-align: center; font-size: 20px; margin-bottom: 12px; }
 label { display: block; font-size: 15px; margin: 10px 0 4px; }
@@ -77,6 +84,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
   <img class="hero" src="assets/landing-hero.jpg" alt="الأونسوبل الرجالي المخملي المضلع — أسود" width="480" height="853" loading="eager">
   <div class="thumbs" id="thumbs"></div>
   <p class="price">9500 <small>دج</small></p>
+  <p class="fee-note">+ أجرة التوصيل حسب الولاية: في وهران <strong>450 دج</strong> للمكتب و<strong>590 دج</strong> للمنزل، وفي باقي الولايات حسب المسافة حتى <strong>1150 دج</strong> للجنوب البعيد. اختر ولايتك في الأسفل ويظهر لك المجموع النهائي قبل تأكيد الطلب — بلا مفاجآت.</p>
   <ul class="points">
     <li>الدفع عند الاستلام — لا تدفع شيئًا قبل وصول طلبك</li>
     <li>التوصيل لـ 58 ولاية — للمنزل أو للمكتب</li>
@@ -130,7 +138,14 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
       </select>
     </label>
     <p class="total">المجموع: <strong id="total-show">9500 دج</strong> <span class="muted" id="delivery-note">+ أجرة التوصيل حسب الولاية، تُدفع عند الاستلام</span></p>
+    <ul class="trust">
+      <li>الدفع عند الاستلام — تخلّص غير كي يوصلك طلبك</li>
+      <li>نعيّطولك للتأكيد قبل ما نبعثو الطلب</li>
+      <li>التوصيل لـ 58 ولاية — للمنزل أو للمكتب</li>
+      <li>100% قطن — مقاسات S وM وL (شوف دليل المقاسات في الأعلى)</li>
+    </ul>
     <button type="submit" class="submit" id="submit-btn">أكّد الطلب — الدفع عند الاستلام</button>
+    <p class="reassure">الدفع عند الاستلام — ما تخلّص والو دروك</p>
     <p id="order-status" class="muted"></p>
   </form>
 
