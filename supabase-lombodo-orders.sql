@@ -137,3 +137,83 @@ drop trigger if exists lombodo_guard_order_update on public.lombodo_orders;
 create trigger lombodo_guard_order_update
   before update on public.lombodo_orders
   for each row execute function public.lombodo_guard_order_update();
+
+-- Added 2026-12-11: anonymous behaviour tracking (landing + boutique).
+-- Run this block once in the Supabase SQL Editor (Dashboard -> SQL Editor).
+-- Events are anonymous: random session id, page, event name and small props
+-- (colour/size/quantity, wilaya NUMBER, delivery type, scroll depth, time,
+-- form field NAMES only). No names, phones, addresses or typed values.
+-- Until this block is run, the site silently drops events (insert 404)
+-- and only the Meta Pixel custom events (Lombodo_<event>) are recorded.
+create table if not exists public.lombodo_events (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  session_id text not null check (char_length(session_id) between 4 and 64),
+  page text not null check (page in ('landing', 'boutique')),
+  event text not null check (event in (
+    'page_view', 'view_color', 'click_color', 'select_size',
+    'select_quantity', 'select_wilaya', 'select_delivery', 'scroll_depth',
+    'time_on_page', 'form_start', 'field_focus', 'submit_attempt',
+    'submit_error', 'submit_success', 'sticky_click'
+  )),
+  color text check (color is null or char_length(color) <= 40),
+  size text check (size is null or size in ('S', 'M', 'L')),
+  wilaya int check (wilaya is null or wilaya between 1 and 58),
+  props jsonb not null default '{}'::jsonb check (pg_column_size(props) < 2000)
+);
+
+create index if not exists lombodo_events_created_idx
+  on public.lombodo_events (created_at desc);
+create index if not exists lombodo_events_event_created_idx
+  on public.lombodo_events (event, created_at desc);
+create index if not exists lombodo_events_session_idx
+  on public.lombodo_events (session_id, created_at);
+
+alter table public.lombodo_events enable row level security;
+
+-- Anyone (the shop pages) can insert anonymous events, nobody anonymous
+-- can read them back.
+drop policy if exists "Anyone can insert anonymous events" on public.lombodo_events;
+create policy "Anyone can insert anonymous events"
+  on public.lombodo_events for insert to anon with check (true);
+
+-- Only the owner accounts can read the events (reports). Nihed (suivi)
+-- does not need behaviour data.
+drop policy if exists "Owner can read events" on public.lombodo_events;
+create policy "Owner can read events"
+  on public.lombodo_events for select to authenticated
+  using ((auth.jwt() ->> 'email') in ('el.lambada@gmail.com', 'boukheloua.mk@gmail.com'));
+
+grant insert on public.lombodo_events to anon;
+grant select on public.lombodo_events to authenticated;
+grant select, delete on public.lombodo_events to service_role;
+
+-- ===== How to read the reports (run in the SQL Editor) =====
+-- Funnel today (sessions per step):
+--   select event, count(distinct session_id) as sessions, count(*) as events
+--   from public.lombodo_events
+--   where created_at >= date_trunc('day', now())
+--   group by event order by sessions desc;
+-- Most viewed / clicked colours:
+--   select color, count(*) from public.lombodo_events
+--   where event in ('view_color', 'click_color') and created_at > now() - interval '7 days'
+--   group by color order by count desc;
+-- Scroll depth reached:
+--   select props->>'depth' as depth, count(distinct session_id) as sessions
+--   from public.lombodo_events where event = 'scroll_depth'
+--   group by depth order by depth;
+-- Where the form loses people (last field focused per session):
+--   select props->>'field' as field, count(distinct session_id) as sessions
+--   from public.lombodo_events where event = 'field_focus'
+--   group by field order by sessions desc;
+-- Wilayas / sizes / delivery chosen:
+--   select wilaya, count(*) from public.lombodo_events
+--   where event = 'select_wilaya' group by wilaya order by count desc;
+-- Average time on page (max per session):
+--   select round(avg(mx)) as avg_seconds from (
+--     select session_id, max((props->>'seconds')::int) as mx
+--     from public.lombodo_events where event = 'time_on_page'
+--     group by session_id) s;
+-- One session's full journey:
+--   select created_at, page, event, color, size, wilaya, props
+--   from public.lombodo_events where session_id = '<id>' order by created_at;

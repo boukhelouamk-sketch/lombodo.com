@@ -211,6 +211,92 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
 </div>
 
 <script>
+/* Lombodo behaviour tracking — anonymous events only.
+   Never sends names, phone numbers, addresses or typed field values:
+   only colour/size/quantity, wilaya number, delivery type, scroll, time,
+   and field NAMES. Batched (4s) with keepalive so the page stays fast.
+   Events go to Meta Pixel custom events (Lombodo_<event>) and to the
+   Supabase table lombodo_events (anon insert; see supabase SQL file). */
+(function () {
+  var SB = 'https://ktnbihzblxlwmvihjsfc.supabase.co/rest/v1/lombodo_events';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
+  var page = /boutique/.test(location.pathname) ? 'boutique' : 'landing';
+  var sid = '';
+  try {
+    sid = sessionStorage.getItem('lombodo_sid') || '';
+    if (!sid) { sid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); sessionStorage.setItem('lombodo_sid', sid); }
+  } catch (e) { sid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+  var queue = [], timer = null, t0 = Date.now(), maxScroll = 0, sentTime = false;
+  function clean(p) {
+    var o = {};
+    if (p) for (var k in p) { var v = p[k]; if (typeof v === 'string') o[k] = v.slice(0, 80); else if (typeof v === 'number' || typeof v === 'boolean') o[k] = v; }
+    return o;
+  }
+  function flush() {
+    if (!queue.length) return;
+    var batch = queue.splice(0, queue.length);
+    try {
+      fetch(SB, { method: 'POST', keepalive: true, headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify(batch) }).catch(function () {});
+    } catch (e) {}
+  }
+  function track(ev, props) {
+    try {
+      props = clean(props);
+      var row = { session_id: sid, page: page, event: ev, props: props };
+      if (props.color) row.color = String(props.color);
+      if (props.size) row.size = String(props.size);
+      if (props.wilaya) row.wilaya = parseInt(props.wilaya, 10) || null;
+      queue.push(row);
+      if (window.fbq) fbq('trackCustom', 'Lombodo_' + ev, props);
+      if (queue.length >= 15) flush();
+      else if (!timer) timer = setTimeout(function () { timer = null; flush(); }, 4000);
+    } catch (e) {}
+  }
+  window.LombodoTrack = track;
+  window.LombodoTrackFlush = flush;
+  var utm = {}, qs = new URLSearchParams(location.search);
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { var v = qs.get(k); if (v) utm[k] = v.slice(0, 80); });
+  if (document.referrer) { try { utm.referrer_host = new URL(document.referrer).hostname; } catch (e) {} }
+  utm.device = window.innerWidth < 768 ? 'mobile' : 'desktop';
+  track('page_view', utm);
+  var depths = [25, 50, 75, 100], ticking = false;
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var h = document.documentElement, max = h.scrollHeight - window.innerHeight;
+      var pct = max > 0 ? Math.round((window.scrollY / max) * 100) : 100;
+      if (pct > maxScroll) maxScroll = pct;
+      depths = depths.filter(function (d) { if (pct >= d) { track('scroll_depth', { depth: d }); return false; } return true; });
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  function sendTime() {
+    if (sentTime) return; sentTime = true;
+    track('time_on_page', { seconds: Math.round((Date.now() - t0) / 1000), max_scroll: maxScroll });
+    flush();
+  }
+  window.addEventListener('pagehide', sendTime);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') sendTime();
+    else sentTime = false; /* back again: next exit sends the larger total; reports take MAX per session */
+  });
+  var formStarted = false;
+  var FIELDS = { 'f-name': 'name', 'f-phone': 'phone', 'f-wilaya': 'wilaya', 'f-address': 'address', 'f-delivery': 'delivery', 'f-qty': 'quantity', 'الاسم الكامل': 'name', 'رقم الهاتف': 'phone', 'الولاية': 'wilaya', 'البلدية': 'address', 'العنوان': 'address', 'طريقة التوصيل': 'delivery', 'الكمية': 'quantity' };
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.sticky-btn')) track('sticky_click', {});
+  }, true);
+  document.addEventListener('focusin', function (e) {
+    var el = e.target;
+    if (!el.closest || !el.closest('#order-form')) return;
+    if (!formStarted) { formStarted = true; track('form_start', {}); }
+    var f = FIELDS[el.id] || FIELDS[el.name];
+    if (f) track('field_focus', { field: f });
+  }, true);
+})();
+</script>
+<script>
 var PRICE = 8900;
 var PRODUCT = 'أونسوبل رجالي مخملي مضلع 3 قطع (قميص + بنطلون + تيشيرت أبيض) — LOMBODO';
 var COLORS = ['أسود','بيج غامق','بني','بيج فاتح','كريمي','أزرق رمادي','تاوب رمادي','رمادي غامق','أبيض'];
@@ -272,6 +358,8 @@ function buildOpts(id, items, key) {
       b.classList.add('selected');
       if (key === 'color') setPhoto(photoFor(v));
       updateStock();
+      if (key === 'color') { if (window.LombodoTrack) LombodoTrack('click_color', { color: v, source: 'opts' }); if (window.LombodoTrack) LombodoTrack('view_color', { color: v }); }
+      else if (window.LombodoTrack) LombodoTrack('select_size', { size: v });
     });
     box.appendChild(b);
   });
@@ -279,6 +367,7 @@ function buildOpts(id, items, key) {
 buildOpts('color-opts', COLORS, 'color');
 buildOpts('size-opts', SIZES, 'size');
 updateStock();
+if (window.LombodoTrack) LombodoTrack('view_color', { color: state.color });
 // Stock affiché = stock de base (products.json) moins quantités réservées
 // (commandes confirmées/expédiées/livrées, via RPC Supabase en agrégats seuls).
 // Si la RPC n'existe pas encore (SQL non lancé), repli sûr : stock de base.
@@ -329,6 +418,8 @@ THUMBS.forEach(function (t) {
   im.addEventListener('click', function () {
     setPhoto(t.src);
     if (t.color) selectColor(t.color, false);
+    if (window.LombodoTrack) LombodoTrack('click_color', { color: t.color, source: 'thumb' });
+    if (window.LombodoTrack) LombodoTrack('view_color', { color: t.color });
   });
   tbox.appendChild(im);
 });
@@ -360,9 +451,16 @@ function updateTotal() {
 document.getElementById('f-qty').addEventListener('change', function (e) {
   state.qty = parseInt(e.target.value, 10) || 1;
   updateTotal();
+  if (window.LombodoTrack) LombodoTrack('select_quantity', { quantity: state.qty });
 });
-document.getElementById('f-wilaya').addEventListener('change', updateTotal);
-document.getElementById('f-delivery').addEventListener('change', updateTotal);
+document.getElementById('f-wilaya').addEventListener('change', function (e) {
+  updateTotal();
+  if (window.LombodoTrack) LombodoTrack('select_wilaya', { wilaya: parseInt(e.target.value, 10) || 0 });
+});
+document.getElementById('f-delivery').addEventListener('change', function (e) {
+  updateTotal();
+  if (window.LombodoTrack) LombodoTrack('select_delivery', { delivery: e.target.value.indexOf('stopdesk') !== -1 ? 'stopdesk' : 'home' });
+});
 var checkoutStarted = false;
 function trackInitiateCheckout() {
   if (checkoutStarted) return;
@@ -387,9 +485,11 @@ document.getElementById('order-form').addEventListener('submit', async function 
   var status = document.getElementById('order-status');
   var btn = document.getElementById('submit-btn');
   if (submittingOrder) return;
+  if (window.LombodoTrack) LombodoTrack('submit_attempt', { color: state.color, size: state.size, quantity: state.qty, wilaya: parseInt(document.getElementById('f-wilaya').value, 10) || 0, delivery: document.getElementById('f-delivery').value.indexOf('stopdesk') !== -1 ? 'stopdesk' : 'home', total: grandTotal() });
   var phone = normalizePhoneDZ(document.getElementById('f-phone').value);
   if (!phone) {
     status.textContent = 'رقم الهاتف غير صحيح. دخّل رقم جزائري يبدأ بـ 05 أو 06 أو 07 وفيه 10 أرقام، مثال: 0550123456';
+    if (window.LombodoTrack) LombodoTrack('submit_error', { reason: 'invalid_phone' });
     document.getElementById('f-phone').focus();
     return;
   }
@@ -398,10 +498,12 @@ document.getElementById('order-form').addEventListener('submit', async function 
     var last = JSON.parse(localStorage.getItem('lombodo_last_order') || 'null');
     if (last && last.phone === phone && Date.now() - last.at < 30 * 60 * 1000 && last.key === orderKey) {
       status.textContent = 'طلبك وصلنا من قبل بنفس الرقم. ما تعاودش الإرسال، غادي نعيّطولك للتأكيد.';
+      if (window.LombodoTrack) LombodoTrack('submit_error', { reason: 'duplicate' });
       return;
     }
     if (last && last.phone === phone && Date.now() - last.at < 2 * 60 * 1000) {
       status.textContent = 'استنى شوية قبل ما تعاود الإرسال، طلبك راهو يتسجل.';
+      if (window.LombodoTrack) LombodoTrack('submit_error', { reason: 'too_soon' });
       return;
     }
   } catch (err) {}
@@ -434,9 +536,12 @@ document.getElementById('order-form').addEventListener('submit', async function 
     if (!res.ok) throw new Error('HTTP ' + res.status);
     try { localStorage.setItem('lombodo_last_order', JSON.stringify({ phone: phone, key: orderKey, at: Date.now() })); } catch (err) {}
     if (window.fbq) fbq('track', 'Purchase', { content_name: PRODUCT, value: grandTotal(), currency: 'DZD' });
+    if (window.LombodoTrack) LombodoTrack('submit_success', { color: state.color, size: state.size, quantity: state.qty, total: grandTotal() });
+    if (window.LombodoTrackFlush) LombodoTrackFlush();
     window.location.href = 'thanks.html';
   } catch (err) {
     status.textContent = 'تعذّر إرسال الطلب. تحقق من الاتصال وحاول مجددًا.';
+    if (window.LombodoTrack) LombodoTrack('submit_error', { reason: 'network' });
     submittingOrder = false;
     btn.disabled = false;
   }
