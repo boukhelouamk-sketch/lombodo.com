@@ -33,7 +33,7 @@ img.hero { width: 100%; height:100%; min-height:318px; border-radius: 18px; disp
 .mini-trust li::before { content:"✓ "; color:#6E0E20; font-weight:800; }
 a.hero-cta { display:block; background:#6E0E20; color:#fff; font-size:19px; font-weight:800; text-decoration:none; border-radius:14px; padding:13px 12px; box-shadow:0 8px 20px rgba(110,14,32,.25); }
 .cta-note { color:#6d565d; font-size:12.5px; margin-top:7px; line-height:1.55; }
-.thumbs { display: flex; flex-wrap: nowrap; overflow-x:auto; gap: 7px; justify-content: flex-start; margin: 10px auto 4px; padding-bottom:4px; scrollbar-width:none; }
+.thumbs { display: flex; flex-wrap: nowrap; overflow-x:auto; gap: 7px; justify-content: flex-start; margin: 10px auto 2px; padding-bottom:2px; scrollbar-width:none; }
 .thumbs img { flex:0 0 auto; width: 46px; height: 82px; object-fit: cover; border-radius: 10px; cursor: pointer; border: 2px solid transparent; background:#fff; }
 .thumbs img.selected { border-color: #6E0E20; }
 .price { font-size: 40px; font-weight: 800; color: #6E0E20; line-height: 1.2; }
@@ -60,7 +60,9 @@ a.hero-cta { display:block; background:#6E0E20; color:#fff; font-size:19px; font
 .trust li { padding: 3px 0; }
 .trust li::before { content: "✓ "; color: #6E0E20; font-weight: 800; }
 .reassure { text-align: center; color: #6d565d; font-size: 14px; margin-top: 8px; }
-form { text-align: right; background: #fff; border: 1px solid #EFE3E4; border-radius: 18px; box-shadow: 0 12px 32px rgba(43,27,30,.10); padding: 16px 16px 18px; margin-top: 10px; scroll-margin-top:10px; }
+form { text-align: right; margin-top: 4px; scroll-margin-top:10px; }
+.chooser-card { background:#fff; border:1px solid #EFE3E4; border-bottom:0; border-radius:18px 18px 0 0; box-shadow:0 12px 32px rgba(43,27,30,.10); padding:6px 16px 12px; }
+.fields-card { background:#fff; border:1px solid #EFE3E4; border-top:1px solid #F3E8EA; border-radius:0 0 18px 18px; box-shadow:0 12px 32px rgba(43,27,30,.10); padding:14px 16px 18px; }
 .form-total-top { text-align:center; background:#F7E9EC; border:1px solid #E9C3CB; border-radius:12px; padding:8px 10px; margin-bottom:6px; font-size:15px; }
 .form-total-top strong { color:#6E0E20; font-size:21px; }
 .form-total-top span { color:#6d565d; font-size:13px; }
@@ -152,24 +154,15 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
   <div class="thumbs" id="thumbs"></div>
 
   <form id="order-form">
-    <h2>اطلب الآن — الدفع عند الاستلام</h2>
-    <p class="form-total-top">المجموع: <strong id="total-top">8900 دج</strong> <span id="delivery-note-top">+ التوصيل حسب الولاية — ما تخلّص والو دروك</span></p>
+    <div class="chooser-card">
     <span class="chooser-label">اللون:</span>
     <div class="opts" id="color-opts"></div>
     <span class="chooser-label">المقاس:</span>
     <div class="opts" id="size-opts"></div>
-    <p class="muted" id="stock-line" style="text-align:center;margin-top:8px"></p>
-<details class="size-details"><summary>دليل المقاسات — اضغط باش تشوف مقاسك</summary>
-<table class="size-guide">
-      <caption>دليل المقاسات — اختر مقاسك حسب طولك ووزنك</caption>
-      <thead><tr><th>المقاس</th><th>الطول</th><th>الوزن</th></tr></thead>
-      <tbody>
-        <tr><td>S</td><td>165 – 172 سم</td><td>55 – 65 كغ</td></tr>
-        <tr><td>M</td><td>170 – 178 سم</td><td>65 – 75 كغ</td></tr>
-        <tr><td>L</td><td>175 – 185 سم</td><td>75 – 85 كغ</td></tr>
-      </tbody>
-    </table>
-    <p class="size-tip">الأرقام تقريبية — إذا كنت بين مقاسين، اختر المقاس الأكبر.</p></details>
+    </div>
+    <div class="fields-card">
+    <h2>اطلب الآن — الدفع عند الاستلام</h2>
+    <p class="form-total-top">المجموع: <strong id="total-top">8900 دج</strong> <span id="delivery-note-top">+ التوصيل حسب الولاية — ما تخلّص والو دروك</span></p>
     <div class="form-grid">
     <label>الاسم الكامل
       <input type="text" id="f-name" required autocomplete="name" placeholder="مثال: محمد بن أحمد">
@@ -206,7 +199,20 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
     <p class="total">المجموع: <strong id="total-show">8900 دج</strong> <span class="muted" id="delivery-note">+ أجرة التوصيل حسب الولاية، تُدفع عند الاستلام</span></p>
     <button type="submit" class="submit" id="submit-btn">أكّد الطلب — الدفع عند الاستلام</button>
     <p class="reassure">الدفع عند الاستلام — ما تخلّص والو دروك</p>
+    <p class="muted" id="stock-line" style="text-align:center;margin-top:8px"></p>
+<details class="size-details"><summary>دليل المقاسات — اضغط باش تشوف مقاسك</summary>
+<table class="size-guide">
+      <caption>دليل المقاسات — اختر مقاسك حسب طولك ووزنك</caption>
+      <thead><tr><th>المقاس</th><th>الطول</th><th>الوزن</th></tr></thead>
+      <tbody>
+        <tr><td>S</td><td>165 – 172 سم</td><td>55 – 65 كغ</td></tr>
+        <tr><td>M</td><td>170 – 178 سم</td><td>65 – 75 كغ</td></tr>
+        <tr><td>L</td><td>175 – 185 سم</td><td>75 – 85 كغ</td></tr>
+      </tbody>
+    </table>
+    <p class="size-tip">الأرقام تقريبية — إذا كنت بين مقاسين، اختر المقاس الأكبر.</p></details>
     <p id="order-status" class="muted"></p>
+    </div>
   </form>
 
   <ul class="points">
