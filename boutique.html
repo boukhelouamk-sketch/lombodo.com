@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="assets/logo.jpg?v=street2">
 <style>
+details.size-details summary { cursor:pointer; color:#8a6d1a; font-size:15px; text-align:center; margin:8px 0 2px; }
+.top-cod { background:#8a6d1a; color:#fff; font-weight:800; text-align:center; border-radius:10px; padding:10px 12px; margin:0 auto 14px; }
 .fee-note { color: var(--muted); font-size: 14px; margin: 4px 0 10px; }
 .trust { list-style: none; border: 1px solid #e3ddd0; border-radius: 8px; padding: 10px 14px; margin: 12px 0 2px; font-size: 15px; text-align: right; }
 .trust li { padding: 3px 0; }
@@ -63,7 +65,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
 <main>
   <section class="section">
     <h2>المتجر — Boutique</h2>
-    <p class="lead">اطلب مباشرة من الموقع، والدفع عند الاستلام.</p>
+    <p class="top-cod">الدفع عند الاستلام — ما تخلّص والو دروك &nbsp;•&nbsp; التوصيل لـ 58 ولاية، للمنزل أو للمكتب</p>
 
     <div id="shop" class="shop">
       <p>جارٍ تحميل المنتجات…</p>
@@ -166,6 +168,7 @@ function render(data, p) {
           <span class="chooser-label">المقاس:</span>
           <div class="opts">${sizeBtns}</div>
         </div>
+<details class="size-details"><summary>دليل المقاسات — اضغط باش تشوف مقاسك</summary>
 <table class="size-guide">
       <caption>دليل المقاسات — اختر مقاسك حسب طولك ووزنك</caption>
       <thead><tr><th>المقاس</th><th>الطول</th><th>الوزن</th></tr></thead>
@@ -175,7 +178,7 @@ function render(data, p) {
         <tr><td>L</td><td>175 – 185 سم</td><td>75 – 85 كغ</td></tr>
       </tbody>
     </table>
-    <p class="size-tip">الأرقام تقريبية — إذا كنت بين مقاسين، اختر المقاس الأكبر.</p>
+    <p class="size-tip">الأرقام تقريبية — إذا كنت بين مقاسين، اختر المقاس الأكبر.</p></details>
         <p class="stock" id="stock-line">${stockText(state.color)}</p>
       </div>
     </article>
@@ -216,8 +219,8 @@ function render(data, p) {
           ${wilayaOpts}
         </select>
       </label>
-      <label>البلدية والعنوان
-        <input type="text" name="العنوان" required placeholder="البلدية، الحي، الشارع...">
+      <label>البلدية
+        <input type="text" name="العنوان" required placeholder="اسم البلدية برك — نعيّطولك للتفاصيل">
       </label>
       <label>طريقة التوصيل
         <select name="طريقة التوصيل" id="f-delivery" required>
@@ -235,12 +238,6 @@ function render(data, p) {
         </select>
       </label>
       <p class="total">المجموع: <strong id="total-show">${fmt(p.price)} دج</strong> <span class="muted" id="delivery-note">+ أجرة التوصيل حسب الولاية، تُدفع عند الاستلام</span></p>
-      <ul class="trust">
-        <li>الدفع عند الاستلام — تخلّص غير كي يوصلك طلبك</li>
-        <li>نعيّطولك للتأكيد قبل ما نبعثو الطلب</li>
-        <li>التوصيل لـ 58 ولاية — للمنزل أو للمكتب</li>
-        <li>100% قطن — مقاسات S وM وL (شوف دليل المقاسات في الأعلى)</li>
-      </ul>
       <button type="submit" class="btn btn-gold btn-order">أكّد الطلب — الدفع عند الاستلام</button>
       <p class="reassure">الدفع عند الاستلام — ما تخلّص والو دروك</p>
       <p id="order-status" class="muted"></p>
@@ -316,6 +313,15 @@ function render(data, p) {
   });
   document.getElementById('f-wilaya').addEventListener('change', updateTotal);
   document.getElementById('f-delivery').addEventListener('change', updateTotal);
+  let checkoutStarted = false;
+  const trackInitiateCheckout = () => {
+    if (checkoutStarted) return;
+    checkoutStarted = true;
+    if (window.fbq) fbq('track', 'InitiateCheckout', { content_name: 'أونسوبل رجالي مخملي مضلع — LOMBODO', value: grandTotal(), currency: 'DZD', num_items: state.qty });
+  };
+  ['focusin','click','change','input'].forEach(ev => document.getElementById('order-form').addEventListener(ev, trackInitiateCheckout));
+  const stickyBtn = document.querySelector('.sticky-btn');
+  if (stickyBtn) stickyBtn.addEventListener('click', trackInitiateCheckout);
   document.getElementById('order-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
