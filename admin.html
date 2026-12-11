@@ -205,9 +205,9 @@
       <div class="card hello">
         <div class="crown"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m3 8 4 4 5-6 5 6 4-4-1.5 9h-15L3 8Z"/></svg></div>
         <div>
-          <h2>Bonjour, <span class="name">Mohammed</span> 👋</h2>
-          <p>Accès complet à toutes les fonctionnalités</p>
-          <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m3 8 4 4 5-6 5 6 4-4-1.5 9h-15L3 8Z"/></svg>Propriétaire</span>
+          <h2>Bonjour, <span class="name" id="hello-name">Mohammed</span> 👋</h2>
+          <p id="hello-access">Accès complet à toutes les fonctionnalités</p>
+          <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m3 8 4 4 5-6 5 6 4-4-1.5 9h-15L3 8Z"/></svg><span id="hello-badge">Propriétaire</span></span>
         </div>
       </div>
 
@@ -217,7 +217,7 @@
       </div>
       <p class="dash-sub">Vue d'ensemble de votre boutique LOMBODO</p>
 
-      <div class="stats">
+      <div class="stats" id="stats-grid">
         <div class="stat hot"><div class="lbl">Aujourd'hui</div><div class="amt" id="stat-today-amt">0 DA</div><div class="cnt" id="stat-today-cnt">0 cmd</div></div>
         <div class="stat"><div class="lbl">Semaine</div><div class="amt" id="stat-week-amt">0 DA</div><div class="cnt" id="stat-week-cnt">0 cmd</div></div>
         <div class="stat"><div class="lbl">Mois</div><div class="amt" id="stat-month-amt">0 DA</div><div class="cnt" id="stat-month-cnt">0 cmd</div></div>
@@ -317,6 +317,24 @@ const SUPABASE_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const STATUS_LABELS = { new: 'Nouveau', confirmed: 'Confirmé', shipped: 'Expédié', delivered: 'Livré', cancelled: 'Annulé', returned: 'Retour' };
+/* Rôles : propriétaire = accès complet. Tout autre compte (ex. Nihed, suivi des
+   commandes) voit uniquement les commandes, change statuts et n° de suivi :
+   pas d'éditeur produits/prix/photos/textes, pas de suppression, pas de stats. */
+const OWNER_EMAILS = ['el.lambada@gmail.com', 'boukheloua.mk@gmail.com'];
+let isOwner = false;
+function applyRole(user) {
+  isOwner = !!(user && OWNER_EMAILS.includes(String(user.email || '').toLowerCase()));
+  const productsNav = document.querySelector('[data-view="view-products"]');
+  if (productsNav) productsNav.style.display = isOwner ? '' : 'none';
+  const productsView = document.getElementById('view-products');
+  if (productsView && !isOwner) productsView.classList.remove('active');
+  const stats = document.getElementById('stats-grid');
+  if (stats) stats.style.display = isOwner ? '' : 'none';
+  document.getElementById('hello-name').textContent = isOwner ? 'Mohammed' : 'Nihed';
+  document.getElementById('hello-access').textContent = isOwner ? 'Accès complet à toutes les fonctionnalités' : 'Suivi des commandes uniquement';
+  document.getElementById('hello-badge').textContent = isOwner ? 'Propriétaire' : 'Suivi commandes';
+  if (isOwner) loadProduct();
+}
 
 /* ---------- Stock calculé : base (products.json) - réservé (confirmées/expédiées/livrées) via RPC Supabase. Aucune clé GitHub requise pour changer un statut : ça marche depuis n'importe quel navigateur admin (Mohammed, Nihed…). ---------- */
 const DEDUCTED_STATUSES = ['confirmed', 'shipped', 'delivered'];
@@ -354,6 +372,7 @@ async function refreshSession() {
     loginView.style.display = 'none';
     appView.style.display = 'block';
     document.getElementById('account-email').textContent = 'Connecté : ' + user.email;
+    applyRole(user);
     loadOrders();
   } else {
     loginView.style.display = 'block';
@@ -507,7 +526,7 @@ async function loadOrders() {
         <select data-order="${o.id}">
           ${Object.entries(STATUS_LABELS).map(([v, l]) => `<option value="${v}" ${o.status === v ? 'selected' : ''}>${l}</option>`).join('')}
         </select>
-        <button type="button" class="del" data-delete="${o.id}">Supprimer</button>
+        ${isOwner ? `<button type="button" class="del" data-delete="${o.id}">Supprimer</button>` : ''}
       </div>
     </article>`;
   }).join('');
@@ -606,6 +625,7 @@ document.getElementById('clear-token').addEventListener('click', () => {
 });
 
 async function loadProduct() {
+  if (!isOwner) return;
   const status = document.getElementById('load-status');
   try {
     const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`);
@@ -640,6 +660,7 @@ function fillForm() {
 
 document.getElementById('product-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (!isOwner) return;
   const status = document.getElementById('save-status');
   const token = localStorage.getItem('lombodo_admin_token');
   if (!token) { status.textContent = 'Enregistrez d\'abord la clé ci-dessous.'; return; }
@@ -672,7 +693,6 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
 });
 
 refreshSession();
-loadProduct();
 </script>
 
 </body>

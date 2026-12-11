@@ -85,3 +85,55 @@ $$;
 
 revoke all on function public.lombodo_reserved_stock() from public;
 grant execute on function public.lombodo_reserved_stock() to anon, authenticated;
+
+-- Added 2026-12-11: Nihed = suivi des commandes uniquement.
+-- Run this block once in the Supabase SQL Editor (Dashboard -> SQL Editor),
+-- together with the lombodo_reserved_stock block above if not done yet.
+-- Owner (el.lambada@gmail.com / boukheloua.mk@gmail.com): full access.
+-- Nihed (hamiminihad06@gmail.com): read orders, change status and tracking
+-- number only. No delete (already owner-UID only), no product/price/photo/
+-- text editing (that lives in products.json on GitHub, she has no key).
+-- Also disable public sign-ups: Dashboard -> Authentication -> Sign In /
+-- Providers -> turn OFF "Allow new users to sign up".
+drop policy if exists "Logged-in users can read orders" on public.lombodo_orders;
+create policy "Owner and suivi can read orders"
+  on public.lombodo_orders for select to authenticated
+  using ((auth.jwt() ->> 'email') in ('el.lambada@gmail.com', 'boukheloua.mk@gmail.com', 'hamiminihad06@gmail.com'));
+
+drop policy if exists "Logged-in users can update orders" on public.lombodo_orders;
+create policy "Owner and suivi can update orders"
+  on public.lombodo_orders for update to authenticated
+  using ((auth.jwt() ->> 'email') in ('el.lambada@gmail.com', 'boukheloua.mk@gmail.com', 'hamiminihad06@gmail.com'))
+  with check ((auth.jwt() ->> 'email') in ('el.lambada@gmail.com', 'boukheloua.mk@gmail.com', 'hamiminihad06@gmail.com'));
+
+-- Column guard: non-owner accounts may only change status / tracking fields.
+create or replace function public.lombodo_guard_order_update()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if coalesce(auth.jwt() ->> 'email', '') not in ('el.lambada@gmail.com', 'boukheloua.mk@gmail.com') then
+    if new.customer_name is distinct from old.customer_name
+       or new.phone is distinct from old.phone
+       or new.wilaya is distinct from old.wilaya
+       or new.address is distinct from old.address
+       or new.delivery_method is distinct from old.delivery_method
+       or new.product is distinct from old.product
+       or new.color is distinct from old.color
+       or new.size is distinct from old.size
+       or new.quantity is distinct from old.quantity
+       or new.total_dzd is distinct from old.total_dzd
+       or new.created_at is distinct from old.created_at then
+      raise exception 'Suivi uniquement : seuls le statut et le numero de suivi peuvent etre modifies';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists lombodo_guard_order_update on public.lombodo_orders;
+create trigger lombodo_guard_order_update
+  before update on public.lombodo_orders
+  for each row execute function public.lombodo_guard_order_update();
