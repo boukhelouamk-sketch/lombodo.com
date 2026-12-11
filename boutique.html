@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>المتجر | لومبودو</title>
-<meta name="description" content="متجر لومبودو — الأونسوبل الرجالي المخملي، 9500 دج، الدفع عند الاستلام، التوصيل لـ 58 ولاية.">
+<meta name="description" content="متجر لومبودو — الأونسوبل الرجالي المخملي، تخفيض: 8900 دج بدل 12800 دج، الدفع عند الاستلام، التوصيل لـ 58 ولاية.">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="assets/logo.jpg">
 <style>
@@ -23,6 +23,8 @@
 .fabric-points { list-style: none; text-align: right; font-size: 16px; margin: 4px 0 14px; padding: 0; }
 .fabric-points li { padding: 4px 0; }
 .fabric-points li::before { content: "✓ "; color: #8a6d1a; font-weight: 800; }
+.old-price { font-size: 20px; font-weight: 400; color: #8a8175; text-decoration: line-through; margin-inline-start: 8px; }
+.promo-badge { display: inline-block; background: #b3261e; color: #fff; font-size: 14px; font-weight: 700; padding: 3px 12px; border-radius: 999px; vertical-align: middle; margin-inline-start: 8px; }
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -82,7 +84,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
 
 <div class="sticky-order">
   <div class="sticky-order-inner">
-    <div class="sticky-price"><span id="sticky-total">9500 دج</span><small>الدفع عند الاستلام</small></div>
+    <div class="sticky-price"><span id="sticky-total">8900 دج</span><small>الدفع عند الاستلام</small></div>
     <a href="#order-form" class="btn btn-gold sticky-btn">اطلب الآن</a>
   </div>
 </div>
@@ -146,7 +148,7 @@ function render(data, p) {
       <div class="details">
         <h3>${p.name_ar}</h3>
         <p class="details-ar">${p.name}</p>
-        <p class="price">${fmt(p.price)} دج</p>
+        <p class="price">${fmt(p.price)} دج <span class="old-price">12800 دج</span><span class="promo-badge">تخفيض</span></p>
         <p class="pay-badge">الدفع عند الاستلام · Paiement à la livraison</p>
         <p class="fee-note">+ أجرة التوصيل حسب الولاية: في وهران 450 دج للمكتب و590 دج للمنزل، وفي باقي الولايات حسب المسافة حتى 1150 دج للجنوب البعيد. اختر ولايتك في الأسفل ويظهر لك المجموع النهائي قبل تأكيد الطلب — بلا مفاجآت.</p>
         <p>${p.description}</p>
