@@ -49,3 +49,16 @@ grant select, delete on public.lombodo_orders to service_role;
 grant delete on public.lombodo_orders to authenticated;
 create policy "Admin can delete orders"
   on public.lombodo_orders for delete to authenticated using (auth.uid() = 'fc427346-2817-455a-b4de-3854396f788d');
+
+-- Added 2026-12-11: Easy and Speed delivery tracking.
+-- Run this block once in the Supabase SQL Editor (Dashboard → SQL Editor).
+-- tracking_number is filled in admin.html when the parcel is created;
+-- delivery_status / delivery_updated_at are written by the future
+-- Easy and Speed status sync (service_role), which then also moves
+-- the order status (Expédié / Livré / Retour) automatically.
+alter table public.lombodo_orders
+  add column if not exists tracking_number text,
+  add column if not exists delivery_status text,
+  add column if not exists delivery_updated_at timestamptz;
+
+grant update on public.lombodo_orders to service_role;

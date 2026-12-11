@@ -106,6 +106,9 @@
   .trust-ok{background:var(--green-soft);color:#147A43}
   .trust-risk{background:#FDECEA;color:#B3261E}
   .trust-pending{background:var(--gold-soft);color:#8A6408}
+  .tracking{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .tracking input{flex:1;min-width:160px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:14px}
+  .tracking button,.tracking a{padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#FCF8F4;color:var(--ink);font-weight:700;text-decoration:none;font-size:14px}
   .history{background:#FCF8F4;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
   .history p{margin:3px 0;font-size:13px}
   .alert{background:#FDECEA;border:1px solid #F1CFCB;color:#8F1D16;border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:700;font-size:14px}
@@ -523,6 +526,13 @@ async function loadOrders() {
         <p class="muted">قبل هذه الطلبية: ${h.prev.length} طلبية (${h.prevDelivered} موصّلة، ${h.prevBad} ملغاة/مرجعة).</p>
       </div>
       ${alerts.join('')}
+      <div class="tracking">
+        <input type="text" data-tracking="${o.id}" placeholder="N° de suivi Easy and Speed" value="${esc(o.tracking_number || '')}">
+        <button type="button" data-save-tracking="${o.id}">Enregistrer le suivi</button>
+        <button type="button" data-copy-order="${o.id}">Copier pour le colis</button>
+        <a href="https://easyandspeed.app/app/" target="_blank" rel="noopener">Easy and Speed</a>
+      </div>
+      ${o.delivery_status ? `<p class="muted">Livraison : ${esc(o.delivery_status)}${o.delivery_updated_at ? ' · ' + new Date(o.delivery_updated_at).toLocaleString('fr-FR') : ''}</p>` : ''}
       <div class="order-actions">
         <select data-order="${o.id}">
           ${Object.entries(STATUS_LABELS).map(([v, l]) => `<option value="${v}" ${o.status === v ? 'selected' : ''}>${l}</option>`).join('')}
@@ -557,6 +567,34 @@ async function loadOrders() {
     }
     sel.disabled = false;
     loadOrders();
+  }));
+  list.querySelectorAll('button[data-save-tracking]').forEach(btn => btn.addEventListener('click', async () => {
+    const id = parseInt(btn.dataset.saveTracking, 10);
+    const input = list.querySelector(`input[data-tracking="${id}"]`);
+    const value = input ? input.value.trim() : '';
+    btn.disabled = true;
+    const { error } = await supabaseClient.from('lombodo_orders')
+      .update({ tracking_number: value || null }).eq('id', id);
+    btn.disabled = false;
+    if (error) {
+      status.textContent = '⚠ Suivi non enregistré : ' + error.message + ' — si la colonne tracking_number n\'existe pas encore, lancez le SQL de suivi dans Supabase (voir supabase-lombodo-orders.sql).';
+      return;
+    }
+    status.textContent = 'Numéro de suivi enregistré ✓';
+    loadOrders();
+  }));
+  list.querySelectorAll('button[data-copy-order]').forEach(btn => btn.addEventListener('click', async () => {
+    const order = data.find(o => o.id === parseInt(btn.dataset.copyOrder, 10));
+    if (!order) return;
+    const text = [order.customer_name, order.phone, order.wilaya, order.address, order.delivery_method,
+      order.product + ' · ' + order.color + ' · taille ' + order.size + ' · quantité ' + order.quantity,
+      'COD : ' + order.total_dzd + ' DA', 'Commande Lombodo #' + order.id].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = 'Informations du colis copiées ✓ — collez-les dans Easy and Speed.';
+    } catch (e) {
+      status.textContent = 'Copie impossible dans ce navigateur : ' + text;
+    }
   }));
   list.querySelectorAll('button[data-delete]').forEach(btn => btn.addEventListener('click', async () => {
     const id = parseInt(btn.dataset.delete, 10);
