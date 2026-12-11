@@ -84,6 +84,7 @@ function loadSupabase() {
   });
 }
 const WILAYAS = ["01 — أدرار","02 — الشلف","03 — الأغواط","04 — أم البواقي","05 — باتنة","06 — بجاية","07 — بسكرة","08 — بشار","09 — البليدة","10 — البويرة","11 — تمنراست","12 — تبسة","13 — تلمسان","14 — تيارت","15 — تيزي وزو","16 — الجزائر","17 — الجلفة","18 — جيجل","19 — سطيف","20 — سعيدة","21 — سكيكدة","22 — سيدي بلعباس","23 — عنابة","24 — قالمة","25 — قسنطينة","26 — المدية","27 — مستغانم","28 — المسيلة","29 — معسكر","30 — ورقلة","31 — وهران","32 — البيض","33 — إليزي","34 — برج بوعريريج","35 — بومرداس","36 — الطارف","37 — تندوف","38 — تيسمسيلت","39 — الوادي","40 — خنشلة","41 — سوق أهراس","42 — تيبازة","43 — ميلة","44 — عين الدفلى","45 — النعامة","46 — عين تموشنت","47 — غرداية","48 — غليزان","49 — تيميمون","50 — برج باجي مختار","51 — أولاد جلال","52 — بني عباس","53 — عين صالح","54 — عين قزام","55 — تقرت","56 — جانت","57 — المغير","58 — المنيعة"];
+const FEES = {1:[1150,950],2:[700,550],3:[900,750],4:[800,650],5:[800,650],6:[800,650],7:[900,750],8:[900,750],9:[800,650],10:[800,650],11:[1150,950],12:[900,750],13:[700,550],14:[800,650],15:[800,650],16:[700,550],17:[800,650],18:[800,650],19:[800,650],20:[800,650],21:[800,650],22:[700,550],23:[800,650],24:[800,650],25:[800,650],26:[800,650],27:[700,550],28:[800,650],29:[700,550],30:[900,750],31:[590,450],32:[900,750],33:[1150,950],34:[800,650],35:[800,650],36:[900,750],37:[1150,950],38:[800,650],39:[900,750],40:[900,750],41:[900,750],42:[800,650],43:[800,650],44:[800,650],45:[900,750],46:[700,550],47:[900,750],48:[700,550],49:[1150,950],50:[1150,950],51:[900,750],52:[900,750],53:[1150,950],54:[1150,950],55:[900,750],56:[1150,950],57:[900,750],58:[900,750]}; // wilaya: [home, stopdesk] Express from Oran, Easy and Speed
 const state = { product: null, color: null, size: null, qty: 1 };
 const COLOR_PHOTO = { negro: 'assets/ensemble/negro.jpg', taupe: 'assets/ensemble/taupe.jpg', crema: 'assets/ensemble/crema.jpg', marron: 'assets/ensemble/marron.jpg', 'beige-claro': 'assets/ensemble/beige-claro.jpg', 'azul-gris': 'assets/ensemble/azul-gris.jpg', 'gris-verde': 'assets/ensemble/gris-verde.jpg', blanco: 'assets/ensemble/blanco.jpg' };
 const PHOTO_COLOR = { 'assets/ensemble/negro.jpg': 'negro', 'assets/ensemble/taupe.jpg': 'taupe', 'assets/ensemble/crema.jpg': 'crema', 'assets/ensemble/marron.jpg': 'marron', 'assets/ensemble/beige-claro.jpg': 'beige-claro', 'assets/ensemble/azul-gris.jpg': 'azul-gris', 'assets/ensemble/gris-verde.jpg': 'gris-verde', 'assets/ensemble/blanco.jpg': 'blanco' };
@@ -168,7 +169,7 @@ function render(data, p) {
         <input type="tel" name="رقم الهاتف" required pattern="[0-9+ ]{9,15}" placeholder="مثال: 0550123456">
       </label>
       <label>الولاية
-        <select name="الولاية" required>
+        <select name="الولاية" id="f-wilaya" required>
           <option value="" selected>— اختر ولايتك —</option>
           ${wilayaOpts}
         </select>
@@ -177,7 +178,7 @@ function render(data, p) {
         <input type="text" name="العنوان" required placeholder="البلدية، الحي، الشارع...">
       </label>
       <label>طريقة التوصيل
-        <select name="طريقة التوصيل" required>
+        <select name="طريقة التوصيل" id="f-delivery" required>
           <option value="توصيل للمنزل">توصيل للمنزل</option>
           <option value="مكتب (stopdesk)">مكتب (stopdesk)</option>
         </select>
@@ -191,7 +192,7 @@ function render(data, p) {
           <option value="5">5</option>
         </select>
       </label>
-      <p class="total">المجموع: <strong id="total-show">${fmt(p.price)} دج</strong> <span class="muted">+ أجرة التوصيل حسب الولاية، تُدفع عند الاستلام</span></p>
+      <p class="total">المجموع: <strong id="total-show">${fmt(p.price)} دج</strong> <span class="muted" id="delivery-note">+ أجرة التوصيل حسب الولاية، تُدفع عند الاستلام</span></p>
       <button type="submit" class="btn btn-gold btn-order">أكّد الطلب — الدفع عند الاستلام</button>
       <p id="order-status" class="muted"></p>
       <p class="notes">${p.notes}</p>
@@ -224,14 +225,30 @@ function render(data, p) {
       document.getElementById('stock-line').textContent = 'المخزون التقريبي لهذا اللون: ' + state.color.stock + ' قطع';
     }
   }));
-  document.getElementById('f-qty').addEventListener('change', (e) => {
-    state.qty = parseInt(e.target.value, 10);
-    const total = fmt(p.price * state.qty);
+  function deliveryFee() {
+    const id = parseInt(document.getElementById('f-wilaya').value, 10);
+    if (!id || !FEES[id]) return null;
+    const desk = document.getElementById('f-delivery').value.indexOf('stopdesk') !== -1;
+    return FEES[id][desk ? 1 : 0];
+  }
+  function grandTotal() { return p.price * state.qty + (deliveryFee() || 0); }
+  function updateTotal() {
+    const fee = deliveryFee();
+    const total = fmt(grandTotal());
     document.getElementById('total-show').textContent = total + ' دج';
     document.getElementById('f-total').value = total + ' دج';
     var st2 = document.getElementById('sticky-total');
     if (st2) st2.textContent = total + ' دج';
+    document.getElementById('delivery-note').textContent = fee === null
+      ? '+ أجرة التوصيل حسب الولاية، تُدفع عند الاستلام'
+      : 'شامل التوصيل (' + fee + ' دج) — الدفع عند الاستلام';
+  }
+  document.getElementById('f-qty').addEventListener('change', (e) => {
+    state.qty = parseInt(e.target.value, 10);
+    updateTotal();
   });
+  document.getElementById('f-wilaya').addEventListener('change', updateTotal);
+  document.getElementById('f-delivery').addEventListener('change', updateTotal);
   document.getElementById('order-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target;
@@ -254,7 +271,7 @@ function render(data, p) {
         color: state.color.ar,
         size: state.size,
         quantity: qty,
-        total_dzd: p.price * qty,
+        total_dzd: grandTotal(),
         status: 'new'
       }], { returning: 'minimal' });
       if (error) throw error;
@@ -263,7 +280,7 @@ function render(data, p) {
       btn.disabled = false;
       return;
     }
-    if (window.fbq) fbq('track', 'Purchase', { content_name: 'أونسوبل رجالي مخملي مضلع — LOMBODO', value: p.price * qty, currency: 'DZD' });
+    if (window.fbq) fbq('track', 'Purchase', { content_name: 'أونسوبل رجالي مخملي مضلع — LOMBODO', value: grandTotal(), currency: 'DZD' });
     window.location.href = 'thanks.html';
   });
 }
