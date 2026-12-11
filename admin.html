@@ -315,6 +315,12 @@
 <script>
 const SUPABASE_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
+/* Lien d'invitation / réinitialisation : capturer le type avant que supabase-js
+   ne consomme le hash, pour afficher le formulaire de mot de passe. */
+const authHashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+const authLinkType = authHashParams.get('type');
+let pendingPasswordSetup = (authLinkType === 'invite' || authLinkType === 'recovery') && !!authHashParams.get('access_token');
+const authLinkError = authHashParams.get('error_description') || authHashParams.get('error');
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const STATUS_LABELS = { new: 'Nouveau', confirmed: 'Confirmé', shipped: 'Expédié', delivered: 'Livré', cancelled: 'Annulé', returned: 'Retour' };
 /* Rôles : propriétaire = accès complet. Tout autre compte (ex. Nihed, suivi des
@@ -365,9 +371,22 @@ const loginStatus = document.getElementById('login-status');
 const loginView = document.getElementById('login-view');
 const appView = document.getElementById('app-view');
 
+function showPasswordSetup() {
+  loginView.style.display = 'block';
+  appView.style.display = 'none';
+  document.getElementById('login-form').style.display = 'none';
+  document.getElementById('forgot-link').parentElement.style.display = 'none';
+  document.getElementById('reset-form').style.display = 'none';
+  const form = document.getElementById('new-password-form');
+  form.style.display = 'block';
+  form.querySelector('h3').textContent = authLinkType === 'invite' ? 'Bienvenue — choisissez votre mot de passe' : 'Nouveau mot de passe';
+  document.getElementById('new-password').focus();
+}
+
 async function refreshSession() {
   const { data } = await supabaseClient.auth.getSession();
   const user = data.session?.user;
+  if (pendingPasswordSetup && user) { showPasswordSetup(); return; }
   if (user) {
     loginView.style.display = 'none';
     appView.style.display = 'block';
@@ -412,17 +431,26 @@ document.getElementById('reset-form').addEventListener('submit', async (e) => {
   status.textContent = error ? ('Échec de l\'envoi : ' + error.message) : 'Lien de réinitialisation envoyé à votre email — ouvrez-le et cliquez sur le lien.';
 });
 supabaseClient.auth.onAuthStateChange((event) => {
-  if (event === 'PASSWORD_RECOVERY') {
-    document.getElementById('new-password-form').style.display = 'block';
+  if (event === 'PASSWORD_RECOVERY') pendingPasswordSetup = true;
+  if (pendingPasswordSetup && (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+    showPasswordSetup();
   }
 });
+if (pendingPasswordSetup) showPasswordSetup();
+if (authLinkError && !pendingPasswordSetup) {
+  loginStatus.textContent = 'Ce lien a expiré ou a déjà été utilisé. Utilisez « Mot de passe oublié ? » ci-dessous pour recevoir un nouveau lien.';
+}
 document.getElementById('new-password-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const status = document.getElementById('new-password-status');
   const { error } = await supabaseClient.auth.updateUser({ password: document.getElementById('new-password').value });
   if (error) { status.textContent = 'Échec : ' + error.message; return; }
   status.textContent = 'Mot de passe enregistré ✓ — vous êtes connecté.';
+  pendingPasswordSetup = false;
   document.getElementById('new-password-form').style.display = 'none';
+  document.getElementById('login-form').style.display = '';
+  document.getElementById('forgot-link').parentElement.style.display = '';
+  history.replaceState(null, '', window.location.pathname);
   refreshSession();
 });
 
