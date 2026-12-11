@@ -235,19 +235,19 @@ function buildOpts(id, items, key) {
 buildOpts('color-opts', COLORS, 'color');
 buildOpts('size-opts', SIZES, 'size');
 var THUMBS = [
-  { src: 'assets/landing-hero.jpg', color: 'أسود' },
-  { src: 'assets/landing-taupe.jpg', color: 'بيج غامق' },
-  { src: 'assets/landing-crema.jpg', color: 'كريمي' },
-  { src: 'assets/ensemble/marron.jpg', color: 'بني' },
-  { src: 'assets/ensemble/beige-claro.jpg', color: 'بيج فاتح' },
-  { src: 'assets/ensemble/azul-gris.jpg', color: 'أزرق رمادي' },
-  { src: 'assets/ensemble/gris-verde.jpg', color: 'رمادي أخضر فاتح' },
-  { src: 'assets/ensemble/blanco.jpg', color: 'أبيض' },
+  { src: 'assets/landing-hero.jpg', thumb: 'assets/thumbs/negro.jpg', color: 'أسود' },
+  { src: 'assets/landing-taupe.jpg', thumb: 'assets/thumbs/taupe.jpg', color: 'بيج غامق' },
+  { src: 'assets/landing-crema.jpg', thumb: 'assets/thumbs/crema.jpg', color: 'كريمي' },
+  { src: 'assets/ensemble/marron.jpg', thumb: 'assets/thumbs/marron.jpg', color: 'بني' },
+  { src: 'assets/ensemble/beige-claro.jpg', thumb: 'assets/thumbs/beige-claro.jpg', color: 'بيج فاتح' },
+  { src: 'assets/ensemble/azul-gris.jpg', thumb: 'assets/thumbs/azul-gris.jpg', color: 'أزرق رمادي' },
+  { src: 'assets/ensemble/gris-verde.jpg', thumb: 'assets/thumbs/gris-verde.jpg', color: 'رمادي أخضر فاتح' },
+  { src: 'assets/ensemble/blanco.jpg', thumb: 'assets/thumbs/blanco.jpg', color: 'أبيض' },
 ];
 var tbox = document.getElementById('thumbs');
 THUMBS.forEach(function (t) {
   var im = document.createElement('img');
-  im.src = t.src;
+  im.src = t.thumb || t.src;
   im.alt = t.color || 'كل الألوان';
   im.loading = 'lazy';
   im.dataset.photo = t.src;
