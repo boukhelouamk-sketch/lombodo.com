@@ -37,3 +37,15 @@ create policy "Logged-in users can update orders"
 -- RLS has no select policy for anon, so anonymous users still cannot read any order.
 grant select, insert on public.lombodo_orders to anon;
 grant select, update on public.lombodo_orders to authenticated;
+
+-- Added 2026-12-11: the service role (used by Muse's order-notification check)
+-- can read and delete orders. service_role bypasses RLS but still needs
+-- table-level grants, otherwise reads fail with "permission denied".
+grant select, delete on public.lombodo_orders to service_role;
+
+-- Added 2026-12-11: the delete button in admin.html.
+-- Only the Lombodo admin account (el.lambada@gmail.com) can delete an order,
+-- so no other logged-in account can delete orders.
+grant delete on public.lombodo_orders to authenticated;
+create policy "Admin can delete orders"
+  on public.lombodo_orders for delete to authenticated using (auth.uid() = 'fc427346-2817-455a-b4de-3854396f788d');

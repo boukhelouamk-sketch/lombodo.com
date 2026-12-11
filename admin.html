@@ -198,11 +198,20 @@ async function loadOrders() {
           ${Object.entries(STATUS_LABELS).map(([v, l]) => `<option value="${v}" ${o.status === v ? 'selected' : ''}>${l}</option>`).join('')}
         </select>
       </label>
+      <button type="button" class="btn btn-ghost btn-dark" data-delete="${o.id}">حذف الطلبية</button>
     </article>`).join('');
   list.querySelectorAll('select[data-order]').forEach(sel => sel.addEventListener('change', async () => {
     const { error } = await supabaseClient.from('lombodo_orders')
       .update({ status: sel.value }).eq('id', parseInt(sel.dataset.order, 10));
     if (error) { alert('فشل حفظ الحالة: ' + error.message); loadOrders(); }
+  }));
+  list.querySelectorAll('button[data-delete]').forEach(btn => btn.addEventListener('click', async () => {
+    const id = parseInt(btn.dataset.delete, 10);
+    if (!confirm('هل أنت متأكد من حذف الطلبية #' + id + '؟ لا يمكن التراجع.')) return;
+    btn.disabled = true;
+    const { error } = await supabaseClient.from('lombodo_orders').delete().eq('id', id);
+    if (error) { alert('فشل حذف الطلبية: ' + error.message); btn.disabled = false; return; }
+    loadOrders();
   }));
 }
 
