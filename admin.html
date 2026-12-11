@@ -99,6 +99,7 @@
   .order-actions{display:flex;gap:10px;margin-top:14px}
   .order-actions select{flex:1;padding:12px;border:1px solid var(--line);border-radius:12px;background:#FCF8F4;font-size:15px}
   .order-actions .del{padding:12px 16px;border-radius:12px;border:1px solid #F1CFCB;background:#fff;color:#B3261E;font-weight:700}
+  .order-actions .del.armed{background:#B3261E;color:#fff;border-color:#B3261E}
   .empty{text-align:center;color:var(--muted);padding:34px 10px;font-size:15px}
 
   /* ---------- Product / menu ---------- */
@@ -438,15 +439,27 @@ async function loadOrders() {
   list.querySelectorAll('select[data-order]').forEach(sel => sel.addEventListener('change', async () => {
     const { error } = await supabaseClient.from('lombodo_orders')
       .update({ status: sel.value }).eq('id', parseInt(sel.dataset.order, 10));
-    if (error) { alert('Échec de l\'enregistrement du statut : ' + error.message); }
+    if (error) { status.textContent = 'Échec de l\'enregistrement du statut : ' + error.message; }
     loadOrders();
   }));
   list.querySelectorAll('button[data-delete]').forEach(btn => btn.addEventListener('click', async () => {
     const id = parseInt(btn.dataset.delete, 10);
-    if (!confirm('Supprimer définitivement la commande #' + id + ' ?')) return;
+    if (!btn.classList.contains('armed')) {
+      btn.classList.add('armed');
+      btn.textContent = 'Confirmer la suppression ?';
+      setTimeout(() => { btn.classList.remove('armed'); btn.textContent = 'Supprimer'; }, 4000);
+      return;
+    }
     btn.disabled = true;
+    btn.textContent = 'Suppression…';
     const { error } = await supabaseClient.from('lombodo_orders').delete().eq('id', id);
-    if (error) { alert('Échec de la suppression : ' + error.message); btn.disabled = false; return; }
+    if (error) {
+      status.textContent = 'Échec de la suppression : ' + error.message;
+      btn.disabled = false;
+      btn.classList.remove('armed');
+      btn.textContent = 'Supprimer';
+      return;
+    }
     loadOrders();
   }));
 }
