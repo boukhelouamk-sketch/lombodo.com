@@ -125,6 +125,11 @@ async function loadShop() {
 }
 
 function fmt(n) { return String(n); }
+function stockText(c) {
+  if (c.stock_sizes) return 'المتبقي في هذا اللون: ' + c.stock + ' قطع — S: ' + c.stock_sizes.S + ' · M: ' + c.stock_sizes.M + ' · L: ' + c.stock_sizes.L;
+  return 'المخزون التقريبي لهذا اللون: ' + c.stock + ' قطع';
+}
+
 
 function render(data, p) {
   const box = document.getElementById('shop');
@@ -171,7 +176,7 @@ function render(data, p) {
       </tbody>
     </table>
     <p class="size-tip">الأرقام تقريبية — إذا كنت بين مقاسين، اختر المقاس الأكبر.</p>
-        <p class="stock" id="stock-line">المخزون التقريبي لهذا اللون: ${state.color.stock} قطع</p>
+        <p class="stock" id="stock-line">${stockText(state.color)}</p>
       </div>
     </article>
 
@@ -248,7 +253,7 @@ function render(data, p) {
     state.color = p.colors.find(c => c.id === b.dataset.color);
     box.querySelectorAll('[data-color]').forEach(x => x.classList.toggle('selected', x === b));
     document.getElementById('f-color').value = state.color.ar;
-    document.getElementById('stock-line').textContent = 'المخزون التقريبي لهذا اللون: ' + state.color.stock + ' قطع';
+    document.getElementById('stock-line').textContent = stockText(state.color);
     const src = photoForColor(state.color.id);
     document.getElementById('main-photo').src = src;
     box.querySelectorAll('.thumb').forEach(x => x.classList.toggle('selected', x.dataset.photo === src));
@@ -266,7 +271,7 @@ function render(data, p) {
       state.color = p.colors.find(c => c.id === cid);
       box.querySelectorAll('[data-color]').forEach(x => x.classList.toggle('selected', x.dataset.color === cid));
       document.getElementById('f-color').value = state.color.ar;
-      document.getElementById('stock-line').textContent = 'المخزون التقريبي لهذا اللون: ' + state.color.stock + ' قطع';
+      document.getElementById('stock-line').textContent = stockText(state.color);
     }
   }));
   function deliveryFee() {
