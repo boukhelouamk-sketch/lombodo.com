@@ -20,7 +20,7 @@ details.size-details summary { cursor:pointer; color:#6E0E20; font-weight:700; f
 h1 { font-size: 25px; line-height: 1.35; margin: 4px 0 2px; color:#6E0E20; }
 .sub { color: #6d565d; font-size: 14.5px; margin-bottom: 10px; }
 .hero-grid { display:grid; grid-template-columns:1fr; gap:12px; max-width:620px; margin:0 auto; }
-img.hero { width: 100%; height:auto; min-height:420px; border-radius: 18px; display: block; object-fit: cover; object-position:50% 16%; box-shadow:0 12px 32px rgba(43,27,30,.16); }
+img.hero { width: 100%; height:auto;aspect-ratio:1080/1911; min-height:420px; border-radius: 18px; display: block; object-fit: cover; object-position:50% 16%; box-shadow:0 12px 32px rgba(43,27,30,.16); }
 .buy-box { background:#fff; border:1px solid #EFE3E4; border-radius:18px; box-shadow:0 8px 24px rgba(43,27,30,.08); padding:14px 12px; display:flex; flex-direction:column; justify-content:center; }
 .buy-box .price { font-size:34px; }
 .buy-box .old-price { font-size:17px; margin-inline-start:6px; }
@@ -311,7 +311,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
       queue.push(row);
       if (window.fbq) fbq('trackCustom', 'Lombodo_' + ev, props);
       // Key events flush immediately: the old 4s batching lost most
-      // page_views because in-app browsers kill the page before the timer.
+      // page_views bQecause in-app browsers kill the page before the timer.
       if (ev === 'page_view' || ev === 'form_start' || ev.indexOf('submit') === 0) flush();
       else if (queue.length >= 15) flush();
       else if (!timer) timer = setTimeout(function () { timer = null; flush(); }, 4000);
@@ -402,7 +402,7 @@ function setPhoto(name) {
   });
     buildGallery(name);
 }
-var GALLERY = { 'marron': ['marron', 'marron-p2', 'marron-p3', 'marron-p4', 'marron-p5'] };
+var GALLERY = { 'marron': ['marron', 'marron-p2', 'marron-p3', 'marron-p4', 'marron-p5'],'negro':['negro','negro-p2','negro-p3','negro-p4','negro-p5'],'taupe':['taupe','taupe-p2','taupe-p3','taupe-p4','taupe-p5'],'crema':['crema','crema-p2','crema-p3','crema-p4','crema-p5'],'blanco':['blanco','blanco-p2','blanco-p3','blanco-p4','blanco-p5'],'beige-claro':['beige-claro','beige-claro-p2','beige-claro-p3','beige-claro-p4','beige-claro-p5'],'azul-gris':['azul-gris','azul-gris-p2','azul-gris-p3','azul-gris-p4','azul-gris-p5'],'gris-verde':['gris-verde','gris-verde-p2','gris-verde-p3','gris-verde-p4','gris-verde-p5'],'gris-fonce':['gris-fonce','gris-fonce-p2','gris-fonce-p3','gris-fonce-p4','gris-fonce-p5'] };
   function setPose(name, file, btn) { 
       if (file === name) { setPhoto(name); return; } 
       var hero = document.querySelector('img.hero'); hero.removeAttribute('srcset'); hero.src = 'assets/webp/' + file + '.webp'; document.querySelectorAll('#gallery img').forEach(function (t) { t.classList.toggle('selected', t === btn); }); if (window.LombodoTrack) LombodoTrack('gallery_view', { color: state.color, pose: file }); }
