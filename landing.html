@@ -84,7 +84,8 @@ input::placeholder { color:#93737A; }
 .chooser-label { display: block; font-size: 15px; margin: 10px 0 6px; }
 .opts { display: flex; flex-wrap: wrap; gap: 8px; }
 .opt { background: #FCF8F4; color: #2B1B1E; border: 1px solid #E9C3CB; border-radius: 999px; padding: 8px 14px; font-size: 15px; font-family: inherit; cursor: pointer; }
-.opt.selected { background: #6E0E20; color: #fff; border-color: #6E0E20; font-weight: 700; } .opt .sw { display:inline-block; width:14px; height:14px; border-radius:50%; margin-inline-end:7px; vertical-align:-2px; border:1px solid rgba(0,0,0,.28); box-shadow: inset 0 0 2px rgba(0,0,0,.15); }
+.opt.selected { background: #6E0E20; color: #fff; border-color: #6E0E20; font-weight: 700; }
+.opt .sw { display:inline-block; width:14px; height:14px; border-radius:50%; margin-inline-end:7px; vertical-align:-2px; border:1px solid rgba(0,0,0,.28); box-shadow: inset 0 0 2px rgba(0,0,0,.15); }
 .opt:disabled { opacity:.45; cursor:not-allowed; }
 .total { text-align: center; font-size: 18px; margin: 14px 0 4px; }
 .total strong { color: #6E0E20; font-size: 24px; }
@@ -416,13 +417,15 @@ var GALLERY = { 'marron': ['marron', 'marron-p2', 'marron-p3', 'marron-p4', 'mar
   updateStock();
 }
 
-var SWATCH = { 'بني': '#A97C50', 'أسود': '#1B1B1B', 'بيج غامق': '#8A715C', 'بيج فاتح': '#D9C6A5', 'كريمي': '#EFE3CB', 'أزرق رمادي': '#71808D', 'تاوب رمادي': '#8B8378', 'رمادي غامق': '#4A4A4A', 'أبيض': '#FFFFFF' }; function buildOpts(id, items, key) {
+var SWATCH = { 'بني': '#A97C50', 'أسود': '#1B1B1B', 'بيج غامق': '#8A715C', 'بيج فاتح': '#D9C6A5', 'كريمي': '#EFE3CB', 'أزرق رمادي': '#71808D', 'تاوب رمادي': '#8B8378', 'رمادي غامق': '#4A4A4A', 'أبيض': '#FFFFFF' };
+function buildOpts(id, items, key) {
   var box = document.getElementById(id);
   items.forEach(function (v) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'opt' + (state[key] === v ? ' selected' : '');
-    if (key === 'color' && SWATCH[v]) { var sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = SWATCH[v]; b.appendChild(sw); } b.appendChild(document.createTextNode(v));
+    if (key === 'color' && SWATCH[v]) { var sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = SWATCH[v]; b.appendChild(sw); }
+    b.appendChild(document.createTextNode(v));
     b.addEventListener('click', function () {
       state[key] = v;
       box.querySelectorAll('.opt').forEach(function (x) { x.classList.remove('selected'); });
