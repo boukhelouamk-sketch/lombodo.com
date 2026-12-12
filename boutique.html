@@ -129,7 +129,10 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
       if (props.wilaya) row.wilaya = parseInt(props.wilaya, 10) || null;
       queue.push(row);
       if (window.fbq) fbq('trackCustom', 'Lombodo_' + ev, props);
-      if (queue.length >= 15) flush();
+      // Key events flush immediately: the old 4s batching lost most
+      // page_views because in-app browsers kill the page before the timer.
+      if (ev === 'page_view' || ev === 'form_start' || ev.indexOf('submit') === 0) flush();
+      else if (queue.length >= 15) flush();
       else if (!timer) timer = setTimeout(function () { timer = null; flush(); }, 4000);
     } catch (e) {}
   }
