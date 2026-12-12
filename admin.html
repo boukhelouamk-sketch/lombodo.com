@@ -559,6 +559,7 @@ async function loadOrders() {
         <input type="text" data-tracking="${o.id}" placeholder="N° de suivi Easy and Speed" value="${esc(o.tracking_number || '')}">
         <button type="button" data-save-tracking="${o.id}">Enregistrer le suivi</button>
         <button type="button" data-copy-order="${o.id}">Copier pour le colis</button>
+        ${o.tracking_number ? `<button type="button" data-print-label="${o.id}">Imprimer l'étiquette</button>` : ''}
         <a href="https://easyandspeed.app/app/" target="_blank" rel="noopener">Easy and Speed</a>
       </div>
       ${o.delivery_status ? `<p class="muted">Livraison : ${esc(o.delivery_status)}${o.delivery_updated_at ? ' · ' + new Date(o.delivery_updated_at).toLocaleString('fr-FR') : ''}</p>` : ''}
@@ -615,6 +616,52 @@ async function loadOrders() {
     } catch (e) {
       status.textContent = 'Copie impossible dans ce navigateur : ' + text;
     }
+  }));
+    list.querySelectorAll('button[data-print-label]').forEach(btn => btn.addEventListener('click', () => {
+    const order = data.find(o => o.id === parseInt(btn.dataset.printLabel, 10));
+    if (!order || !order.tracking_number) return;
+    const w = window.open('', '_blank', 'width=480,height=640');
+    if (!w) { status.textContent = 'Fenêtre bloquée : autorisez les fenêtres pop-up pour imprimer l\'étiquette.'; return; }
+    const e = esc;
+    w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Étiquette ${e(order.tracking_number)}</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
+    <style>
+      @page { size: 100mm 150mm; margin: 4mm; }
+      body { font-family: Arial, sans-serif; color: #111; margin: 0; }
+      .label { border: 2px solid #111; padding: 10px 12px; }
+      .brand { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+      .sub { font-size: 12px; color: #444; }
+      hr { border: none; border-top: 1px solid #111; margin: 8px 0; }
+      .name { font-size: 20px; font-weight: 800; }
+      .big { font-size: 16px; }
+      .cod { font-size: 20px; font-weight: 800; border: 2px solid #111; padding: 4px 8px; display: inline-block; margin-top: 6px; }
+      .track { font-size: 18px; font-weight: 800; text-align: center; margin-top: 4px; }
+      svg { display: block; margin: 6px auto 0; }
+      .center { text-align: center; }
+    </style></head><body>
+    <div class="label">
+      <div class="center"><img src="https://lombodo.com/assets/logo.jpg" alt="Lombodo" style="width:70px;height:70px;object-fit:cover;border-radius:12px"></div>
+      <div class="brand center">LOMBODO</div>
+      <div class="sub center">Expéditeur : Lambada — Oran, Algérie</div>
+      <hr>
+      <div class="sub">Destinataire :</div>
+      <div class="name">${e(order.customer_name)}</div>
+      <div class="big">${e(order.phone)}</div>
+      <div class="big">${e(order.wilaya)} — ${e(order.address)}</div>
+      <div class="big">${e(order.delivery_method)}</div>
+      <hr>
+      <div class="big">${e(order.product)}</div>
+      <div class="big">${e(order.color)} · taille ${e(order.size)} · quantité ${e(order.quantity)}</div>
+      <div class="cod">COD : ${e(order.total_dzd)} DA</div>
+      <hr>
+      <div class="center"><svg id="bc"></svg><div class="track">${e(order.tracking_number)}</div></div>
+      <div class="sub center">Commande Lombodo #${order.id} · Easy and Speed</div>
+    </div>
+    <script>
+      try { JsBarcode('#bc', ${JSON.stringify(order.tracking_number)}, { format: 'CODE128', width: 2, height: 60, displayValue: false }); } catch (err) {}
+      setTimeout(() => window.print(), 400);
+    <\/script></body></html>`);
+    w.document.close();
   }));
   list.querySelectorAll('button[data-delete]').forEach(btn => btn.addEventListener('click', async () => {
     const id = parseInt(btn.dataset.delete, 10);
