@@ -587,7 +587,26 @@ async function loadOrders() {
       status.textContent = delta < 0 ? 'Statut enregistré — stock déduit automatiquement ✓' : 'Statut enregistré — stock rendu automatiquement ✓';
     }
     sel.disabled = false;
-    loadOrders();
+    const rows = await loadOrders();
+    // Parcel creation is automatic but asynchronous: after a confirmation,
+    // keep refreshing briefly so the tracking number and the
+    // "Imprimer l'étiquette" button appear without a manual refresh.
+    if (!error && newStatus === 'confirmed') {
+      const fresh = (rows || []).find(o => o.id === order.id);
+      if (!fresh || !fresh.tracking_number) {
+        status.textContent = 'Commande confirmée — création du colis Easy and Speed en cours…';
+        for (const delay of [3000, 4000, 5000, 8000]) {
+          await new Promise(r => setTimeout(r, delay));
+          const again = await loadOrders();
+          const updated = (again || []).find(o => o.id === order.id);
+          if (updated && updated.tracking_number) {
+            status.textContent = 'Colis créé ✓ — vous pouvez imprimer l\'étiquette.';
+            break;
+          }
+          status.textContent = 'Création du colis Easy and Speed en cours…';
+        }
+      }
+    }
   }));
   list.querySelectorAll('button[data-save-tracking]').forEach(btn => btn.addEventListener('click', async () => {
     const id = parseInt(btn.dataset.saveTracking, 10);
