@@ -617,49 +617,76 @@ async function loadOrders() {
       status.textContent = 'Copie impossible dans ce navigateur : ' + text;
     }
   }));
-    list.querySelectorAll('button[data-print-label]').forEach(btn => btn.addEventListener('click', () => {
+  list.querySelectorAll('button[data-print-label]').forEach(btn => btn.addEventListener('click', () => {
     const order = data.find(o => o.id === parseInt(btn.dataset.printLabel, 10));
     if (!order || !order.tracking_number) return;
     const w = window.open('', '_blank', 'width=480,height=640');
     if (!w) { status.textContent = 'Fenêtre bloquée : autorisez les fenêtres pop-up pour imprimer l\'étiquette.'; return; }
     const e = esc;
-    w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Étiquette ${e(order.tracking_number)}</title>
+    const wilayaNum = (String(order.wilaya || '').match(/^\d+/) || [''])[0];
+    const colorFr = ({ 'بني': 'Marron', 'أسود': 'Noir', 'رمادي غامق': 'Gris fonce', 'رمادي مزرق': 'Gris bleu', 'بني فاتح': 'Camel', 'بيج غامق': 'Beige fonce', 'بيج رمادي': 'Taupe', 'بيج فاتح': 'Beige clair', 'كريمي': 'Creme', 'أبيض': 'Blanc' })[order.color] || order.color || '';
+    const desc = ['Ensemble homme 3 pieces', colorFr, order.size ? 'taille ' + order.size : '', order.quantity > 1 ? 'x' + order.quantity : ''].filter(Boolean).join(' - ');
+    const today = new Date().toLocaleDateString('fr-FR');
+    w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Bordereau ${e(order.tracking_number)}</title>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
     <style>
       @page { size: 100mm 150mm; margin: 4mm; }
-      body { font-family: Arial, sans-serif; color: #111; margin: 0; }
-      .label { border: 2px solid #111; padding: 10px 12px; }
-      .brand { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
-      .sub { font-size: 12px; color: #444; }
-      hr { border: none; border-top: 1px solid #111; margin: 8px 0; }
-      .name { font-size: 20px; font-weight: 800; }
-      .big { font-size: 16px; }
-      .cod { font-size: 20px; font-weight: 800; border: 2px solid #111; padding: 4px 8px; display: inline-block; margin-top: 6px; }
-      .track { font-size: 18px; font-weight: 800; text-align: center; margin-top: 4px; }
-      svg { display: block; margin: 6px auto 0; }
-      .center { text-align: center; }
+      * { box-sizing: border-box; }
+      body { font-family: Arial, sans-serif; color: #000; margin: 0; }
+      .label { border: 2px solid #000; padding: 8px 10px; }
+      .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+      .logo { width: 54px; height: 54px; object-fit: cover; }
+      .exp { font-size: 13px; line-height: 1.35; }
+      .exp b { font-size: 15px; }
+      .wilaya-num { font-size: 54px; font-weight: 900; line-height: 1; text-align: right; }
+      .sect { font-size: 15px; font-weight: 700; margin-top: 8px; }
+      .name { font-size: 19px; font-weight: 800; }
+      .line { font-size: 14px; line-height: 1.4; }
+      hr { border: none; border-top: 1.5px solid #000; margin: 8px 0; }
+      table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+      td, th { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }
+      .price { font-size: 16px; font-weight: 900; white-space: nowrap; }
+      .track { font-size: 20px; font-weight: 900; text-align: center; letter-spacing: 1px; }
+      svg { display: block; margin: 4px auto 0; max-width: 100%; }
+      .small { font-size: 10.5px; line-height: 1.45; }
+      .sign { text-align: right; font-size: 12px; }
     </style></head><body>
     <div class="label">
-      <div class="center"><img src="https://lombodo.com/assets/logo.jpg" alt="Lombodo" style="width:70px;height:70px;object-fit:cover;border-radius:12px"></div>
-      <div class="brand center">LOMBODO</div>
-      <div class="sub center">Expéditeur : Lambada — Oran, Algérie</div>
-      <hr>
-      <div class="sub">Destinataire :</div>
+      <div class="row">
+        <div>
+          <img class="logo" src="https://lombodo.com/assets/logo.jpg" alt="Lombodo">
+          <div class="exp"><b>Expéditeur</b><br>Lombodo<br>Oran, Oran<br>0793298148</div>
+        </div>
+        <div class="wilaya-num">${e(wilayaNum)}</div>
+      </div>
+      <div class="sect">Destinataire</div>
       <div class="name">${e(order.customer_name)}</div>
-      <div class="big">${e(order.phone)}</div>
-      <div class="big">${e(order.wilaya)} — ${e(order.address)}</div>
-      <div class="big">${e(order.delivery_method)}</div>
+      <div class="line">${e(order.address)} — ${e(order.wilaya)}</div>
+      <div class="line">${e(order.delivery_method)}</div>
+      <div class="line">${e(order.phone)}</div>
+      <svg id="bc1"></svg>
+      <div class="track">${e(order.tracking_number)}</div>
+      <table>
+        <tr><th style="text-align:left">Description du contenu</th><th style="text-align:left">Départ : Oran</th><th style="text-align:left">Recouvrement</th></tr>
+        <tr><td>${e(desc)}</td><td>Oran</td><td class="price">${e(order.total_dzd)} DA</td></tr>
+      </table>
+      <div class="line" style="margin-top:4px">Poids déclaré : 1KG</div>
       <hr>
-      <div class="big">${e(order.product)}</div>
-      <div class="big">${e(order.color)} · taille ${e(order.size)} · quantité ${e(order.quantity)}</div>
-      <div class="cod">COD : ${e(order.total_dzd)} DA</div>
-      <hr>
-      <div class="center"><svg id="bc"></svg><div class="track">${e(order.tracking_number)}</div></div>
-      <div class="sub center">Commande Lombodo #${order.id} · Easy and Speed</div>
+      <div class="row">
+        <div>
+          <svg id="bc2"></svg>
+          <div class="line"><b># LOMBODO-${order.id}</b></div>
+        </div>
+        <div class="sign">le : ${today}<br><b>Signature</b></div>
+      </div>
+      <p class="small">Je, Lombodo, certifie que les détails déclarés sur ce bordereau sont corrects et que le colis ne contient aucun produit dangereux ou interdit par la loi et je déclare avoir lu et approuvé les conditions générales de transport Easy &amp; Speed.</p>
     </div>
     <script>
-      try { JsBarcode('#bc', ${JSON.stringify(order.tracking_number)}, { format: 'CODE128', width: 2, height: 60, displayValue: false }); } catch (err) {}
-      setTimeout(() => window.print(), 400);
+      try {
+        JsBarcode('#bc1', ${JSON.stringify(order.tracking_number)}, { format: 'CODE128', width: 2.2, height: 55, displayValue: false });
+        JsBarcode('#bc2', ${JSON.stringify(order.tracking_number)}, { format: 'CODE128', width: 1.6, height: 38, displayValue: false });
+      } catch (err) {}
+      setTimeout(() => window.print(), 500);
     <\/script></body></html>`);
     w.document.close();
   }));
