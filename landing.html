@@ -20,7 +20,7 @@ details.size-details summary { cursor:pointer; color:#6E0E20; font-weight:700; f
 h1 { font-size: 25px; line-height: 1.35; margin: 4px 0 2px; color:#6E0E20; }
 .sub { color: #6d565d; font-size: 14.5px; margin-bottom: 10px; }
 .hero-grid { display:grid; grid-template-columns:1fr; gap:12px; max-width:620px; margin:0 auto; }
-img.hero { width: 100%; height:auto;aspect-ratio:1080/1911; min-height:420px; border-radius: 18px; display: block; object-fit: cover; object-position:50% 16%; box-shadow:0 12px 32px rgba(43,27,30,.16); }
+img.hero { width: 100%; height:auto; aspect-ratio: 1080 / 1911; min-height:420px; border-radius: 18px; display: block; object-fit: cover; object-position:50% 16%; box-shadow:0 12px 32px rgba(43,27,30,.16); }
 .buy-box { background:#fff; border:1px solid #EFE3E4; border-radius:18px; box-shadow:0 8px 24px rgba(43,27,30,.08); padding:14px 12px; display:flex; flex-direction:column; justify-content:center; }
 .buy-box .price { font-size:34px; }
 .buy-box .old-price { font-size:17px; margin-inline-start:6px; }
@@ -36,13 +36,32 @@ img.hero { width: 100%; height:auto;aspect-ratio:1080/1911; min-height:420px; bo
 .trust-strip .tcard strong { display:block; font-size:15px; color:#6E0E20; margin-bottom:2px; }
 .trust-strip .tcard span { font-size:13px; color:#555; line-height:1.5; }
 @media (min-width: 620px) { .trust-strip { grid-template-columns:repeat(4,1fr); } }
+.reviews { background:#fff; border:1px solid #EFE3E4; border-radius:18px; box-shadow:0 8px 24px rgba(43,27,30,.07); padding:16px; margin:14px 0 4px; text-align:right; }
+.reviews-title { font-size:20px; color:#6E0E20; margin:0 0 4px; }
+.reviews-avg { font-size:15px; color:#555; margin:0 0 10px; }
+.reviews-avg .st { color:#E8A33D; letter-spacing:2px; }
+.reviews-list { display:flex; flex-direction:column; gap:10px; margin-bottom:14px; }
+.review-card { background:#FCF8F4; border:1px solid #EFE3E4; border-radius:14px; padding:10px 12px; }
+.review-card .rc-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.review-card .rc-name { font-weight:700; font-size:15px; }
+.review-card .rc-stars { color:#E8A33D; letter-spacing:2px; font-size:15px; }
+.review-card .rc-meta { font-size:12px; color:#888; margin:2px 0 4px; }
+.review-card .rc-text { font-size:15px; line-height:1.6; margin:0; }
+.review-form { border-top:1px dashed #E9C3CB; padding-top:12px; }
+.review-form-title { font-weight:700; margin:0 0 8px; }
+.stars { display:flex; gap:4px; direction:ltr; justify-content:flex-end; margin-bottom:10px; }
+.stars button { background:none; border:0; font-size:30px; line-height:1; color:#D8CFC4; cursor:pointer; padding:2px; }
+.stars button.on { color:#E8A33D; }
+.review-form input[type="text"], .review-form select, .review-form textarea { width:100%; box-sizing:border-box; font-family:inherit; font-size:15px; padding:10px 12px; border:1px solid #E9C3CB; border-radius:12px; background:#FCF8F4; margin-bottom:10px; }
+.review-form textarea { min-height:70px; resize:vertical; }
+.review-form .submit { width:100%; }
 a.hero-cta { display:block; background:#15803D; color:#fff; font-size:19px; font-weight:800; text-decoration:none; border-radius:14px; padding:13px 12px; box-shadow:0 8px 20px rgba(21,128,61,.28); }
 a.hero-cta:hover, a.hero-cta:active { background:#166534; }
 .cta-note { color:#6d565d; font-size:12.5px; margin-top:7px; line-height:1.55; }
 .thumbs { display: flex; flex-wrap: nowrap; overflow-x:auto; gap: 7px; justify-content: flex-start; margin: 10px auto 2px; padding-bottom:2px; scrollbar-width:none; }
 .thumbs img { flex:0 0 auto; width: 46px; height: 82px; object-fit: cover; border-radius: 10px; cursor: pointer; border: 2px solid transparent; background:#fff; }
 .thumbs img.selected { border-color: #6E0E20; }
-  .gallery img { width: 56px; height: 56px; }
+.gallery img { width: 56px; height: 56px; }
 .hero-wrap { display: flex; direction: ltr; gap: 8px; }
 .hero-wrap .hero { flex: 1; min-width: 0; }
 .gallery { flex-direction: column; flex-wrap: nowrap; overflow: visible; margin: 0; justify-content: flex-start; }
@@ -155,7 +174,6 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
   <div class="thumbs" id="thumbs"></div>
   </div>
 
-
   <form id="order-form">
     <div class="chooser-card">
     <span class="chooser-label">اللون:</span>
@@ -217,6 +235,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
     <p id="order-status" class="muted"></p>
     </div>
   </form>
+
     <div class="buy-box">
       <p class="price">8900 <small>دج</small><span class="old-price">12800 دج</span><span class="promo-badge">تخفيض</span></p>
       <p class="total-line">المجموع شامل التوصيل: <strong>8900 دج + التوصيل</strong><br><span>التوصيل 450–1150 دج حسب الولاية — مثال وهران للمكتب: 9350 دج شامل التوصيل. الدفع عند الاستلام، ومجموعك النهائي يظهر في الفورم قبل التأكيد، بلا مفاجآت.</span></p>
@@ -229,12 +248,35 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
       <a href="#order-form" class="hero-cta">اطلب الآن</a>
       <p class="cta-note">عمّر الاسم والهاتف برك — التوصيل لـ 58 ولاية، للمنزل أو للمكتب</p>
     </div>
+
   <div class="trust-strip">
     <div class="tcard"><strong>الدفع عند الاستلام</strong><span>ما تدفع حتى يوصلك الطلب وتشوفه</span></div>
     <div class="tcard"><strong>مكالمة تأكيد</strong><span>نعيّطولك قبل الشحن باش نأكدو الطلبية معاك</span></div>
     <div class="tcard"><strong>تبديل المقاس</strong><span>إذا المقاس ما جاكش، نبدلولك بواحد آخر</span></div>
     <div class="tcard"><strong>توصيل لكل الولايات</strong><span>للمنزل أو للمكتب عبر Easy and Speed</span></div>
   </div>
+
+  <section class="reviews" id="reviews">
+    <h2 class="reviews-title">آراء الزبائن</h2>
+    <p class="reviews-avg" id="reviews-avg" style="display:none"></p>
+    <div class="reviews-list" id="reviews-list"><p class="muted" id="reviews-empty">كن أول واحد يشارك رأيو بعد ما يوصلو الطلب.</p></div>
+    <form id="review-form" class="review-form">
+      <p class="review-form-title">شريت من عندنا؟ قيّم تجربتك وخلي رأيك:</p>
+      <div class="stars" id="rev-stars">
+        <button type="button" data-v="1" aria-label="نجمة">★</button>
+        <button type="button" data-v="2" aria-label="نجمتان">★</button>
+        <button type="button" data-v="3" aria-label="3 نجوم">★</button>
+        <button type="button" data-v="4" aria-label="4 نجوم">★</button>
+        <button type="button" data-v="5" aria-label="5 نجوم">★</button>
+      </div>
+      <input type="text" id="rev-name" maxlength="40" placeholder="الاسم (مثال: أمين ب.)" autocomplete="name">
+      <select id="rev-wilaya"><option value="">الولاية (اختياري)</option></select>
+      <textarea id="rev-comment" maxlength="400" placeholder="شنو عجبك؟ الجودة، المقاس، التوصيل..."></textarea>
+      <input type="text" id="rev-hp" style="display:none" tabindex="-1" autocomplete="off">
+      <button type="submit" class="submit" id="rev-submit">انشر رأيي</button>
+      <p class="muted" id="rev-status" style="text-align:center;margin-top:8px"></p>
+    </form>
+  </section>
 
   <ul class="points">
     <li>3 قطع في طلب واحد: القميص والبنطلون والتيشيرت الأبيض</li>
@@ -401,14 +443,35 @@ function setPhoto(name) {
   document.querySelectorAll('#thumbs img').forEach(function (t) {
     t.classList.toggle('selected', t.dataset.photo === name);
   });
-    buildGallery(name);
+  buildGallery(name);
 }
-var GALLERY = { 'marron': ['marron', 'marron-p2', 'marron-p3', 'marron-p4', 'marron-p5'],'negro':['negro','negro-p2','negro-p3','negro-p4','negro-p5'],'taupe':['taupe','taupe-p2','taupe-p3','taupe-p4','taupe-p5'],'crema':['crema','crema-p2','crema-p3','crema-p4','crema-p5'],'blanco':['blanco','blanco-p2','blanco-p3','blanco-p4','blanco-p5'],'beige-claro':['beige-claro','beige-claro-p2','beige-claro-p3','beige-claro-p4','beige-claro-p5'],'azul-gris':['azul-gris','azul-gris-p2','azul-gris-p3','azul-gris-p4','azul-gris-p5'],'gris-verde':['gris-verde','gris-verde-p2','gris-verde-p3','gris-verde-p4','gris-verde-p5'],'gris-fonce':['gris-fonce','gris-fonce-p2','gris-fonce-p3','gris-fonce-p4','gris-fonce-p5'] };
-  function setPose(name, file, btn) { 
-      if (file === name) { setPhoto(name); return; } 
-      var hero = document.querySelector('img.hero'); hero.removeAttribute('srcset'); hero.src = 'assets/webp/' + file + '.webp'; document.querySelectorAll('#gallery img').forEach(function (t) { t.classList.toggle('selected', t === btn); }); if (window.LombodoTrack) LombodoTrack('gallery_view', { color: state.color, pose: file }); }
-  function buildGallery(name) { var box = document.getElementById('gallery'); if (!box) return; var files = GALLERY[name]; box.innerHTML = ''; if (!files || files.length < 2) { box.style.display = 'none'; return; } box.style.display = 'flex'; files.forEach(function (f, i) { var im = document.createElement('img'); im.src = 'assets/webp/thumbs/' + f + '.webp'; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; if (i === 0) im.className = 'selected'; im.addEventListener('click', function () { setPose(name, f, im); }); box.appendChild(im); }); }
-  function selectColor(color, updatePhoto) {
+var GALLERY = { 'marron': ['marron', 'marron-p2', 'marron-p3', 'marron-p4', 'marron-p5'], 'negro': ['negro', 'negro-p2', 'negro-p3', 'negro-p4', 'negro-p5'], 'taupe': ['taupe', 'taupe-p2', 'taupe-p3', 'taupe-p4', 'taupe-p5'], 'crema': ['crema', 'crema-p2', 'crema-p3', 'crema-p4', 'crema-p5'], 'blanco': ['blanco', 'blanco-p2', 'blanco-p3', 'blanco-p4', 'blanco-p5'], 'beige-claro': ['beige-claro', 'beige-claro-p2', 'beige-claro-p3', 'beige-claro-p4', 'beige-claro-p5'], 'azul-gris': ['azul-gris', 'azul-gris-p2', 'azul-gris-p3', 'azul-gris-p4', 'azul-gris-p5'], 'gris-verde': ['gris-verde', 'gris-verde-p2', 'gris-verde-p3', 'gris-verde-p4', 'gris-verde-p5'], 'gris-fonce': ['gris-fonce', 'gris-fonce-p2', 'gris-fonce-p3', 'gris-fonce-p4', 'gris-fonce-p5'] };
+function setPose(name, file, btn) {
+  if (file === name) { setPhoto(name); return; }
+  var hero = document.querySelector('img.hero');
+  hero.removeAttribute('srcset');
+  hero.src = 'assets/webp/' + file + '.webp';
+  document.querySelectorAll('#gallery img').forEach(function (t) { t.classList.toggle('selected', t === btn); });
+  if (window.LombodoTrack) LombodoTrack('gallery_view', { color: state.color, pose: file });
+}
+function buildGallery(name) {
+  var box = document.getElementById('gallery');
+  if (!box) return;
+  var files = GALLERY[name];
+  box.innerHTML = '';
+  if (!files || files.length < 2) { box.style.display = 'none'; return; }
+  box.style.display = 'flex';
+  files.forEach(function (f, i) {
+    var im = document.createElement('img');
+    im.src = 'assets/webp/thumbs/' + f + '.webp';
+    im.alt = '';
+    im.loading = 'lazy'; im.decoding = 'async';
+    if (i === 0) im.className = 'selected';
+    im.addEventListener('click', function () { setPose(name, f, im); });
+    box.appendChild(im);
+  });
+}
+function selectColor(color, updatePhoto) {
   state.color = color;
   document.querySelectorAll('#color-opts .opt').forEach(function (b) {
     b.classList.toggle('selected', b.textContent === color);
@@ -440,9 +503,74 @@ function buildOpts(id, items, key) {
 }
 buildOpts('color-opts', COLORS, 'color');
 buildOpts('size-opts', SIZES, 'size');
-  buildGallery('negro');
+buildGallery('negro');
 updateStock();
 if (window.LombodoTrack) LombodoTrack('view_color', { color: state.color });
+
+/* Customer reviews — Supabase table lombodo_reviews (anon insert/select visible). */
+(function () {
+  var REV_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co/rest/v1/lombodo_reviews';
+  var list = document.getElementById('reviews-list');
+  var avgEl = document.getElementById('reviews-avg');
+  var rating = 0;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function starsStr(n) { var s = ''; for (var i = 1; i <= 5; i++) s += (i <= n ? '★' : '☆'); return s; }
+  function card(r) {
+    var d = document.createElement('div'); d.className = 'review-card';
+    var meta = [];
+    if (r.wilaya) meta.push(esc(r.wilaya));
+    if (r.created_at) meta.push(new Date(r.created_at).toLocaleDateString('fr-DZ'));
+    d.innerHTML = '<div class="rc-head"><span class="rc-name">' + esc(r.name) + '</span><span class="rc-stars">' + starsStr(r.rating) + '</span></div>' + (meta.length ? '<p class="rc-meta">' + meta.join(' • ') + '</p>' : '') + '<p class="rc-text">' + esc(r.comment) + '</p>';
+    return d;
+  }
+  function render(rows) {
+    if (!rows || !rows.length) return;
+    var empty = document.getElementById('reviews-empty'); if (empty) empty.remove();
+    list.innerHTML = '';
+    var sum = 0;
+    rows.forEach(function (r) { sum += r.rating; list.appendChild(card(r)); });
+    var avg = sum / rows.length;
+    avgEl.style.display = '';
+    avgEl.innerHTML = 'المعدل: <span class="st">' + starsStr(Math.round(avg)) + '</span> <strong>' + avg.toFixed(1) + '</strong> من 5 — بناءً على ' + rows.length + ' رأي';
+  }
+  fetch(REV_URL + '?status=eq.visible&order=created_at.desc&limit=30&select=name,wilaya,rating,comment,created_at', { headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY } })
+    .then(function (r) { return r.ok ? r.json() : []; }).then(render).catch(function () {});
+  var wsel = document.getElementById('rev-wilaya');
+  WILAYAS.forEach(function (w) { var o = document.createElement('option'); o.value = w; o.textContent = w; wsel.appendChild(o); });
+  var starBtns = document.querySelectorAll('#rev-stars button');
+  starBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      rating = parseInt(b.getAttribute('data-v'), 10);
+      starBtns.forEach(function (x) { x.classList.toggle('on', parseInt(x.getAttribute('data-v'), 10) <= rating); });
+    });
+  });
+  var form = document.getElementById('review-form');
+  var status = document.getElementById('rev-status');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (document.getElementById('rev-hp').value) return;
+    var name = document.getElementById('rev-name').value.trim();
+    var comment = document.getElementById('rev-comment').value.trim();
+    var wilaya = wsel.value;
+    if (!rating) { status.textContent = 'اختر عدد النجوم أولًا.'; return; }
+    if (name.length < 2) { status.textContent = 'اكتب الاسم من فضلك.'; return; }
+    if (comment.length < 3) { status.textContent = 'اكتب رأيك في كلمات قليلة.'; return; }
+    if (/https?:\/\/|www\./i.test(comment) || /https?:\/\/|www\./i.test(name)) { status.textContent = 'الروابط غير مسموحة في الآراء.'; return; }
+    if (localStorage.getItem('lombodo_reviewed')) { status.textContent = 'سبق وشاركت رأيك — شكرًا!'; return; }
+    var btn = document.getElementById('rev-submit'); btn.disabled = true; status.textContent = 'جارٍ النشر...';
+    fetch(REV_URL, { method: 'POST', headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ name: name, wilaya: wilaya || null, rating: rating, comment: comment }) })
+      .then(function (r) {
+        if (!r.ok) throw new Error('post');
+        localStorage.setItem('lombodo_reviewed', '1');
+        status.textContent = 'شكرًا! تنشر رأيك.';
+        var empty = document.getElementById('reviews-empty'); if (empty) empty.remove();
+        list.insertBefore(card({ name: name, wilaya: wilaya, rating: rating, comment: comment, created_at: new Date().toISOString() }), list.firstChild);
+        form.querySelectorAll('input,textarea').forEach(function (x) { x.value = ''; });
+        if (window.LombodoTrack) LombodoTrack('review_submit', { rating: rating });
+      })
+      .catch(function () { status.textContent = 'وقع مشكل في النشر — عاود المحاولة.'; btn.disabled = false; });
+  });
+})();
 // Stock affiché = stock de base (products.json) moins quantités réservées
 // (commandes confirmées/expédiées/livrées, via RPC Supabase en agrégats seuls).
 // Si la RPC n'existe pas encore (SQL non lancé), repli sûr : stock de base.
