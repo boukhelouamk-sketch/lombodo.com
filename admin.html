@@ -143,6 +143,36 @@
   .nav-item svg{width:23px;height:23px;stroke:currentColor}
   .nav-item.active{background:var(--wine-soft);color:var(--wine)}
   .view{display:none}.view.active{display:block}
+  /* ---------- Bordereau overlay (A5, thermal printer) ---------- */
+  #label-overlay{display:none;position:fixed;inset:0;background:#fff;z-index:200;overflow:auto;padding:12px}
+  #label-overlay.open{display:block}
+  .label-tools{display:flex;gap:8px;margin-bottom:12px}
+  .label-tools button{padding:11px 18px;border-radius:10px;border:1px solid #999;background:#fff;font-weight:700;font-size:15px}
+  .label-tools .print-btn{background:#15803D;color:#fff;border-color:#15803D}
+  .bordereau{border:2px solid #000;padding:10px 12px;color:#000;font-family:Arial,sans-serif;max-width:148mm;margin:0 auto}
+  .bordereau .row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .bordereau .logo{width:56px;height:56px;object-fit:cover}
+  .bordereau .exp{font-size:14px;line-height:1.4}
+  .bordereau .exp b{font-size:16px}
+  .bordereau .wilaya-num{font-size:60px;font-weight:900;line-height:1;text-align:right}
+  .bordereau .sect{font-size:16px;font-weight:700;margin-top:10px}
+  .bordereau .name{font-size:21px;font-weight:800}
+  .bordereau .line{font-size:15px;line-height:1.45}
+  .bordereau hr{border:none;border-top:1.5px solid #000;margin:9px 0}
+  .bordereau table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  .bordereau td,.bordereau th{border:1px solid #000;padding:5px 7px;vertical-align:top;text-align:left}
+  .bordereau .price{font-size:17px;font-weight:900;white-space:nowrap}
+  .bordereau .track{font-size:22px;font-weight:900;text-align:center;letter-spacing:1px}
+  .bordereau svg{display:block;margin:4px auto 0;max-width:100%}
+  .bordereau .small{font-size:11px;line-height:1.5}
+  .bordereau .sign{text-align:right;font-size:13px}
+  @media print{
+    @page{size:A5 portrait;margin:5mm}
+    body>*{display:none !important}
+    #label-overlay{display:block !important;position:static;padding:0;overflow:visible}
+    .label-tools{display:none !important}
+    .bordereau{max-width:none}
+  }
 </style>
 </head>
 <body>
@@ -639,38 +669,14 @@ async function loadOrders() {
   list.querySelectorAll('button[data-print-label]').forEach(btn => btn.addEventListener('click', () => {
     const order = data.find(o => o.id === parseInt(btn.dataset.printLabel, 10));
     if (!order || !order.tracking_number) return;
-    const w = window.open('', '_blank', 'width=480,height=640');
-    if (!w) { status.textContent = 'Fenêtre bloquée : autorisez les fenêtres pop-up pour imprimer l\'étiquette.'; return; }
     const e = esc;
     const wilayaNum = (String(order.wilaya || '').match(/^\d+/) || [''])[0];
     const colorFr = ({ 'بني': 'Marron', 'أسود': 'Noir', 'رمادي غامق': 'Gris fonce', 'رمادي مزرق': 'Gris bleu', 'بني فاتح': 'Camel', 'بيج غامق': 'Beige fonce', 'بيج رمادي': 'Taupe', 'بيج فاتح': 'Beige clair', 'كريمي': 'Creme', 'أبيض': 'Blanc' })[order.color] || order.color || '';
     const desc = ['Ensemble homme 3 pieces', colorFr, order.size ? 'taille ' + order.size : '', order.quantity > 1 ? 'x' + order.quantity : ''].filter(Boolean).join(' - ');
     const today = new Date().toLocaleDateString('fr-FR');
-    w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Bordereau ${e(order.tracking_number)}</title>
-    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
-    <style>
-      @page { size: 100mm 150mm; margin: 4mm; }
-      * { box-sizing: border-box; }
-      body { font-family: Arial, sans-serif; color: #000; margin: 0; }
-      .label { border: 2px solid #000; padding: 8px 10px; }
-      .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-      .logo { width: 54px; height: 54px; object-fit: cover; }
-      .exp { font-size: 13px; line-height: 1.35; }
-      .exp b { font-size: 15px; }
-      .wilaya-num { font-size: 54px; font-weight: 900; line-height: 1; text-align: right; }
-      .sect { font-size: 15px; font-weight: 700; margin-top: 8px; }
-      .name { font-size: 19px; font-weight: 800; }
-      .line { font-size: 14px; line-height: 1.4; }
-      hr { border: none; border-top: 1.5px solid #000; margin: 8px 0; }
-      table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
-      td, th { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }
-      .price { font-size: 16px; font-weight: 900; white-space: nowrap; }
-      .track { font-size: 20px; font-weight: 900; text-align: center; letter-spacing: 1px; }
-      svg { display: block; margin: 4px auto 0; max-width: 100%; }
-      .small { font-size: 10.5px; line-height: 1.45; }
-      .sign { text-align: right; font-size: 12px; }
-    </style></head><body>
-    <div class="label">
+    const area = document.getElementById('label-print-area');
+    area.innerHTML = `
+    <div class="bordereau">
       <div class="row">
         <div>
           <img class="logo" src="https://lombodo.com/assets/logo.jpg" alt="Lombodo">
@@ -686,7 +692,7 @@ async function loadOrders() {
       <svg id="bc1"></svg>
       <div class="track">${e(order.tracking_number)}</div>
       <table>
-        <tr><th style="text-align:left">Description du contenu</th><th style="text-align:left">Départ : Oran</th><th style="text-align:left">Recouvrement</th></tr>
+        <tr><th>Description du contenu</th><th>Départ : Oran</th><th>Recouvrement</th></tr>
         <tr><td>${e(desc)}</td><td>Oran</td><td class="price">${e(order.total_dzd)} DA</td></tr>
       </table>
       <div class="line" style="margin-top:4px">Poids déclaré : 1KG</div>
@@ -699,15 +705,13 @@ async function loadOrders() {
         <div class="sign">le : ${today}<br><b>Signature</b></div>
       </div>
       <p class="small">Je, Lombodo, certifie que les détails déclarés sur ce bordereau sont corrects et que le colis ne contient aucun produit dangereux ou interdit par la loi et je déclare avoir lu et approuvé les conditions générales de transport Easy &amp; Speed.</p>
-    </div>
-    <script>
-      try {
-        JsBarcode('#bc1', ${JSON.stringify(order.tracking_number)}, { format: 'CODE128', width: 2.2, height: 55, displayValue: false });
-        JsBarcode('#bc2', ${JSON.stringify(order.tracking_number)}, { format: 'CODE128', width: 1.6, height: 38, displayValue: false });
-      } catch (err) {}
-      setTimeout(() => window.print(), 500);
-    <\/script></body></html>`);
-    w.document.close();
+    </div>`;
+    document.getElementById('label-overlay').classList.add('open');
+    window.scrollTo(0, 0);
+    try {
+      JsBarcode('#bc1', order.tracking_number, { format: 'CODE128', width: 2.2, height: 55, displayValue: false });
+      JsBarcode('#bc2', order.tracking_number, { format: 'CODE128', width: 1.6, height: 38, displayValue: false });
+    } catch (err) {}
   }));
   list.querySelectorAll('button[data-delete]').forEach(btn => btn.addEventListener('click', async () => {
     const id = parseInt(btn.dataset.delete, 10);
@@ -861,5 +865,19 @@ if ('serviceWorker' in navigator) {
 })();
 </script>
 
+<div id="label-overlay">
+  <div class="label-tools">
+    <button type="button" class="print-btn" id="label-print-btn">Imprimer</button>
+    <button type="button" id="label-close-btn">Fermer — retour aux commandes</button>
+  </div>
+  <div id="label-print-area"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script>
+  document.getElementById('label-close-btn').addEventListener('click', () => {
+    document.getElementById('label-overlay').classList.remove('open');
+  });
+  document.getElementById('label-print-btn').addEventListener('click', () => window.print());
+</script>
 </body>
 </html>
