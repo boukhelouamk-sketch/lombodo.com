@@ -7,7 +7,7 @@
 <meta name="description" content="أونسوبل رجالي مخملي مضلع 3 قطع — قميص بأزرار + بنطلون + تيشيرت أبيض معاه، 100% قطن. تخفيض: 8900 دج بدل 12800 دج، الدفع عند الاستلام، التوصيل لـ 58 ولاية. اطلب مباشرة من هنا.">
 <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
 <link rel="apple-touch-icon" href="assets/logo.jpg">
-<link rel="preload" as="image" type="image/webp" href="assets/webp/marron-810.webp" imagesrcset="assets/webp/marron-540.webp 540w, assets/webp/marron-810.webp 810w, assets/webp/marron-1080.webp 1080w" imagesizes="(max-width: 620px) 45vw, 420px" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="assets/webp/marron-810.webp" imagesrcset="assets/webp/marron-540.webp 540w, assets/webp/marron-810.webp 810w, assets/webp/marron-1080.webp 1080w" imagesizes="(max-width: 620px) 100vw, 620px" fetchpriority="high">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: #FCF8F4; color: #2B1B1E; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; text-align: center; padding-bottom: 84px; }
@@ -42,6 +42,7 @@ a.hero-cta:hover, a.hero-cta:active { background:#166534; }
 .thumbs { display: flex; flex-wrap: nowrap; overflow-x:auto; gap: 7px; justify-content: flex-start; margin: 10px auto 2px; padding-bottom:2px; scrollbar-width:none; }
 .thumbs img { flex:0 0 auto; width: 46px; height: 82px; object-fit: cover; border-radius: 10px; cursor: pointer; border: 2px solid transparent; background:#fff; }
 .thumbs img.selected { border-color: #6E0E20; }
+  .gallery img { width: 56px; height: 56px; }
 .price { font-size: 40px; font-weight: 800; color: #6E0E20; line-height: 1.2; }
 .price small { font-size: 18px; font-weight: 400; color: #6d565d; }
 .old-price { font-size: 22px; font-weight: 400; color: #6d565d; text-decoration: line-through; margin-inline-start: 10px; }
@@ -145,8 +146,9 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
   <h1>الأونسوبل الرجالي المخملي المضلع</h1>
   <p class="sub">أونسوبل 3 قطع: قميص بأزرار + بنطلون + <strong>تيشيرت أبيض معاه</strong> — 100% قطن — مريح للاستعمال اليومي</p>
   <div class="hero-grid">
-  <img class="hero" src="assets/webp/marron-810.webp" srcset="assets/webp/marron-540.webp 540w, assets/webp/marron-810.webp 810w, assets/webp/marron-1080.webp 1080w" sizes="(max-width: 620px) 100vw, 620px alt="الأونسوبل الرجالي المخملي المضلع — بني" width="480" height="853" loading="eager" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='assets/ensemble/marron.jpg?v=hq3'">
+  <img class="hero" src="assets/webp/marron-810.webp" srcset="assets/webp/marron-540.webp 540w, assets/webp/marron-810.webp 810w, assets/webp/marron-1080.webp 1080w" sizes="(max-width: 620px) 100vw, 620px" alt="الأونسوبل الرجالي المخملي المضلع — بني" width="480" height="853" loading="eager" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='assets/ensemble/marron.jpg?v=hq3'">
   <div class="thumbs" id="thumbs"></div>
+    <div class="thumbs gallery" id="gallery" style="display:none"></div>
     <div class="buy-box">
       <p class="price">8900 <small>دج</small><span class="old-price">12800 دج</span><span class="promo-badge">تخفيض</span></p>
       <p class="total-line">المجموع شامل التوصيل: <strong>8900 دج + التوصيل</strong><br><span>التوصيل 450–1150 دج حسب الولاية — مثال وهران للمكتب: 9350 دج شامل التوصيل. الدفع عند الاستلام، ومجموعك النهائي يظهر في الفورم قبل التأكيد، بلا مفاجآت.</span></p>
@@ -395,8 +397,14 @@ function setPhoto(name) {
   document.querySelectorAll('#thumbs img').forEach(function (t) {
     t.classList.toggle('selected', t.dataset.photo === name);
   });
+    buildGallery(name);
 }
-function selectColor(color, updatePhoto) {
+var GALLERY = { 'marron': ['marron', 'marron-p2', 'marron-p3', 'marron-p4', 'marron-p5'] };
+  function setPose(name, file, btn) { 
+      if (file === name) { setPhoto(name); return; } 
+      var hero = document.querySelector('img.hero'); hero.removeAttribute('srcset'); hero.src = 'assets/webp/' + file + '.webp'; document.querySelectorAll('#gallery img').forEach(function (t) { t.classList.toggle('selected', t === btn); }); if (window.LombodoTrack) LombodoTrack('gallery_view', { color: state.color, pose: file }); }
+  function buildGallery(name) { var box = document.getElementById('gallery'); if (!box) return; var files = GALLERY[name]; box.innerHTML = ''; if (!files || files.length < 2) { box.style.display = 'none'; return; } box.style.display = 'flex'; files.forEach(function (f, i) { var im = document.createElement('img'); im.src = 'assets/webp/thumbs/' + f + '.webp'; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; if (i === 0) im.className = 'selected'; im.addEventListener('click', function () { setPose(name, f, im); }); box.appendChild(im); }); }
+  function selectColor(color, updatePhoto) {
   state.color = color;
   document.querySelectorAll('#color-opts .opt').forEach(function (b) {
     b.classList.toggle('selected', b.textContent === color);
@@ -426,6 +434,7 @@ function buildOpts(id, items, key) {
 }
 buildOpts('color-opts', COLORS, 'color');
 buildOpts('size-opts', SIZES, 'size');
+  buildGallery('marron');
 updateStock();
 if (window.LombodoTrack) LombodoTrack('view_color', { color: state.color });
 // Stock affiché = stock de base (products.json) moins quantités réservées
