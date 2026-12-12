@@ -390,7 +390,7 @@ function photoFor(color) { return PHOTO_FOR_COLOR[color] || PHOTO_FALLBACK; }
 function setPhoto(name) {
   var hero = document.querySelector('img.hero');
   hero.srcset = 'assets/webp/' + name + '-540.webp 540w, assets/webp/' + name + '-810.webp 810w, assets/webp/' + name + '-1080.webp 1080w';
-  hero.sizes = '(max-width: 620px) 45vw, 420px';
+  hero.sizes = '(max-width: 620px) 100vw, 620px';
   hero.src = 'assets/webp/' + name + '-810.webp';
   document.querySelectorAll('#thumbs img').forEach(function (t) {
     t.classList.toggle('selected', t.dataset.photo === name);
