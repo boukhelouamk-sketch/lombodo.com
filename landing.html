@@ -31,6 +31,11 @@ img.hero { width: 100%; height:100%; min-height:318px; border-radius: 18px; disp
 .mini-trust { list-style:none; text-align:right; font-size:14px; line-height:1.55; margin:10px 2px; }
 .mini-trust li { padding:2px 0; }
 .mini-trust li::before { content:"✓ "; color:#15803D; font-weight:800; }
+.trust-strip { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:14px 0 4px; }
+.trust-strip .tcard { background:#fff; border:1px solid #ead9ce; border-radius:14px; padding:10px 12px; text-align:right; }
+.trust-strip .tcard strong { display:block; font-size:15px; color:#6E0E20; margin-bottom:2px; }
+.trust-strip .tcard span { font-size:13px; color:#555; line-height:1.5; }
+@media (min-width: 620px) { .trust-strip { grid-template-columns:repeat(4,1fr); } }
 a.hero-cta { display:block; background:#15803D; color:#fff; font-size:19px; font-weight:800; text-decoration:none; border-radius:14px; padding:13px 12px; box-shadow:0 8px 20px rgba(21,128,61,.28); }
 a.hero-cta:hover, a.hero-cta:active { background:#166534; }
 .cta-note { color:#6d565d; font-size:12.5px; margin-top:7px; line-height:1.55; }
@@ -148,12 +153,20 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
         <li>الدفع عند الاستلام — ما تخلّص والو دروك</li>
         <li>3 قطع: قميص + بنطلون + تيشيرت أبيض</li>
         <li>نعيّطولك للتأكيد قبل الشحن</li>
+        <li>إذا المقاس ما جاكش، نبدلولك</li>
       </ul>
       <a href="#order-form" class="hero-cta">اطلب الآن</a>
       <p class="cta-note">عمّر الاسم والهاتف برك — التوصيل لـ 58 ولاية، للمنزل أو للمكتب</p>
     </div>
   </div>
   <div class="thumbs" id="thumbs"></div>
+
+  <div class="trust-strip">
+    <div class="tcard"><strong>الدفع عند الاستلام</strong><span>ما تدفع حتى يوصلك الطلب وتشوفه</span></div>
+    <div class="tcard"><strong>مكالمة تأكيد</strong><span>نعيّطولك قبل الشحن باش نأكدو الطلبية معاك</span></div>
+    <div class="tcard"><strong>تبديل المقاس</strong><span>إذا المقاس ما جاكش، نبدلولك بواحد آخر</span></div>
+    <div class="tcard"><strong>توصيل لكل الولايات</strong><span>للمنزل أو للمكتب عبر Easy and Speed</span></div>
+  </div>
 
   <form id="order-form">
     <div class="chooser-card">
@@ -292,7 +305,10 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
       if (props.wilaya) row.wilaya = parseInt(props.wilaya, 10) || null;
       queue.push(row);
       if (window.fbq) fbq('trackCustom', 'Lombodo_' + ev, props);
-      if (queue.length >= 15) flush();
+      // Key events flush immediately: the old 4s batching lost most
+      // page_views because in-app browsers kill the page before the timer.
+      if (ev === 'page_view' || ev === 'form_start' || ev.indexOf('submit') === 0) flush();
+      else if (queue.length >= 15) flush();
       else if (!timer) timer = setTimeout(function () { timer = null; flush(); }, 4000);
     } catch (e) {}
   }
