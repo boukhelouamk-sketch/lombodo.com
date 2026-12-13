@@ -333,6 +333,12 @@
         <p class="sub" id="install-text">Installez le panel sur votre téléphone pour y accéder comme une application.</p>
         <button id="install-btn" class="btn" style="display:none">Installer Lombodo Admin</button>
       </div>
+
+      <div class="card" id="push-card">
+        <h3>Notifications de commandes</h3>
+        <p class="sub" id="push-text">Recevez une notification instantanée sur ce téléphone à chaque nouvelle commande.</p>
+        <button id="push-btn" class="btn btn-ghost">Activer les notifications</button>
+      </div>
       <button id="logout-btn" class="btn btn-danger">Se déconnecter</button>
     </section>
 
@@ -836,6 +842,76 @@ refreshSession();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
+
+/* Notifications push : alerte instantanée à chaque nouvelle commande.
+   L'abonnement de CE téléphone est enregistré dans Supabase (push_subscriptions) ;
+   la fonction notify-order envoie le push via VAPID dès qu'une commande arrive. */
+const VAPID_PUBLIC_KEY = 'BEjR-SZMV-UneMLbnTPkcIk638PvYzvFNpCcPIYAyERZbnX3-bcypsWEIfx0EwrNITZn8z7ghjfjyWuD9nNCdc8';
+function vapidKeyToBytes(b64) {
+  const padding = '='.repeat((4 - (b64.length % 4)) % 4);
+  const base64 = (b64 + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+(function () {
+  const btn = document.getElementById('push-btn');
+  const text = document.getElementById('push-text');
+  if (!btn) return;
+  const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (!supported) {
+    text.textContent = 'Ce navigateur ne supporte pas les notifications push.';
+    btn.style.display = 'none';
+    return;
+  }
+  if (!standalone) {
+    text.textContent = 'Sur iPhone : installez d’abord le panel sur l’écran d’accueil (Partager → « Sur l’écran d’accueil »), ouvrez-le depuis l’icône, puis activez les notifications ici.';
+  }
+  async function refresh() {
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (Notification.permission === 'granted' && sub) {
+        btn.textContent = 'Notifications activées sur ce téléphone ✓';
+        text.textContent = 'Ce téléphone reçoit une notification instantanée à chaque nouvelle commande.';
+      } else if (Notification.permission === 'denied') {
+        btn.textContent = 'Notifications bloquées';
+        text.textContent = 'Les notifications sont bloquées pour ce site : autorisez-les dans les réglages du téléphone.';
+      }
+    } catch (e) { /* état inconnu : laisser le bouton par défaut */ }
+  }
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') { await refresh(); return; }
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: vapidKeyToBytes(VAPID_PUBLIC_KEY)
+        });
+      }
+      const json = sub.toJSON();
+      const { data: sess } = await supabaseClient.auth.getSession();
+      const email = (sess && sess.session && sess.session.user && sess.session.user.email) || null;
+      const { error } = await supabaseClient
+        .from('push_subscriptions')
+        .upsert({ endpoint: json.endpoint, subscription: json, email: email }, { onConflict: 'endpoint' });
+      if (error) throw error;
+      text.textContent = 'Notifications activées ✓ — un test arrive à la prochaine commande.';
+    } catch (e) {
+      text.textContent = 'Échec de l’activation : ' + (e && e.message ? e.message : e);
+    } finally {
+      btn.disabled = false;
+      refresh();
+    }
+  });
+  refresh();
+})();
 (function () {
   const card = document.getElementById('install-card');
   const btn = document.getElementById('install-btn');
