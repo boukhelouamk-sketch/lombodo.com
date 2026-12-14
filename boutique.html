@@ -87,28 +87,8 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
 
     <section class="wholesale" id="vente-en-gros">
       <h3>بيع بالجملة</h3>
-      <p class="ws-intro">للتجار وأصحاب المحلات — اطلب الكمية اللي تحتاجها ويوصلك الرد في واتساب. التوصيل بالجملة عبر Kazitour.</p>
-      <form id="wholesale-form" novalidate>
-        <label>الاسم
-          <input type="text" id="ws-name" required autocomplete="name" placeholder="مثال: محمد بن أحمد">
-        </label>
-        <label>رقم الهاتف
-          <input type="tel" id="ws-phone" required autocomplete="tel" inputmode="tel" pattern="(\+213|00213|0)(5|6|7)[0-9 .\-]{8,12}" title="رقم هاتف جزائري صحيح: 05 أو 06 أو 07 + 8 أرقام" placeholder="مثال: 0550123456">
-        </label>
-        <label>الولاية
-          <select id="ws-wilaya" required>
-            <option value="" selected>— اختر ولايتك —</option>
-          </select>
-        </label>
-        <label>الكمية
-          <input type="number" id="ws-qty" required min="10" step="1" inputmode="numeric" placeholder="10 أو أكثر">
-        </label>
-        <label>ملاحظات (اختياري)
-          <textarea id="ws-notes" placeholder="الألوان والمقاسات المطلوبة"></textarea>
-        </label>
-        <button type="submit" class="btn btn-gold" id="ws-submit">إرسال عبر واتساب</button>
-        <p class="wholesale-status" id="ws-status"></p>
-      </form>
+      <p class="ws-intro">للطلبات بالجملة: عمّر الطلب في صفحة خاصة</p>
+      <a class="btn btn-gold" href="gros.html">اطلب بالجملة</a>
     </section>
   </section>
 </main>
@@ -564,53 +544,7 @@ function render(data, p) {
 
 loadShop();
 </script>
-<script>
-/* Vente en gros — بيع بالجملة : le visiteur remplit le formulaire et la
-   demande part sur le WhatsApp Business de Mohammed, qui répond ou
-   rappelle lui-même. Aucun prix affiché ici : le tarif gros se discute
-   en direct. Livraison gros via Kazitour. */
-// Numéro WhatsApp Business de Mohammed — à remplir avant déploiement
-var WHOLESALE_WA_NUMBER = '34654471304';
-(function () {
-  var form = document.getElementById('wholesale-form');
-  if (!form) return;
-  var status = document.getElementById('ws-status');
-  var btn = document.getElementById('ws-submit');
-  var wsel = document.getElementById('ws-wilaya');
-  if (wsel && typeof WILAYAS !== 'undefined') {
-    WILAYAS.forEach(function (w) {
-      var o = document.createElement('option');
-      o.value = w; o.textContent = w;
-      wsel.appendChild(o);
-    });
-  }
-  var configured = /^\d{8,15}$/.test(WHOLESALE_WA_NUMBER);
-  if (!configured && btn) btn.textContent = 'قريباً';
-  function wsNormalizePhone(raw) {
-    var d = String(raw || '').replace(/\D/g, '');
-    if (d.indexOf('00213') === 0) d = '0' + d.slice(5);
-    else if (d.indexOf('213') === 0 && d.length === 12) d = '0' + d.slice(3);
-    return /^0[567]\d{8}$/.test(d) ? d : null;
-  }
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var name = document.getElementById('ws-name').value.trim();
-    var phone = wsNormalizePhone(document.getElementById('ws-phone').value);
-    var wilaya = wsel ? wsel.value : '';
-    var qty = parseInt(document.getElementById('ws-qty').value, 10);
-    var notes = document.getElementById('ws-notes').value.trim();
-    if (!name) { status.textContent = 'دخّل الاسم من فضلك.'; document.getElementById('ws-name').focus(); return; }
-    if (!phone) { status.textContent = 'رقم الهاتف غير صحيح. دخّل رقم جزائري يبدأ بـ 05 أو 06 أو 07 وفيه 10 أرقام، مثال: 0550123456'; document.getElementById('ws-phone').focus(); return; }
-    if (!wilaya) { status.textContent = 'اختر الولاية من فضلك.'; if (wsel) wsel.focus(); return; }
-    if (!qty || qty < 10) { status.textContent = 'البيع بالجملة يبدأ من 10 قطع. دخّل كمية 10 أو أكثر.'; document.getElementById('ws-qty').focus(); return; }
-    if (!configured) { status.textContent = 'خدمة البيع بالجملة تُفعَّل قريباً — شكراً لاهتمامك، عاود المحاولة لاحقاً.'; return; }
-    var lines = ['طلب جملة جديد — لومبودو', 'الاسم: ' + name, 'الهاتف: ' + phone, 'الولاية: ' + wilaya, 'الكمية: ' + qty + ' قطعة'];
-    if (notes) lines.push('ملاحظات: ' + notes);
-    window.open('https://wa.me/' + WHOLESALE_WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
-    status.textContent = 'غادي يتفتح واتساب باش تكمل الإرسال. إذا ما تفتحش، تحقق من إعدادات النوافذ المنبثقة.';
-  });
-})();
-</script>
+
 
 </body>
 </html>

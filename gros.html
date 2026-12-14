@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بيع بالجملة | لومبودو Lombodo</title>
+<meta name="description" content="بيع بالجملة عند لومبودو — للتجار وأصحاب المحلات: عمّر طلب الجملة ويوصلك الرد في واتساب. التوصيل بالجملة عبر Kazitour.">
+<link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+<link rel="apple-touch-icon" href="assets/logo.jpg">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #FCF8F4; color: #2B1B1E; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; text-align: center; }
+.wrap { max-width: 620px; margin: 0 auto; padding: 12px 14px 32px; }
+.brand { color: #6E0E20; font-weight:800; font-size: 13px; letter-spacing: 2px; margin-bottom: 2px; }
+h1 { font-size: 25px; line-height: 1.35; margin: 4px 0 2px; color:#6E0E20; }
+a.back-link { color:#6E0E20; font-weight:700; font-size:15px; text-decoration:none; }
+a.back-link:hover, a.back-link:active { text-decoration: underline; }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+@media (max-width:520px){ .form-grid{grid-template-columns:1fr;} }
+label { display: block; font-size: 15px; margin: 10px 0 4px; }
+input, select { width: 100%; padding: 11px 12px; font-size: 16px; font-family: inherit; color: #2B1B1E; background: #FCF8F4; border: 1px solid #E9C3CB; border-radius: 12px; }
+input:focus, select:focus { outline: 2px solid #6E0E20; border-color: #6E0E20; }
+input::placeholder { color:#93737A; }
+.muted { color: #6d565d; font-size: 13px; }
+button.submit { display: block; width: 100%; background: #15803D; color: #fff; font-size: 19px; font-weight: 800; font-family: inherit; border: 0; border-radius: 14px; padding: 14px; margin-top: 14px; cursor: pointer; box-shadow:0 8px 20px rgba(21,128,61,.28); }
+button.submit:hover, button.submit:active { background:#166534; }
+button.submit:disabled { opacity: .6; cursor: wait; }
+.wholesale { background:#fff; border:1px solid #EFE3E4; border-radius:18px; box-shadow:0 8px 24px rgba(43,27,30,.07); padding:16px; margin:14px 0 4px; text-align:right; }
+.wholesale h2 { font-size:20px; color:#6E0E20; margin:0 0 4px; }
+.wholesale .ws-intro { color:#6d565d; font-size:14.5px; margin:0 0 10px; }
+.wholesale textarea { width:100%; box-sizing:border-box; font-family:inherit; font-size:15px; padding:10px 12px; border:1px solid #E9C3CB; border-radius:12px; background:#FCF8F4; min-height:64px; resize:vertical; }
+.wholesale textarea:focus { outline:2px solid #6E0E20; border-color:#6E0E20; }
+.foot { margin-top: 22px; font-size: 13px; color: #6d565d; }
+.foot a { color: #6E0E20; font-weight:700; text-decoration: underline; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="brand">LOMBODO</p>
+    <h1>لومبودو</h1>
+    <p style="margin:6px 0 2px"><a class="back-link" href="landing.html">&rarr; عودة</a></p>
+  </header>
+
+<section class="wholesale" id="vente-en-gros">
+    <h2>بيع بالجملة</h2>
+    <p class="ws-intro">للتجار وأصحاب المحلات — اطلب الكمية اللي تحتاجها ويوصلك الرد في واتساب. التوصيل بالجملة عبر Kazitour.</p>
+    <form id="wholesale-form" novalidate>
+      <div class="form-grid">
+      <label>الاسم
+        <input type="text" id="ws-name" required autocomplete="name" placeholder="مثال: محمد بن أحمد">
+      </label>
+      <label>رقم الهاتف
+        <input type="tel" id="ws-phone" required autocomplete="tel" inputmode="tel" pattern="(\+213|00213|0)(5|6|7)[0-9 .\-]{8,12}" title="رقم هاتف جزائري صحيح: 05 أو 06 أو 07 + 8 أرقام" placeholder="مثال: 0550123456">
+      </label>
+      </div>
+      <div class="form-grid">
+      <label>الولاية
+        <select id="ws-wilaya" required>
+          <option value="" selected>— اختر ولايتك —</option>
+        </select>
+      </label>
+      <label>الكمية
+        <input type="number" id="ws-qty" required min="10" step="1" inputmode="numeric" placeholder="10 أو أكثر">
+      </label>
+      </div>
+      <label>ملاحظات (اختياري)
+        <textarea id="ws-notes" placeholder="الألوان والمقاسات المطلوبة"></textarea>
+      </label>
+      <button type="submit" class="submit" id="ws-submit">إرسال عبر واتساب</button>
+      <p class="muted" id="ws-status" style="text-align:center;margin-top:10px"></p>
+    </form>
+  </section>
+
+  <p class="foot">لومبودو — وهران، الجزائر &nbsp;•&nbsp; <a href="landing.html">عودة</a> &nbsp;•&nbsp; <a href="index.html">الموقع الرئيسي</a></p>
+</main>
+
+<script>
+var WILAYAS = ["01 — أدرار","02 — الشلف","03 — الأغواط","04 — أم البواقي","05 — باتنة","06 — بجاية","07 — بسكرة","08 — بشار","09 — البليدة","10 — البويرة","11 — تمنراست","12 — تبسة","13 — تلمسان","14 — تيارت","15 — تيزي وزو","16 — الجزائر","17 — الجلفة","18 — جيجل","19 — سطيف","20 — سعيدة","21 — سكيكدة","22 — سيدي بلعباس","23 — عنابة","24 — قالمة","25 — قسنطينة","26 — المدية","27 — مستغانم","28 — المسيلة","29 — معسكر","30 — ورقلة","31 — وهران","32 — البيض","33 — إليزي","34 — برج بوعريريج","35 — بومرداس","36 — الطارف","37 — تندوف","38 — تيسمسيلت","39 — الوادي","40 — خنشلة","41 — سوق أهراس","42 — تيبازة","43 — ميلة","44 — عين الدفلى","45 — النعامة","46 — عين تموشنت","47 — غرداية","48 — غليزان","49 — تيميمون","50 — برج باجي مختار","51 — أولاد جلال","52 — بني عباس","53 — عين صالح","54 — عين قزام","55 — تقرت","56 — جانت","57 — المغير","58 — المنيعة"];
+</script>
+<script>
+/* Vente en gros — بيع بالجملة : le visiteur remplit le formulaire et la
+   demande part sur le WhatsApp Business de Mohammed, qui répond ou
+   rappelle lui-même. Aucun prix affiché ici : le tarif gros se discute
+   en direct. Livraison gros via Kazitour. */
+// Numéro WhatsApp Business de Mohammed — à remplir avant déploiement
+var WHOLESALE_WA_NUMBER = '34654471304';
+(function () {
+  var form = document.getElementById('wholesale-form');
+  if (!form) return;
+  var status = document.getElementById('ws-status');
+  var btn = document.getElementById('ws-submit');
+  var wsel = document.getElementById('ws-wilaya');
+  if (wsel && typeof WILAYAS !== 'undefined') {
+    WILAYAS.forEach(function (w) {
+      var o = document.createElement('option');
+      o.value = w; o.textContent = w;
+      wsel.appendChild(o);
+    });
+  }
+  var configured = /^\d{8,15}$/.test(WHOLESALE_WA_NUMBER);
+  if (!configured && btn) btn.textContent = 'قريباً';
+  function wsNormalizePhone(raw) {
+    var d = String(raw || '').replace(/\D/g, '');
+    if (d.indexOf('00213') === 0) d = '0' + d.slice(5);
+    else if (d.indexOf('213') === 0 && d.length === 12) d = '0' + d.slice(3);
+    return /^0[567]\d{8}$/.test(d) ? d : null;
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = document.getElementById('ws-name').value.trim();
+    var phone = wsNormalizePhone(document.getElementById('ws-phone').value);
+    var wilaya = wsel ? wsel.value : '';
+    var qty = parseInt(document.getElementById('ws-qty').value, 10);
+    var notes = document.getElementById('ws-notes').value.trim();
+    if (!name) { status.textContent = 'دخّل الاسم من فضلك.'; document.getElementById('ws-name').focus(); return; }
+    if (!phone) { status.textContent = 'رقم الهاتف غير صحيح. دخّل رقم جزائري يبدأ بـ 05 أو 06 أو 07 وفيه 10 أرقام، مثال: 0550123456'; document.getElementById('ws-phone').focus(); return; }
+    if (!wilaya) { status.textContent = 'اختر الولاية من فضلك.'; if (wsel) wsel.focus(); return; }
+    if (!qty || qty < 10) { status.textContent = 'البيع بالجملة يبدأ من 10 قطع. دخّل كمية 10 أو أكثر.'; document.getElementById('ws-qty').focus(); return; }
+    if (!configured) { status.textContent = 'خدمة البيع بالجملة تُفعَّل قريباً — شكراً لاهتمامك، عاود المحاولة لاحقاً.'; return; }
+    var lines = ['طلب جملة جديد — لومبودو', 'الاسم: ' + name, 'الهاتف: ' + phone, 'الولاية: ' + wilaya, 'الكمية: ' + qty + ' قطعة'];
+    if (notes) lines.push('ملاحظات: ' + notes);
+    window.open('https://wa.me/' + WHOLESALE_WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+    status.textContent = 'غادي يتفتح واتساب باش تكمل الإرسال. إذا ما تفتحش، تحقق من إعدادات النوافذ المنبثقة.';
+  });
+})();
+</script>
+</body>
+</html>
