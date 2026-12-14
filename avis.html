@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قيّم تجربتك | لومبودو Lombodo</title>
+<meta name="description" content="وصلّك طلبك من لومبودو؟ قيّم تجربتك وخلي رأيك — رأيك يتنشر مباشرة.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+<link rel="apple-touch-icon" href="assets/logo.jpg">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #FCF8F4; color: #2B1B1E; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; text-align: center; }
+.wrap { max-width: 620px; margin: 0 auto; padding: 18px 14px 32px; }
+.brand { color: #6E0E20; font-weight: 800; font-size: 13px; letter-spacing: 2px; margin-bottom: 2px; }
+h1 { font-size: 24px; line-height: 1.35; margin: 4px 0 2px; color: #6E0E20; }
+.sub { color: #6d565d; font-size: 14.5px; margin-bottom: 12px; }
+.card { background:#fff; border:1px solid #EFE3E4; border-radius:18px; box-shadow:0 8px 24px rgba(43,27,30,.07); padding:16px; text-align:right; }
+.review-form-title { font-weight:700; margin:0 0 8px; }
+.stars { display:flex; gap:4px; direction:ltr; justify-content:flex-end; margin-bottom:10px; }
+.stars button { background:none; border:0; font-size:32px; line-height:1; color:#D8CFC4; cursor:pointer; padding:2px; }
+.stars button.on { color:#E8A33D; }
+.review-form input[type="text"], .review-form select, .review-form textarea { width:100%; box-sizing:border-box; font-family:inherit; font-size:15px; padding:10px 12px; border:1px solid #E9C3CB; border-radius:12px; background:#FCF8F4; margin-bottom:10px; color:#2B1B1E; }
+.review-form input[type="text"]:focus, .review-form select:focus, .review-form textarea:focus { outline: 2px solid #6E0E20; border-color: #6E0E20; }
+.review-form textarea { min-height:80px; resize:vertical; }
+button.submit { display:block; width:100%; background:#15803D; color:#fff; font-size:19px; font-weight:800; font-family:inherit; border:0; border-radius:14px; padding:14px; cursor:pointer; box-shadow:0 8px 20px rgba(21,128,61,.28); }
+button.submit:hover, button.submit:active { background:#166534; }
+button.submit:disabled { opacity:.6; cursor:wait; }
+.muted { color:#6d565d; font-size:13px; }
+#rev-status { text-align:center; margin-top:10px; }
+.thanks { display:none; text-align:center; padding:18px 6px; }
+.thanks .big { font-size:21px; font-weight:800; color:#6E0E20; margin-bottom:4px; }
+.foot { text-align:center; color:#6d565d; font-size:13px; margin-top:16px; }
+.foot a { color:#6E0E20; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="brand">LOMBODO — لومبودو</p>
+  <h1>قيّم تجربتك معانا</h1>
+  <p class="sub">وصلّك طلبك؟ رأيك يهمنا ويعاون زبائن آخرين — ويتنشر مباشرة في صفحة المنتج.</p>
+
+  <section class="card">
+    <form id="review-form" class="review-form">
+      <p class="review-form-title">خلي رأيك:</p>
+      <div class="stars" id="rev-stars">
+        <button type="button" data-v="1" aria-label="نجمة">★</button>
+        <button type="button" data-v="2" aria-label="نجمتان">★</button>
+        <button type="button" data-v="3" aria-label="3 نجوم">★</button>
+        <button type="button" data-v="4" aria-label="4 نجوم">★</button>
+        <button type="button" data-v="5" aria-label="5 نجوم">★</button>
+      </div>
+      <input type="text" id="rev-name" maxlength="40" placeholder="الاسم (مثال: أمين ب.)" autocomplete="name">
+      <select id="rev-wilaya"><option value="">الولاية (اختياري)</option></select>
+      <textarea id="rev-comment" maxlength="400" placeholder="شنو عجبك؟ الجودة، المقاس، التوصيل..."></textarea>
+      <input type="text" id="rev-hp" style="display:none" tabindex="-1" autocomplete="off">
+      <button type="submit" class="submit" id="rev-submit">انشر رأيي</button>
+      <p class="muted" id="rev-status"></p>
+    </form>
+    <div class="thanks" id="rev-thanks">
+      <p class="big">شكرًا! تنشر رأيك.</p>
+      <p class="muted">رأيك ولى يبان في صفحة المنتج. شكرًا على ثقتك في لومبودو.</p>
+    </div>
+  </section>
+
+  <p class="foot">لومبودو — وهران، الجزائر &nbsp;•&nbsp; <a href="https://www.facebook.com/lambada.shoes">فيسبوك</a> &nbsp;•&nbsp; <a href="index.html">الموقع الرئيسي</a></p>
+</main>
+
+<script>
+/* Invite-only review page — reached from a private link sent to the customer
+   after delivery (avis.html?o=<order_id>). Reviews insert into
+   lombodo_reviews with the table default status 'visible', so they publish
+   immediately on the landing. NOTE: lombodo_reviews has no order-reference
+   column, so the ?o= value is read for context only and is NOT stored. */
+var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
+var REV_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co/rest/v1/lombodo_reviews';
+var WILAYAS = ["01 — أدرار","02 — الشلف","03 — الأغواط","04 — أم البواقي","05 — باتنة","06 — بجاية","07 — بسكرة","08 — بشار","09 — البليدة","10 — البويرة","11 — تمنراست","12 — تبسة","13 — تلمسان","14 — تيارت","15 — تيزي وزو","16 — الجزائر","17 — الجلفة","18 — جيجل","19 — سطيف","20 — سعيدة","21 — سكيكدة","22 — سيدي بلعباس","23 — عنابة","24 — قالمة","25 — قسنطينة","26 — المدية","27 — مستغانم","28 — المسيلة","29 — معسكر","30 — ورقلة","31 — وهران","32 — البيض","33 — إليزي","34 — برج بوعريريج","35 — بومرداس","36 — الطارف","37 — تندوف","38 — تيسمسيلت","39 — الوادي","40 — خنشلة","41 — سوق أهراس","42 — تيبازة","43 — ميلة","44 — عين الدفلى","45 — النعامة","46 — عين تموشنت","47 — غرداية","48 — غليزان","49 — تيميمون","50 — برج باجي مختار","51 — أولاد جلال","52 — بني عباس","53 — عين صالح","54 — عين قزام","55 — تقرت","56 — جانت","57 — المغير","58 — المنيعة"];
+
+var orderRef = null;
+try { orderRef = new URLSearchParams(window.location.search).get('o'); } catch (e) {}
+
+(function () {
+  var form = document.getElementById('review-form');
+  var status = document.getElementById('rev-status');
+  var thanks = document.getElementById('rev-thanks');
+  var rating = 0;
+
+  if (localStorage.getItem('lombodo_reviewed')) {
+    form.style.display = 'none';
+    thanks.style.display = 'block';
+    return;
+  }
+
+  var wsel = document.getElementById('rev-wilaya');
+  WILAYAS.forEach(function (w) { var o = document.createElement('option'); o.value = w; o.textContent = w; wsel.appendChild(o); });
+
+  var starBtns = document.querySelectorAll('#rev-stars button');
+  starBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      rating = parseInt(b.getAttribute('data-v'), 10);
+      starBtns.forEach(function (x) { x.classList.toggle('on', parseInt(x.getAttribute('data-v'), 10) <= rating); });
+    });
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (document.getElementById('rev-hp').value) return;
+    var name = document.getElementById('rev-name').value.trim();
+    var comment = document.getElementById('rev-comment').value.trim();
+    var wilaya = wsel.value;
+    if (!rating) { status.textContent = 'اختر عدد النجوم أولًا.'; return; }
+    if (name.length < 2) { status.textContent = 'اكتب الاسم من فضلك.'; return; }
+    if (comment.length < 3) { status.textContent = 'اكتب رأيك في كلمات قليلة.'; return; }
+    if (/https?:\/\/|www\./i.test(comment) || /https?:\/\/|www\./i.test(name)) { status.textContent = 'الروابط غير مسموحة في الآراء.'; return; }
+    if (localStorage.getItem('lombodo_reviewed')) { status.textContent = 'سبق وشاركت رأيك — شكرًا!'; return; }
+    var btn = document.getElementById('rev-submit'); btn.disabled = true; status.textContent = 'جارٍ النشر...';
+    fetch(REV_URL, { method: 'POST', headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ name: name, wilaya: wilaya || null, rating: rating, comment: comment }) })
+      .then(function (r) {
+        if (!r.ok) throw new Error('post');
+        localStorage.setItem('lombodo_reviewed', '1');
+        form.style.display = 'none';
+        thanks.style.display = 'block';
+      })
+      .catch(function () { status.textContent = 'وقع مشكل في النشر — عاود المحاولة.'; btn.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
