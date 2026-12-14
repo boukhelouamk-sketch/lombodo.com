@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boutique Europe | Lombodo</title>
+<meta name="description" content="Boutique Lombodo Europe — ensembles en velours côtelé 100% coton, expédiés depuis l'Espagne vers toute l'Europe. Paiement sécurisé par carte.">
+<link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+<link rel="apple-touch-icon" href="assets/logo.jpg">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #FCF8F4; color: #2B1B1E; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; text-align: center; }
+.wrap { max-width: 620px; margin: 0 auto; padding: 12px 14px 32px; }
+.country-switch { display:block; background:#F7E9EC; border:1px solid #E9C3CB; color:#6E0E20; font-weight:700; font-size:14.5px; border-radius:12px; padding:8px 10px; margin:0 auto 10px; max-width:620px; text-decoration:none; }
+.country-switch:hover { background:#F3DDE2; }
+.brand { color: #6E0E20; font-weight:800; font-size: 13px; letter-spacing: 2px; margin-bottom: 2px; }
+h1 { font-size: 25px; line-height: 1.35; margin: 4px 0 2px; color:#6E0E20; }
+.sub { color: #6d565d; font-size: 14.5px; margin-bottom: 10px; }
+.shop-nav { display:flex; gap:8px; justify-content:center; margin:2px auto 12px; }
+.shop-nav a { color:#6E0E20; font-weight:700; font-size:14.5px; text-decoration:none; background:#fff; border:1px solid #E9C3CB; border-radius:999px; padding:6px 16px; }
+.shop-nav a:hover { background:#F7E9EC; }
+.shop-nav a.active { background:#6E0E20; color:#fff; border-color:#6E0E20; }
+.grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:6px; }
+.pcard { display:block; background:#fff; border:1px solid #EFE3E4; border-radius:18px; overflow:hidden; text-align:left; text-decoration:none; color:#2B1B1E; box-shadow:0 8px 24px rgba(43,27,30,.07); }
+.pcard:hover { border-color:#E9C3CB; }
+.pcard img { width:100%; aspect-ratio:3/4; object-fit:cover; object-position:50% 16%; display:block; background:#F7E9EC; }
+.pcard .pinfo { padding:10px 12px 14px; }
+.pcard .pname { font-size:15.5px; font-weight:700; line-height:1.4; color:#2B1B1E; }
+.pcard .pblurb { font-size:12.5px; color:#6d565d; line-height:1.5; margin-top:2px; }
+.pcard .pprice { font-size:19px; font-weight:800; color:#6E0E20; margin-top:6px; }
+.pcard .pbadge { display:inline-block; font-size:12px; font-weight:700; border-radius:999px; padding:2px 10px; margin-top:8px; background:#F1E8E4; color:#6d565d; }
+.pcard .pbadge.in { background:#F7E9EC; color:#6E0E20; }
+.pcard .pgo { display:block; margin-top:10px; text-align:center; background:#6E0E20; color:#fff; font-weight:800; font-size:15px; border-radius:12px; padding:9px 10px; }
+.muted { color: #6d565d; font-size: 13px; }
+.foot { margin-top: 22px; font-size: 13px; color: #6d565d; }
+.foot a { color: #6E0E20; font-weight:700; text-decoration: underline; }
+@media (min-width: 900px) {
+  .wrap { max-width: 1080px; padding: 32px 24px 40px; }
+  h1 { font-size: 40px; }
+  .sub { font-size: 19px; }
+  .grid { grid-template-columns:repeat(3,1fr); gap:16px; }
+}
+</style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1568072157754810');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body>
+<main class="wrap">
+  <a class="country-switch" href="landing.html">الجزائر — الدفع عند الاستلام ←</a>
+  <p class="brand">LOMBODO — EUROPE</p>
+  <h1>Boutique Europe</h1>
+  <p class="sub">Expédié depuis l'Espagne — livraison dans toute l'Union européenne</p>
+  <nav class="shop-nav">
+    <a href="eu-boutique.html" class="active">Boutique</a>
+    <a href="eu-panier.html">Panier <span id="cart-count">(0)</span></a>
+  </nav>
+
+  <div class="grid" id="product-grid"></div>
+
+  <p class="foot">Lombodo — Europe &nbsp;•&nbsp; <a href="https://www.facebook.com/lambada.shoes">Facebook</a> &nbsp;•&nbsp; <a href="landing.html">الجزائر — الدفع عند الاستلام</a></p>
+</main>
+
+<script src="eu-cart.js"></script>
+<script>
+/* Lombodo EUROPE — catalogue. PRODUCTS is the extensible product list:
+   add an entry here and the card appears in the grid. Availability is
+   read live from the Spain stock table (public read, same pattern as
+   eu.html) and fails closed: until the table answers, a product shows
+   « Bientôt disponible ». */
+var PRODUCTS = [
+  {
+    id: 'ensemble-velours',
+    name: 'Ensemble velours côtelé 3 pièces',
+    blurb: 'Chemise + pantalon + t-shirt blanc offert — 100% coton',
+    price: 49.99,
+    photo: 'assets/webp/negro-810.webp',
+    link: 'eu.html',
+    stock: 'eu' // availability from lombodo_stock_eu (any colour/size > 0)
+  }
+];
+var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
+var STOCK_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co/rest/v1/lombodo_stock_eu?select=color,size,quantity';
+
+function fmt(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
+
+function renderProducts() {
+  var grid = document.getElementById('product-grid');
+  grid.innerHTML = '';
+  PRODUCTS.forEach(function (p) {
+    var card = document.createElement('a');
+    card.className = 'pcard';
+    card.href = p.link;
+    var img = document.createElement('img');
+    img.src = p.photo;
+    img.alt = p.name;
+    img.loading = 'lazy'; img.decoding = 'async';
+    card.appendChild(img);
+    var info = document.createElement('div');
+    info.className = 'pinfo';
+    var name = document.createElement('div');
+    name.className = 'pname';
+    name.textContent = p.name;
+    info.appendChild(name);
+    if (p.blurb) {
+      var blurb = document.createElement('div');
+      blurb.className = 'pblurb';
+      blurb.textContent = p.blurb;
+      info.appendChild(blurb);
+    }
+    var price = document.createElement('div');
+    price.className = 'pprice';
+    price.textContent = fmt(p.price);
+    info.appendChild(price);
+    var badge = document.createElement('span');
+    badge.className = 'pbadge';
+    badge.id = 'stock-badge-' + p.id;
+    badge.textContent = 'Bientôt disponible';
+    info.appendChild(badge);
+    var go = document.createElement('span');
+    go.className = 'pgo';
+    go.textContent = 'Voir le produit';
+    info.appendChild(go);
+    card.appendChild(info);
+    grid.appendChild(card);
+  });
+}
+renderProducts();
+updateCartBadges();
+
+/* Spain-warehouse availability (public read). Any error keeps the
+   fail-closed « Bientôt disponible » badges. */
+fetch(STOCK_URL, { headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY } })
+  .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(function (rows) {
+    var anyStock = rows.some(function (row) { return row.quantity > 0; });
+    if (!anyStock) return;
+    PRODUCTS.forEach(function (p) {
+      if (p.stock !== 'eu') return;
+      var badge = document.getElementById('stock-badge-' + p.id);
+      if (badge) { badge.textContent = 'En stock'; badge.classList.add('in'); }
+    });
+  })
+  .catch(function () { /* fail closed: badges stay « Bientôt disponible » */ });
+</script>
+</body>
+</html>

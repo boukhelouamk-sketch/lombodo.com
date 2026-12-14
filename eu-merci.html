@@ -56,5 +56,10 @@ fbq('track', 'PageView');
   <a class="btn" href="eu.html">Retour à la boutique Europe</a>
   <p class="muted" style="margin-top:16px">Vous êtes en Algérie ? <a href="landing.html">Commander avec paiement à la livraison</a></p>
 </main>
+<script>
+/* Payment completed: the cart (eu-cart.js, localStorage) is emptied
+   here — and only here, so an abandoned Stripe checkout keeps it. */
+try { localStorage.removeItem('lombodo_eu_cart'); } catch (e) {}
+</script>
 </body>
 </html>

@@ -15,6 +15,9 @@ body { background: #FCF8F4; color: #2B1B1E; font-family: system-ui, -apple-syste
 .country-switch { display:block; background:#F7E9EC; border:1px solid #E9C3CB; color:#6E0E20; font-weight:700; font-size:14.5px; border-radius:12px; padding:8px 10px; margin:0 auto 10px; max-width:620px; text-decoration:none; }
 .country-switch:hover { background:#F3DDE2; }
 .brand { color: #6E0E20; font-weight:800; font-size: 13px; letter-spacing: 2px; margin-bottom: 2px; }
+.shop-nav { display:flex; gap:8px; justify-content:center; margin:2px auto 10px; }
+.shop-nav a { color:#6E0E20; font-weight:700; font-size:14.5px; text-decoration:none; background:#fff; border:1px solid #E9C3CB; border-radius:999px; padding:6px 16px; }
+.shop-nav a:hover { background:#F7E9EC; }
 h1 { font-size: 25px; line-height: 1.35; margin: 4px 0 2px; color:#6E0E20; }
 .sub { color: #6d565d; font-size: 14.5px; margin-bottom: 10px; }
 .hero-grid { display:grid; grid-template-columns:1fr; gap:12px; max-width:620px; margin:0 auto; }
@@ -58,6 +61,10 @@ input:focus, select:focus { outline: 2px solid #6E0E20; border-color: #6E0E20; }
 button.submit { display: block; width: 100%; background: #6E0E20; color: #fff; font-size: 19px; font-weight: 800; font-family: inherit; border: 0; border-radius: 14px; padding: 14px; margin-top: 14px; cursor: pointer; box-shadow:0 8px 20px rgba(110,14,32,.28); }
 button.submit:hover, button.submit:active { background:#590B1B; }
 button.submit:disabled { opacity: .6; cursor: not-allowed; }
+button.add-cart { display: block; width: 100%; background: #fff; color: #6E0E20; font-size: 17px; font-weight: 800; font-family: inherit; border: 2px solid #6E0E20; border-radius: 14px; padding: 12px; margin-top: 10px; cursor: pointer; }
+button.add-cart:hover, button.add-cart:active { background:#F7E9EC; }
+button.add-cart:disabled { opacity: .6; cursor: not-allowed; }
+#cart-status a { color: #6E0E20; font-weight: 700; }
 #order-status { text-align: center; margin-top: 10px; }
 details.size-details summary { cursor:pointer; color:#6E0E20; font-weight:700; font-size:15px; text-align:center; margin:8px 0 2px; }
 table.size-guide { width: 100%; border-collapse: collapse; font-size: 15px; margin: 12px 0 4px; }
@@ -108,6 +115,10 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
 <main class="wrap">
   <a class="country-switch" href="landing.html">الجزائر — الدفع عند الاستلام ←</a>
   <p class="brand">LOMBODO — EUROPE</p>
+  <nav class="shop-nav">
+    <a href="eu-boutique.html">Boutique</a>
+    <a href="eu-panier.html">Panier <span id="cart-count">(0)</span></a>
+  </nav>
   <h1>Ensemble velours côtelé 3 pièces</h1>
   <p class="sub">Chemise à boutons + pantalon + <strong>t-shirt blanc offert</strong> — 100% coton — <strong>expédié depuis l'Espagne</strong></p>
   <div class="hero-grid">
@@ -115,7 +126,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
   <div class="thumbs" id="thumbs"></div>
   </div>
 
-  <p class="price">49,99&nbsp;€ <small>+ livraison UE 6,90&nbsp;€</small></p>
+  <p class="price">49,99&nbsp;€ <small>+ livraison dès 9,90&nbsp;€ (point relais)</small></p>
 
   <ul class="points">
     <li>3 pièces : chemise à boutons et 2 poches, pantalon, t-shirt blanc</li>
@@ -161,6 +172,8 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
     <p class="muted" style="margin-top:4px">Point relais : retrait dans un point Mondial Relay / InPost proche de chez vous. À domicile : livraison à votre adresse.</p>
     <p class="total">Total : <strong id="total-show">59,89&nbsp;€</strong> <span class="muted">(49,99&nbsp;€ + <span id="ship-show">livraison point relais 9,90&nbsp;€</span>)</span></p>
     <button type="submit" class="submit" id="submit-btn">Payer par carte — 59,89&nbsp;€</button>
+    <button type="button" class="add-cart" id="add-cart-btn">Ajouter au panier</button>
+    <p class="muted" id="cart-status" style="text-align:center;margin-top:8px"></p>
     <p class="muted" style="text-align:center;margin-top:8px">L'adresse de livraison complète est demandée à l'étape suivante, sur la page de paiement sécurisée Stripe.</p>
     <p class="muted" id="stock-line" style="text-align:center;margin-top:8px">Vérification du stock Europe…</p>
 <details class="size-details"><summary>Guide des tailles — cliquez pour trouver votre taille</summary>
@@ -195,6 +208,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
   </div>
 </div>
 
+<script src="eu-cart.js"></script>
 <script>
 /* Lombodo EUROPE storefront.
    PRICE / SHIPPING are the single adjustable constants of this page and
@@ -252,14 +266,17 @@ function updateStock() {
     }
   }
   var btn = document.getElementById('submit-btn');
+  var acb = document.getElementById('add-cart-btn');
   var anyStock = COLORS.some(function (c) { return SIZES.some(function (s) { return STOCK[c.id][s] > 0; }); });
   if (!anyStock) {
     btn.disabled = true;
+    if (acb) acb.disabled = true;
     el.textContent = stockLoaded
       ? 'Stock Europe en cours de préparation — les ensembles arrivent bientôt en Espagne. Revenez vite !'
       : 'Stock Europe indisponible pour le moment — ouverture très bientôt.';
   } else {
     btn.disabled = false;
+    if (acb) acb.disabled = false;
     el.textContent = st ? ('Stock Espagne — ' + colorName(state.color) + ' : S ' + st.S + ' · M ' + st.M + ' · L ' + st.L) : '';
   }
   var maxQty = st ? Math.max(1, Math.min(5, st[state.size] || 1)) : 1;
@@ -379,6 +396,13 @@ document.querySelectorAll('#delivery-opts .opt').forEach(function (b) {
     document.querySelectorAll('#delivery-opts .opt').forEach(function (x) { x.classList.toggle('selected', x === b); });
     updateTotal();
   });
+});
+/* « Ajouter au panier » — same colour/size/quantity as the direct-buy
+   form, stored by eu-cart.js; direct buy above stays untouched. */
+document.getElementById('add-cart-btn').addEventListener('click', function () {
+  addToCart(state.color, state.size, state.qty);
+  document.getElementById('cart-status').innerHTML =
+    'Ajouté au panier — <a href="eu-panier.html">Voir le panier</a>';
 });
 var checkoutStarted = false;
 function trackInitiateCheckout() {

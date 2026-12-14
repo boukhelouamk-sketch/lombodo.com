@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Votre panier | Lombodo Europe</title>
+<meta name="description" content="Votre panier Lombodo Europe — ensembles en velours côtelé 100% coton, expédiés depuis l'Espagne. Paiement sécurisé par carte.">
+<link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+<link rel="apple-touch-icon" href="assets/logo.jpg">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #FCF8F4; color: #2B1B1E; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; text-align: center; }
+.wrap { max-width: 620px; margin: 0 auto; padding: 12px 14px 32px; }
+.country-switch { display:block; background:#F7E9EC; border:1px solid #E9C3CB; color:#6E0E20; font-weight:700; font-size:14.5px; border-radius:12px; padding:8px 10px; margin:0 auto 10px; max-width:620px; text-decoration:none; }
+.country-switch:hover { background:#F3DDE2; }
+.brand { color: #6E0E20; font-weight:800; font-size: 13px; letter-spacing: 2px; margin-bottom: 2px; }
+h1 { font-size: 25px; line-height: 1.35; margin: 4px 0 2px; color:#6E0E20; }
+.sub { color: #6d565d; font-size: 14.5px; margin-bottom: 10px; }
+.shop-nav { display:flex; gap:8px; justify-content:center; margin:2px auto 12px; }
+.shop-nav a { color:#6E0E20; font-weight:700; font-size:14.5px; text-decoration:none; background:#fff; border:1px solid #E9C3CB; border-radius:999px; padding:6px 16px; }
+.shop-nav a:hover { background:#F7E9EC; }
+.shop-nav a.active { background:#6E0E20; color:#fff; border-color:#6E0E20; }
+.card { background:#fff; border:1px solid #EFE3E4; border-radius:18px; box-shadow:0 12px 32px rgba(43,27,30,.10); padding:14px 16px 18px; text-align:left; margin-top:4px; }
+.card h2 { text-align: center; font-size: 20px; margin-bottom: 12px; color:#6E0E20; }
+.cart-line { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #F3E8EA; }
+.cart-line:last-child { border-bottom:0; }
+.cart-line img { width:46px; height:82px; object-fit:cover; border-radius:10px; background:#F7E9EC; flex:0 0 auto; }
+.cart-line .linfo { flex:1; min-width:0; }
+.cart-line .lname { font-weight:700; font-size:15px; line-height:1.4; }
+.cart-line .lmeta { font-size:13.5px; color:#6d565d; }
+.cart-line .lprice { font-weight:800; color:#6E0E20; white-space:nowrap; }
+button.remove { background:none; border:1px solid #E9C3CB; color:#6E0E20; font-family:inherit; font-size:13px; font-weight:700; border-radius:999px; padding:5px 12px; cursor:pointer; flex:0 0 auto; }
+button.remove:hover { background:#F7E9EC; }
+.empty { text-align:center; padding:18px 0 8px; }
+a.btn { display:inline-block; margin-top:12px; background:#6E0E20; color:#fff; font-weight:800; text-decoration:none; border-radius:14px; padding:12px 22px; }
+label { display: block; font-size: 15px; margin: 10px 0 4px; }
+input, select { width: 100%; padding: 11px 12px; font-size: 16px; font-family: inherit; color: #2B1B1E; background: #FCF8F4; border: 1px solid #E9C3CB; border-radius: 12px; }
+input:focus, select:focus { outline: 2px solid #6E0E20; border-color: #6E0E20; }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+@media (max-width:520px){ .form-grid{grid-template-columns:1fr;} }
+.chooser-label { display: block; font-size: 15px; margin: 10px 0 6px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { background: #FCF8F4; color: #2B1B1E; border: 1px solid #E9C3CB; border-radius: 999px; padding: 8px 14px; font-size: 15px; font-family: inherit; cursor: pointer; }
+.opt.selected { background: #6E0E20; color: #fff; border-color: #6E0E20; font-weight: 700; }
+.totals { margin-top: 12px; font-size: 15.5px; }
+.totals .trow { display:flex; justify-content:space-between; padding:3px 0; }
+.totals .trow.grand { border-top:1px solid #F3E8EA; margin-top:6px; padding-top:8px; font-size:18px; }
+.totals .trow.grand strong { color:#6E0E20; font-size:22px; }
+.total { text-align: center; font-size: 18px; margin: 14px 0 4px; }
+.muted { color: #6d565d; font-size: 13px; }
+button.submit { display: block; width: 100%; background: #6E0E20; color: #fff; font-size: 19px; font-weight: 800; font-family: inherit; border: 0; border-radius: 14px; padding: 14px; margin-top: 14px; cursor: pointer; box-shadow:0 8px 20px rgba(110,14,32,.28); }
+button.submit:hover, button.submit:active { background:#590B1B; }
+button.submit:disabled { opacity: .6; cursor: not-allowed; }
+#order-status { text-align: center; margin-top: 10px; }
+.foot { margin-top: 22px; font-size: 13px; color: #6d565d; }
+.foot a { color: #6E0E20; font-weight:700; text-decoration: underline; }
+@media (min-width: 900px) {
+  .wrap { max-width: 1080px; padding: 32px 24px 40px; }
+  h1 { font-size: 40px; }
+  .sub { font-size: 19px; }
+  .card { max-width: 820px; margin-inline: auto; }
+}
+</style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1568072157754810');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body>
+<main class="wrap">
+  <a class="country-switch" href="landing.html">الجزائر — الدفع عند الاستلام ←</a>
+  <p class="brand">LOMBODO — EUROPE</p>
+  <h1>Votre panier</h1>
+  <p class="sub">Expédié depuis l'Espagne — livraison dans toute l'Union européenne</p>
+  <nav class="shop-nav">
+    <a href="eu-boutique.html">Boutique</a>
+    <a href="eu-panier.html" class="active">Panier <span id="cart-count">(0)</span></a>
+  </nav>
+
+  <div class="card" id="cart-empty" style="display:none">
+    <div class="empty">
+      <p style="font-size:17px">Votre panier est vide.</p>
+      <a class="btn" href="eu-boutique.html">Découvrir la boutique</a>
+    </div>
+  </div>
+
+  <form id="order-form" style="display:none">
+    <div class="card">
+      <h2>Vos articles</h2>
+      <div id="cart-lines"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Commander — paiement sécurisé</h2>
+      <span class="chooser-label">Livraison :</span>
+      <div class="opts" id="delivery-opts">
+        <button type="button" class="opt selected" data-delivery="relais">Point relais — 9,90&nbsp;€</button>
+        <button type="button" class="opt" data-delivery="domicile">À domicile — 12,90&nbsp;€</button>
+      </div>
+      <p class="muted" style="margin-top:4px">Point relais : retrait dans un point Mondial Relay / InPost proche de chez vous. À domicile : livraison à votre adresse.</p>
+      <div class="form-grid">
+      <label>Nom complet
+        <input type="text" id="f-name" required autocomplete="name" placeholder="Ex. : Jean Dupont">
+      </label>
+      <label>Téléphone
+        <input type="tel" id="f-phone" required autocomplete="tel" placeholder="Ex. : +33 6 12 34 56 78">
+      </label>
+      </div>
+      <label>Adresse e-mail
+        <input type="email" id="f-email" required autocomplete="email" placeholder="Ex. : jean@exemple.fr">
+      </label>
+      <div class="totals">
+        <div class="trow"><span>Sous-total</span><span id="subtotal-show">0,00 €</span></div>
+        <div class="trow"><span id="ship-label">Livraison point relais</span><span id="ship-show">9,90 €</span></div>
+        <div class="trow grand"><span>Total</span><strong id="total-show">0,00 €</strong></div>
+      </div>
+      <button type="submit" class="submit" id="submit-btn">Payer — 0,00 €</button>
+      <p class="muted" style="text-align:center;margin-top:8px">L'adresse de livraison complète est demandée à l'étape suivante, sur la page de paiement sécurisée Stripe.</p>
+      <p id="order-status" class="muted"></p>
+    </div>
+  </form>
+
+  <p class="foot">Lombodo — Europe &nbsp;•&nbsp; <a href="https://www.facebook.com/lambada.shoes">Facebook</a> &nbsp;•&nbsp; <a href="landing.html">الجزائر — الدفع عند الاستلام</a></p>
+</main>
+
+<script src="eu-cart.js"></script>
+<script>
+/* Lombodo EUROPE — cart page. The cart itself lives in eu-cart.js
+   (localStorage). Checkout sends the whole cart to eu-checkout, which
+   creates one Stripe session and one order row per line. The cart is
+   cleared on eu-merci.html after a completed payment — never here,
+   because the Stripe payment can still be abandoned. */
+var SHIPPING_EUR = { relais: 9.90, domicile: 12.90 };
+var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
+var CHECKOUT_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co/functions/v1/eu-checkout';
+var PRODUCT_NAME = 'Ensemble velours côtelé 3 pièces';
+var state = { delivery: 'relais' };
+
+function fmt(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
+function grandTotal() { return cartSubtotal() + SHIPPING_EUR[state.delivery]; }
+
+function renderCart() {
+  var cart = getCart();
+  var empty = document.getElementById('cart-empty');
+  var form = document.getElementById('order-form');
+  if (!cart.length) {
+    empty.style.display = 'block';
+    form.style.display = 'none';
+    updateCartBadges();
+    return;
+  }
+  empty.style.display = 'none';
+  form.style.display = 'block';
+  var box = document.getElementById('cart-lines');
+  box.innerHTML = '';
+  cart.forEach(function (l) {
+    var line = document.createElement('div');
+    line.className = 'cart-line';
+    var img = document.createElement('img');
+    img.src = 'assets/webp/thumbs/' + l.color + '.webp';
+    img.alt = '';
+    img.loading = 'lazy'; img.decoding = 'async';
+    img.onerror = function () { this.onerror = null; this.src = 'assets/thumbs/' + l.color + '.jpg?v=hq3'; };
+    line.appendChild(img);
+    var info = document.createElement('div');
+    info.className = 'linfo';
+    var name = document.createElement('div');
+    name.className = 'lname';
+    name.textContent = PRODUCT_NAME;
+    info.appendChild(name);
+    var meta = document.createElement('div');
+    meta.className = 'lmeta';
+    meta.textContent = euColorName(l.color) + ' — Taille ' + l.size + ' — Quantité ' + l.qty;
+    info.appendChild(meta);
+    line.appendChild(info);
+    var price = document.createElement('span');
+    price.className = 'lprice';
+    price.textContent = fmt(EU_PRICE_EUR * l.qty);
+    line.appendChild(price);
+    var rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'remove';
+    rm.textContent = 'Retirer';
+    rm.addEventListener('click', function () {
+      removeFromCart(l.color, l.size);
+      renderCart();
+    });
+    line.appendChild(rm);
+    box.appendChild(line);
+  });
+  updateTotals();
+  updateCartBadges();
+}
+
+function updateTotals() {
+  document.getElementById('subtotal-show').textContent = fmt(cartSubtotal());
+  document.getElementById('ship-label').textContent = state.delivery === 'domicile'
+    ? 'Livraison à domicile'
+    : 'Livraison point relais';
+  document.getElementById('ship-show').textContent = fmt(SHIPPING_EUR[state.delivery]);
+  document.getElementById('total-show').textContent = fmt(grandTotal());
+  document.getElementById('submit-btn').textContent = 'Payer — ' + fmt(grandTotal());
+}
+
+document.querySelectorAll('#delivery-opts .opt').forEach(function (b) {
+  b.addEventListener('click', function () {
+    state.delivery = b.dataset.delivery;
+    document.querySelectorAll('#delivery-opts .opt').forEach(function (x) { x.classList.toggle('selected', x === b); });
+    updateTotals();
+  });
+});
+
+renderCart();
+
+var checkoutStarted = false;
+function trackInitiateCheckout() {
+  if (checkoutStarted) return;
+  checkoutStarted = true;
+  if (window.fbq) fbq('track', 'InitiateCheckout', { content_name: 'Ensemble velours côtelé 3 pièces — Lombodo EU (panier)', value: grandTotal(), currency: 'EUR', num_items: cartCount() });
+}
+['focusin', 'click', 'change', 'input'].forEach(function (ev) {
+  document.getElementById('order-form').addEventListener(ev, trackInitiateCheckout);
+});
+var submitting = false;
+document.getElementById('order-form').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  var status = document.getElementById('order-status');
+  var btn = document.getElementById('submit-btn');
+  if (submitting) return;
+  var cart = getCart();
+  if (!cart.length) { renderCart(); return; }
+  var email = document.getElementById('f-email').value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    status.textContent = 'Adresse e-mail invalide — vérifiez et réessayez.';
+    document.getElementById('f-email').focus();
+    return;
+  }
+  submitting = true;
+  btn.disabled = true;
+  status.textContent = 'Redirection vers le paiement sécurisé…';
+  try {
+    var res = await fetch(CHECKOUT_URL, {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        items: cart.map(function (l) { return { color: l.color, size: l.size, quantity: l.qty }; }),
+        delivery_method: state.delivery,
+        customer_name: document.getElementById('f-name').value.trim(),
+        email: email,
+        phone: document.getElementById('f-phone').value.trim()
+      })
+    });
+    var data = await res.json().catch(() => ({}));
+    if (res.ok && data.url) { window.location.href = data.url; return; }
+    if (data.error === 'out_of_stock') {
+      status.textContent = 'Cette taille vient de s\'épuiser dans le stock Espagne — choisissez une autre taille ou couleur.'
+        + (data.color ? ' (' + euColorName(data.color) + ' — taille ' + data.size + ')' : '');
+    }
+    else if (data.error === 'payments_not_configured') status.textContent = 'La boutique Europe ouvre très bientôt — le paiement en ligne est en cours d\'activation.';
+    else status.textContent = 'Impossible de lancer le paiement pour le moment — réessayez dans quelques minutes.';
+  } catch (err) {
+    status.textContent = 'Impossible de lancer le paiement pour le moment — réessayez dans quelques minutes.';
+  }
+  submitting = false;
+  btn.disabled = false;
+});
+</script>
+</body>
+</html>
