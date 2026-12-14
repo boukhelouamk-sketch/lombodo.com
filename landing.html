@@ -7,7 +7,7 @@
 <meta name="description" content="أونسوبل رجالي مخملي مضلع 3 قطع — قميص بأزرار + بنطلون + تيشيرت أبيض معاه، 100% قطن. تخفيض: 8900 دج بدل 12800 دج، الدفع عند الاستلام، توصيل مجاني لـ 58 ولاية. اطلب مباشرة من هنا.">
 <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
 <link rel="apple-touch-icon" href="assets/logo.jpg">
-<link rel="preload" as="image" type="image/webp" href="assets/webp/negro-810.webp" imagesrcset="assets/webp/negro-540.webp 540w, assets/webp/negro-810.webp 810w, assets/webp/negro-1080.webp 1080w" imagesizes="(max-width: 620px) 100vw, 620px" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="assets/webp/crema-810.webp" imagesrcset="assets/webp/crema-540.webp 540w, assets/webp/crema-810.webp 810w, assets/webp/crema-1080.webp 1080w" imagesizes="(max-width: 620px) 100vw, 620px" fetchpriority="high">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: #FCF8F4; color: #2B1B1E; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; text-align: center; padding-bottom: 84px; }
@@ -181,7 +181,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
   <h1>الأونسوبل الرجالي المخملي المضلع</h1>
   <p class="sub">أونسوبل 3 قطع: قميص بأزرار + بنطلون + <strong>تيشيرت أبيض معاه</strong> — 100% قطن — مريح للاستعمال اليومي</p>
   <div class="hero-grid">
-  <div class="hero-wrap"><div class="thumbs gallery" id="gallery" style="display:none"></div><img class="hero" src="assets/webp/negro-810.webp" srcset="assets/webp/negro-540.webp 540w, assets/webp/negro-810.webp 810w, assets/webp/negro-1080.webp 1080w" sizes="(max-width: 620px) 100vw, 620px" alt="الأونسوبل الرجالي المخملي المضلع — أسود" width="480" height="853" loading="eager" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='assets/ensemble/negro.jpg?v=hq3'"></div>
+  <div class="hero-wrap"><div class="thumbs gallery" id="gallery" style="display:none"></div><img class="hero" src="assets/webp/crema-810.webp" srcset="assets/webp/crema-540.webp 540w, assets/webp/crema-810.webp 810w, assets/webp/crema-1080.webp 1080w" sizes="(max-width: 620px) 100vw, 620px" alt="الأونسوبل الرجالي المخملي المضلع — كريمي" width="480" height="853" loading="eager" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='assets/ensemble/crema.jpg?v=hq3'"></div>
   <div class="thumbs" id="thumbs"></div>
   </div>
 
@@ -383,7 +383,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
 <script>
 var PRICE = 8900;
 var PRODUCT = 'أونسوبل رجالي مخملي مضلع 3 قطع (قميص + بنطلون + تيشيرت أبيض) — LOMBODO';
-var COLORS = ['أسود','بني','بيج غامق','بيج فاتح','كريمي','أزرق رمادي','تاوب رمادي','رمادي غامق','أبيض'];
+var COLORS = ['كريمي','أسود','بني','بيج غامق','بيج فاتح','أزرق رمادي','تاوب رمادي','رمادي غامق','أبيض'];
 var SIZES = ['S','M','L'];
 var STOCK = { 'أسود': {S:3,M:2,L:2}, 'بيج غامق': {S:3,M:4,L:0}, 'بني': {S:1,M:1,L:0}, 'بيج فاتح': {S:2,M:5,L:3}, 'كريمي': {S:2,M:5,L:3}, 'أزرق رمادي': {S:2,M:5,L:3}, 'تاوب رمادي': {S:3,M:1,L:3}, 'رمادي غامق': {S:3,M:3,L:4}, 'أبيض': {S:3,M:6,L:2} };
 function updateStock() {
@@ -482,7 +482,7 @@ function buildOpts(id, items, key) {
 }
 buildOpts('color-opts', COLORS, 'color');
 buildOpts('size-opts', SIZES, 'size');
-buildGallery('negro');
+buildGallery('crema');
 updateStock();
 if (window.LombodoTrack) LombodoTrack('view_color', { color: state.color });
 
@@ -546,10 +546,10 @@ fetch('https://ktnbihzblxlwmvihjsfc.supabase.co/rest/v1/rpc/lombodo_reserved_sto
   if (Array.isArray(rows)) { RESERVED = rows; recomputeStock(); }
 }).catch(function () { /* SQL pas encore lancé : stock de base */ });
 var THUMBS = [
+  { src: 'crema', thumb: 'assets/webp/thumbs/crema.webp', color: 'كريمي' },
   { src: 'negro', thumb: 'assets/webp/thumbs/negro.webp', color: 'أسود' },
   { src: 'marron', thumb: 'assets/webp/thumbs/marron.webp', color: 'بني' },
   { src: 'taupe', thumb: 'assets/webp/thumbs/taupe.webp', color: 'بيج غامق' },
-  { src: 'crema', thumb: 'assets/webp/thumbs/crema.webp', color: 'كريمي' },
   { src: 'beige-claro', thumb: 'assets/webp/thumbs/beige-claro.webp', color: 'بيج فاتح' },
   { src: 'azul-gris', thumb: 'assets/webp/thumbs/azul-gris.webp', color: 'أزرق رمادي' },
   { src: 'gris-verde', thumb: 'assets/webp/thumbs/gris-verde.webp', color: 'تاوب رمادي' },
