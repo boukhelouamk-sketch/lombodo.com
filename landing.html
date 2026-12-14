@@ -99,6 +99,10 @@ a.hero-cta:hover, a.hero-cta:active { background:#166534; }
 form { text-align: right; margin-top: 4px; scroll-margin-top:10px; }
 .chooser-card { background:#fff; border:1px solid #EFE3E4; border-bottom:0; border-radius:18px 18px 0 0; box-shadow:0 12px 32px rgba(43,27,30,.10); padding:6px 16px 12px; }
 .fields-card { background:#fff; border:1px solid #EFE3E4; border-top:1px solid #F3E8EA; border-radius:0 0 18px 18px; box-shadow:0 12px 32px rgba(43,27,30,.10); padding:14px 16px 18px; }
+.fields-card.pulse { animation: cardPulse 1.2s ease; }
+@keyframes cardPulse { 0% { box-shadow: 0 0 0 0 rgba(21,128,61,.45); } 100% { box-shadow: 0 0 0 20px rgba(21,128,61,0); } }
+.extra-toggle { display:block; width:100%; background:none; border:1px dashed #D8C3C8; border-radius:12px; color:#6E0E20; font-family:inherit; font-size:15px; font-weight:700; padding:10px; margin:10px 0 4px; cursor:pointer; }
+#extra-fields { margin-top:8px; }
 .form-total-top { text-align:center; background:#F7E9EC; border:1px solid #E9C3CB; border-radius:12px; padding:8px 10px; margin-bottom:6px; font-size:15px; }
 .form-total-top strong { color:#6E0E20; font-size:21px; }
 .form-total-top span { color:#6d565d; font-size:13px; }
@@ -204,8 +208,10 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
         <option value="" selected>— اختر ولايتك —</option>
       </select>
     </label>
+    <button type="button" id="extra-toggle" class="extra-toggle">+ البلدية وطريقة التوصيل والكمية</button>
+    <div id="extra-fields" hidden>
     <label>البلدية
-      <input type="text" id="f-address" required placeholder="اسم البلدية برك — نعيّطولك للتفاصيل">
+      <input type="text" id="f-address" placeholder="اسم البلدية برك — نعيّطولك للتفاصيل">
     </label>
     <div class="form-grid">
     <label>طريقة التوصيل
@@ -223,6 +229,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
         <option value="5">5</option>
       </select>
     </label>
+    </div>
     </div>
     <p class="total">المجموع: <strong id="total-show">8900 دج</strong> <span class="muted" id="delivery-note">التوصيل مجاني — الدفع عند الاستلام</span></p>
     <button type="submit" class="submit" id="submit-btn">أكّد الطلب — الدفع عند الاستلام</button>
@@ -267,7 +274,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
 
 <div class="sticky-order">
   <div class="sticky-order-inner">
-    <div class="sticky-price"><span id="sticky-total">8900 دج</span><small>الدفع عند الاستلام</small></div>
+    <div class="sticky-price"><span id="sticky-total">8900 دج</span><small>الدفع عند الاستلام — توصيل مجاني</small></div>
     <a href="#order-form" class="sticky-btn">اطلب الآن</a>
   </div>
 </div>
@@ -306,7 +313,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
   // Pixel below, but must never enter the Supabase queue — a single such row
   // makes the whole batch fail its check constraint and silently drops every
   // other event queued with it.
-  var SB_EVENTS = { page_view: 1, view_color: 1, click_color: 1, select_size: 1, select_quantity: 1, select_wilaya: 1, select_delivery: 1, scroll_depth: 1, time_on_page: 1, form_start: 1, field_focus: 1, submit_attempt: 1, submit_error: 1, submit_success: 1, sticky_click: 1 };
+  var SB_EVENTS = { page_view: 1, view_color: 1, click_color: 1, select_size: 1, select_quantity: 1, select_wilaya: 1, select_delivery: 1, scroll_depth: 1, time_on_page: 1, form_start: 1, field_focus: 1, submit_attempt: 1, submit_error: 1, submit_success: 1, sticky_click: 1, guide_scroll: 1 };
   function track(ev, props) {
     try {
       props = clean(props);
@@ -468,6 +475,7 @@ function buildOpts(id, items, key) {
       updateStock();
       if (key === 'color') { if (window.LombodoTrack) LombodoTrack('click_color', { color: v, source: 'opts' }); if (window.LombodoTrack) LombodoTrack('view_color', { color: v }); }
       else if (window.LombodoTrack) LombodoTrack('select_size', { size: v });
+      guideToForm();
     });
     box.appendChild(b);
   });
@@ -601,6 +609,42 @@ document.getElementById('f-delivery').addEventListener('change', function (e) {
   updateTotal();
   if (window.LombodoTrack) LombodoTrack('select_delivery', { delivery: e.target.value.indexOf('stopdesk') !== -1 ? 'stopdesk' : 'home' });
 });
+/* Funnel fix (2026-12-14, Mohammed approved): when the visitor picks a
+   colour or a size in the chooser, glide them to the fields card (their
+   choice is already selected) and pulse it once, instead of leaving
+   them to hunt for the form. guide_scroll is tracked once per session
+   so the effect on the funnel can be measured. */
+var guidedOnce = false;
+function guideToForm() {
+  var card = document.querySelector('.fields-card');
+  if (!card) return;
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  card.classList.remove('pulse');
+  void card.offsetWidth;
+  card.classList.add('pulse');
+  if (!guidedOnce) {
+    guidedOnce = true;
+    if (window.LombodoTrack) LombodoTrack('guide_scroll', {});
+  }
+}
+/* Secondary fields (commune, delivery method, quantity) start folded so
+   the form opens on name + phone + wilaya only; delivery defaults to
+   home and quantity to 1. The block opens on demand, and the submit
+   handler opens it automatically if the commune is missing. */
+var extraBtn = document.getElementById('extra-toggle');
+var extraBox = document.getElementById('extra-fields');
+function openExtra() {
+  if (!extraBox || !extraBox.hidden) return;
+  extraBox.hidden = false;
+  extraBtn.textContent = '− البلدية وطريقة التوصيل والكمية';
+  if (window.LombodoTrack) LombodoTrack('field_focus', { field: 'extra' });
+}
+if (extraBtn && extraBox) {
+  extraBtn.addEventListener('click', function () {
+    if (extraBox.hidden) openExtra();
+    else { extraBox.hidden = true; extraBtn.textContent = '+ البلدية وطريقة التوصيل والكمية'; }
+  });
+}
 var checkoutStarted = false;
 function trackInitiateCheckout() {
   if (checkoutStarted) return;
@@ -625,6 +669,13 @@ document.getElementById('order-form').addEventListener('submit', async function 
   var btn = document.getElementById('submit-btn');
   if (submittingOrder) return;
   if (window.LombodoTrack) LombodoTrack('submit_attempt', { color: state.color, size: state.size, quantity: state.qty, wilaya: parseInt(document.getElementById('f-wilaya').value, 10) || 0, delivery: document.getElementById('f-delivery').value.indexOf('stopdesk') !== -1 ? 'stopdesk' : 'home', total: grandTotal() });
+  if (!document.getElementById('f-address').value.trim()) {
+    openExtra();
+    status.textContent = 'زيد اسم البلدية باش نكملو الطلب.';
+    if (window.LombodoTrack) LombodoTrack('submit_error', { reason: 'missing_address' });
+    document.getElementById('f-address').focus();
+    return;
+  }
   var phone = normalizePhoneDZ(document.getElementById('f-phone').value);
   if (!phone) {
     status.textContent = 'رقم الهاتف غير صحيح. دخّل رقم جزائري يبدأ بـ 05 أو 06 أو 07 وفيه 10 أرقام، مثال: 0550123456';
