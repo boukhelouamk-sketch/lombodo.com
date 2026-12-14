@@ -275,6 +275,19 @@
       <div id="orders-list"></div>
     </section>
 
+    <!-- Commandes Europe -->
+    <section class="view" id="view-eu">
+      <div class="dash-head">
+        <div class="pulse"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3Z"/></svg></div>
+        <h2>Commandes Europe</h2>
+      </div>
+      <p class="dash-sub" id="eu-status">Chargement des commandes Europe…</p>
+      <div class="refresh-row">
+        <button id="refresh-eu" class="btn btn-ghost">Actualiser la liste</button>
+      </div>
+      <div id="eu-list"></div>
+    </section>
+
     <!-- Produits -->
     <section class="view" id="view-products">
       <div class="dash-head">
@@ -333,7 +346,6 @@
         <p class="sub" id="install-text">Installez le panel sur votre téléphone pour y accéder comme une application.</p>
         <button id="install-btn" class="btn" style="display:none">Installer Lombodo Admin</button>
       </div>
-
       <div class="card" id="push-card">
         <h3>Notifications de commandes</h3>
         <p class="sub" id="push-text">Recevez une notification instantanée sur ce téléphone à chaque nouvelle commande.</p>
@@ -349,6 +361,9 @@
       <button class="nav-item" data-view="view-orders">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg>
         Commandes</button>
+      <button class="nav-item" data-view="view-eu">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3Z"/></svg>
+        Europe</button>
       <button class="nav-item" data-view="view-products">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
         Produits</button>
@@ -380,6 +395,10 @@ function applyRole(user) {
   isOwner = !!(user && OWNER_EMAILS.includes(String(user.email || '').toLowerCase()));
   const productsNav = document.querySelector('[data-view="view-products"]');
   if (productsNav) productsNav.style.display = isOwner ? '' : 'none';
+  const euNav = document.querySelector('[data-view="view-eu"]');
+  if (euNav) euNav.style.display = isOwner ? '' : 'none';
+  const euView = document.getElementById('view-eu');
+  if (euView && !isOwner) euView.classList.remove('active');
   const productsView = document.getElementById('view-products');
   if (productsView && !isOwner) productsView.classList.remove('active');
   const stats = document.getElementById('stats-grid');
@@ -550,7 +569,7 @@ async function loadOrders() {
   if (error) {
     status.textContent = 'Impossible de charger les commandes : ' + error.message;
     list.innerHTML = '';
-    return;
+    return [];
   }
   const now = new Date();
   const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -565,7 +584,7 @@ async function loadOrders() {
   if (!data.length) {
     status.textContent = 'Aucune commande pour le moment.';
     list.innerHTML = '<div class="empty">Les nouvelles commandes apparaîtront ici.</div>';
-    return;
+    return data;
   }
   status.textContent = data.length + ' commande(s)';
   list.innerHTML = data.map(o => {
@@ -739,10 +758,65 @@ async function loadOrders() {
     }
     loadOrders();
   }));
+  return data;
 }
 
 document.getElementById('refresh-orders').addEventListener('click', loadOrders);
 document.getElementById('bell-btn').addEventListener('click', loadOrders);
+
+/* ---------- Commandes Europe (lecture seule, propriétaire uniquement) ---------- */
+const EU_COLORS_FR = { 'negro': 'Noir', 'gris-fonce': 'Gris foncé', 'azul-gris': 'Gris bleuté', 'marron': 'Brun camel', 'taupe': 'Beige foncé', 'gris-verde': 'Taupe gris', 'beige-claro': 'Beige clair', 'crema': 'Crème', 'blanco': 'Blanc' };
+const EU_PAYMENT_BADGES = {
+  paid: ['trust-ok', 'Payé'],
+  pending: ['trust-pending', 'En attente'],
+  expired: ['trust-new', 'Expiré'],
+  failed: ['trust-new', 'Échoué'],
+  refunded: ['trust-new', 'Remboursé']
+};
+function formatEur(cents) {
+  return (cents == null ? '' : (cents / 100).toFixed(2).replace('.', ',') + ' €');
+}
+async function loadEuOrders() {
+  if (!isOwner) return;
+  const status = document.getElementById('eu-status');
+  const list = document.getElementById('eu-list');
+  status.textContent = 'Chargement des commandes Europe…';
+  const { data, error } = await supabaseClient.from('lombodo_eu_orders')
+    .select('*').order('created_at', { ascending: false }).limit(100);
+  if (error) {
+    status.textContent = 'Impossible de charger les commandes Europe : ' + error.message;
+    list.innerHTML = '';
+    return;
+  }
+  if (!data.length) {
+    status.textContent = 'Aucune commande Europe pour le moment.';
+    list.innerHTML = '<div class="empty">Aucune commande Europe pour le moment.</div>';
+    return;
+  }
+  status.textContent = data.length + ' commande(s) Europe';
+  list.innerHTML = data.map(o => {
+    const badge = EU_PAYMENT_BADGES[o.payment_status] || ['trust-new', o.payment_status || ''];
+    const address = [o.address_line1, o.address_line2,
+      [o.address_postal_code, o.address_city].filter(Boolean).join(' '),
+      o.address_country].filter(Boolean).map(esc).join('<br>');
+    return `
+    <article class="order-card">
+      <div class="order-top">
+        <span class="oid">#${o.id}</span>
+        <span class="trust ${badge[0]}">${esc(badge[1])}</span>
+        <span class="total">${esc(formatEur(o.amount_total_cents))}</span>
+      </div>
+      <p class="muted">${new Date(o.created_at).toLocaleString('fr-FR')}</p>
+      <p><strong>${esc(o.customer_name)}</strong> — <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></p>
+      <p>${esc(o.email)}</p>
+      <p>${address}</p>
+      <p>Ensemble velours côtelé 3 pièces · ${esc(EU_COLORS_FR[o.color] || o.color)} · taille ${esc(o.size)} · quantité ${esc(o.quantity)}</p>
+      <p class="muted">Expédition : ${esc(STATUS_LABELS[o.fulfillment_status] || o.fulfillment_status)}</p>
+    </article>`;
+  }).join('');
+}
+document.getElementById('refresh-eu').addEventListener('click', loadEuOrders);
+document.querySelector('[data-view="view-eu"]').addEventListener('click', loadEuOrders);
 
 /* ---------- Product editor (GitHub) ---------- */
 const OWNER = 'boukhelouamk-sketch';
@@ -955,5 +1029,6 @@ function vapidKeyToBytes(b64) {
   });
   document.getElementById('label-print-btn').addEventListener('click', () => window.print());
 </script>
+
 </body>
 </html>
