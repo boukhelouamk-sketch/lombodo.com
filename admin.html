@@ -811,6 +811,7 @@ async function loadEuOrders() {
       <p>${esc(o.email)}</p>
       <p>${address}</p>
       <p>Ensemble velours côtelé 3 pièces · ${esc(EU_COLORS_FR[o.color] || o.color)} · taille ${esc(o.size)} · quantité ${esc(o.quantity)}</p>
+      <p>Livraison : <strong>${o.delivery_method === 'domicile' ? 'À domicile' : 'Point relais'}</strong></p>
       <p class="muted">Expédition : ${esc(STATUS_LABELS[o.fulfillment_status] || o.fulfillment_status)}</p>
     </article>`;
   }).join('');

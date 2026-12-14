@@ -153,8 +153,14 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
         <option value="5">5</option>
       </select>
     </label>
-    <p class="total">Total : <strong id="total-show">56,89&nbsp;€</strong> <span class="muted">(49,99&nbsp;€ + livraison 6,90&nbsp;€)</span></p>
-    <button type="submit" class="submit" id="submit-btn">Payer par carte — 56,89&nbsp;€</button>
+    <span class="chooser-label">Livraison :</span>
+    <div class="opts" id="delivery-opts">
+      <button type="button" class="opt selected" data-delivery="relais">Point relais — 9,90&nbsp;€</button>
+      <button type="button" class="opt" data-delivery="domicile">À domicile — 12,90&nbsp;€</button>
+    </div>
+    <p class="muted" style="margin-top:4px">Point relais : retrait dans un point Mondial Relay / InPost proche de chez vous. À domicile : livraison à votre adresse.</p>
+    <p class="total">Total : <strong id="total-show">59,89&nbsp;€</strong> <span class="muted">(49,99&nbsp;€ + <span id="ship-show">livraison point relais 9,90&nbsp;€</span>)</span></p>
+    <button type="submit" class="submit" id="submit-btn">Payer par carte — 59,89&nbsp;€</button>
     <p class="muted" style="text-align:center;margin-top:8px">L'adresse de livraison complète est demandée à l'étape suivante, sur la page de paiement sécurisée Stripe.</p>
     <p class="muted" id="stock-line" style="text-align:center;margin-top:8px">Vérification du stock Europe…</p>
 <details class="size-details"><summary>Guide des tailles — cliquez pour trouver votre taille</summary>
@@ -175,7 +181,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
   <div class="trust-strip">
     <div class="tcard"><strong>Paiement sécurisé</strong><span>Carte bancaire via Stripe — aucune donnée de carte sur ce site</span></div>
     <div class="tcard"><strong>Expédié depuis l'Espagne</strong><span>Stock européen dédié, séparé du stock Algérie</span></div>
-    <div class="tcard"><strong>Livraison UE</strong><span>Tarif unique 6,90&nbsp;€, suivi fourni après expédition</span></div>
+    <div class="tcard"><strong>Livraison UE</strong><span>Point relais 9,90&nbsp;€ ou à domicile 12,90&nbsp;€, suivi fourni après expédition</span></div>
     <div class="tcard"><strong>Échange de taille</strong><span>Si la taille ne convient pas, nous l'échangeons</span></div>
   </div>
 
@@ -184,7 +190,7 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
 
 <div class="sticky-order">
   <div class="sticky-order-inner">
-    <div class="sticky-price"><span id="sticky-total">56,89&nbsp;€</span><small>expédié depuis l'Espagne</small></div>
+    <div class="sticky-price"><span id="sticky-total">59,89&nbsp;€</span><small>expédié depuis l'Espagne</small></div>
     <a href="#order-form" class="sticky-btn">Commander</a>
   </div>
 </div>
@@ -193,9 +199,12 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
 /* Lombodo EUROPE storefront.
    PRICE / SHIPPING are the single adjustable constants of this page and
    mirror the eu-checkout Edge Function defaults (EU_PRICE_CENTS /
-   EU_SHIPPING_CENTS). Europe price floor set by Mohammed: 44,99 €. */
+   EU_SHIPPING_RELAIS_CENTS / EU_SHIPPING_DOMICILE_CENTS).
+   Delivery choice decided by Mohammed 2026-12-14: the customer chooses
+   point relais 9,90 € or home delivery 12,90 €.
+   Europe price floor set by Mohammed: 44,99 €. */
 var PRICE_EUR = 49.99;
-var SHIPPING_EUR = 6.90;
+var SHIPPING_EUR = { relais: 9.90, domicile: 12.90 };
 var COLORS = [
   { id: 'negro',      fr: 'Noir',        sw: '#1B1B1B' },
   { id: 'gris-fonce', fr: 'Gris foncé',  sw: '#4A4A4A' },
@@ -216,15 +225,18 @@ var CHECKOUT_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co/functions/v1/eu-che
    is empty. */
 var STOCK = {};
 COLORS.forEach(function (c) { STOCK[c.id] = { S: 0, M: 0, L: 0 }; });
-var state = { color: 'negro', size: 'M', qty: 1 };
+var state = { color: 'negro', size: 'M', qty: 1, delivery: 'relais' };
 var stockLoaded = false;
 
 function fmt(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
-function grandTotal() { return PRICE_EUR * state.qty + SHIPPING_EUR; }
+function grandTotal() { return PRICE_EUR * state.qty + SHIPPING_EUR[state.delivery]; }
 function updateTotal() {
   document.getElementById('total-show').textContent = fmt(grandTotal());
   document.getElementById('sticky-total').textContent = fmt(grandTotal());
   document.getElementById('submit-btn').textContent = 'Payer par carte — ' + fmt(grandTotal());
+  document.getElementById('ship-show').textContent = state.delivery === 'domicile'
+    ? 'livraison à domicile 12,90 €'
+    : 'livraison point relais 9,90 €';
 }
 function updateStock() {
   var el = document.getElementById('stock-line');
@@ -361,6 +373,13 @@ document.getElementById('f-qty').addEventListener('change', function (e) {
   state.qty = parseInt(e.target.value, 10) || 1;
   updateTotal();
 });
+document.querySelectorAll('#delivery-opts .opt').forEach(function (b) {
+  b.addEventListener('click', function () {
+    state.delivery = b.dataset.delivery;
+    document.querySelectorAll('#delivery-opts .opt').forEach(function (x) { x.classList.toggle('selected', x === b); });
+    updateTotal();
+  });
+});
 var checkoutStarted = false;
 function trackInitiateCheckout() {
   if (checkoutStarted) return;
@@ -393,6 +412,7 @@ document.getElementById('order-form').addEventListener('submit', async function 
         color: state.color,
         size: state.size,
         quantity: state.qty,
+        delivery_method: state.delivery,
         customer_name: document.getElementById('f-name').value.trim(),
         email: email,
         phone: document.getElementById('f-phone').value.trim()
