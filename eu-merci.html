@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merci pour votre commande | Lombodo Europe</title>
+<meta name="description" content="Votre commande Lombodo Europe est confirmée. Expédition depuis l'Espagne.">
+<link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #FCF8F4; color: #2B1B1E; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; line-height: 1.7; text-align: center; }
+.wrap { max-width: 620px; margin: 0 auto; padding: 40px 16px; }
+.brand { color: #6E0E20; font-weight:800; font-size: 13px; letter-spacing: 2px; }
+h1 { font-size: 28px; color:#6E0E20; margin: 10px 0 8px; }
+.card { background:#fff; border:1px solid #EFE3E4; border-radius:18px; box-shadow:0 8px 24px rgba(43,27,30,.08); padding:20px 18px; margin-top:16px; text-align:left; }
+.card li { margin: 6px 0 6px 18px; }
+a.btn { display:inline-block; margin-top:18px; background:#6E0E20; color:#fff; font-weight:800; text-decoration:none; border-radius:14px; padding:12px 22px; }
+.muted { color:#6d565d; font-size:14px; }
+</style>
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1568072157754810');
+fbq('track', 'PageView');
+/* A completed Stripe Checkout returns here with ?session_id=… — fire the
+   Purchase event once per session (sessionStorage guard). */
+(function () {
+  var sid = new URLSearchParams(location.search).get('session_id');
+  if (!sid) return;
+  try {
+    if (sessionStorage.getItem('lombodo_eu_purchase_' + sid)) return;
+    sessionStorage.setItem('lombodo_eu_purchase_' + sid, '1');
+  } catch (e) {}
+  fbq('track', 'Purchase', { currency: 'EUR', content_name: 'Ensemble velours côtelé 3 pièces — Lombodo EU' });
+})();
+</script>
+</head>
+<body>
+<main class="wrap">
+  <p class="brand">LOMBODO — EUROPE</p>
+  <h1>Merci ! Votre commande est confirmée</h1>
+  <p>Votre paiement a bien été reçu. Votre ensemble est préparé dans notre stock en Espagne.</p>
+  <div class="card">
+    <ul>
+      <li>Un e-mail de confirmation Stripe vous a été envoyé.</li>
+      <li>Expédition depuis l'Espagne — vous recevrez le numéro de suivi par e-mail dès l'envoi.</li>
+      <li>Un problème de taille ? Écrivez-nous, nous échangeons la taille.</li>
+    </ul>
+  </div>
+  <a class="btn" href="eu.html">Retour à la boutique Europe</a>
+  <p class="muted" style="margin-top:16px">Vous êtes en Algérie ? <a href="landing.html">Commander avec paiement à la livraison</a></p>
+</main>
+</body>
+</html>
