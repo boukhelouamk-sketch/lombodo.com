@@ -289,6 +289,21 @@
       </div>
       <p class="dash-sub">Alertes automatiques selon des règles — où la caisse est positive, où est le danger, où l'argent fuit</p>
       <div class="signals" id="signals-list"></div>
+
+      <div class="dash-head" style="margin-top:26px">
+        <div class="pulse"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></div>
+        <h2>Comptabilité</h2>
+      </div>
+      <p class="dash-sub">Commandes du site uniquement — coût produit : 5 875 DA/pièce (base 605 200 DA ÷ 103 pièces)</p>
+
+      <div class="stats" id="stats-compta">
+        <div class="stat"><div class="lbl">CA livré — avec livraison</div><div class="amt" id="c-ca-gross">0 DA</div><div class="cnt" id="c-ca-gross-cnt">0 cmd livrées</div></div>
+        <div class="stat"><div class="lbl">CA sans livraison</div><div class="amt" id="c-ca-net">0 DA</div><div class="cnt">CA livré − frais transporteur des livrées</div></div>
+        <div class="stat"><div class="lbl">Frais de transport</div><div class="amt" id="c-fees">0 DA</div><div class="cnt" id="c-fees-cnt">livrées + retours</div></div>
+        <div class="stat"><div class="lbl">Publicité (Meta, cumul)</div><div class="amt" id="c-ads">0 DA</div><div class="cnt" id="c-ads-cnt">campagne Lombodo</div></div>
+        <div class="stat"><div class="lbl">Coût produit (livrées)</div><div class="amt" id="c-cost">0 DA</div><div class="cnt" id="c-cost-cnt">0 pièces</div></div>
+        <div class="stat hot"><div class="lbl">Bénéfice net</div><div class="amt" id="c-profit">0 DA</div><div class="cnt">CA livré − transport − pub − produit</div></div>
+      </div>
     </section>
 
     <!-- Commandes -->
@@ -589,6 +604,26 @@ function phoneHistory(order, all) {
   return { total, delivered, bad, fresh, prev, prevBad, prevDelivered, nearDup, exactDup, badge, cls };
 }
 
+/* ---------- Comptabilité : publicité + bénéfice net ---------- */
+async function loadAdSpend() {
+  let adsDa = 0, adsEur = 0;
+  try {
+    const { data, error } = await supabaseClient.from('lombodo_ad_spend').select('eur,da');
+    if (!error && data) {
+      adsEur = data.reduce((s, r) => s + (Number(r.eur) || 0), 0);
+      adsDa = data.reduce((s, r) => s + (Number(r.da) || 0), 0);
+    }
+  } catch (e) { /* table pas encore créée : la pub reste à 0 */ }
+  const fmtDA = n => Math.round(n).toLocaleString('fr-FR') + ' DA';
+  const adsEl = document.getElementById('c-ads');
+  if (adsEl) adsEl.textContent = fmtDA(adsDa);
+  const adsCnt = document.getElementById('c-ads-cnt');
+  if (adsCnt) adsCnt.textContent = 'campagne Lombodo — ' + adsEur.toFixed(2).replace('.', ',') + ' €';
+  const c = window.__compta || { caGross: 0, feesTotal: 0, productCost: 0 };
+  const profitEl = document.getElementById('c-profit');
+  if (profitEl) profitEl.textContent = fmtDA(c.caGross - c.feesTotal - adsDa - c.productCost);
+}
+
 /* ---------- Signaux : alertes par règles ---------- */
 function renderSignals(data) {
   const el = document.getElementById('signals-list');
@@ -697,6 +732,27 @@ async function loadOrders() {
   const canRows = byStatus(['cancelled']);
   document.getElementById('d-can-cnt').textContent = canRows.length + ' cmd';
   document.getElementById('d-can-amt').textContent = sumAmt(canRows) + ' DA';
+  /* Comptabilité : CA avec/sans livraison, transport, pub, bénéfice net */
+  const UNIT_COST_DA = 5875; // 605 200 DA d'ensembles / 103 pièces
+  const feeOf = o => (Number(o.carrier_fee_dzd) || 0);
+  const retFeeOf = o => (Number(o.carrier_return_fee_dzd) || 0);
+  const caGross = delRows.reduce((s, o) => s + (o.total_dzd || 0), 0);
+  const feesDelivered = delRows.reduce((s, o) => s + feeOf(o), 0);
+  const feesReturned = retRows.reduce((s, o) => s + feeOf(o) + retFeeOf(o), 0);
+  const feesTotal = feesDelivered + feesReturned;
+  const piecesDelivered = delRows.reduce((s, o) => s + (Number(o.quantity) || 0), 0);
+  const productCost = piecesDelivered * UNIT_COST_DA;
+  const fmtDA = n => Math.round(n).toLocaleString('fr-FR') + ' DA';
+  document.getElementById('c-ca-gross').textContent = fmtDA(caGross);
+  document.getElementById('c-ca-gross-cnt').textContent = delRows.length + ' cmd livrées';
+  document.getElementById('c-ca-net').textContent = fmtDA(caGross - feesDelivered);
+  document.getElementById('c-fees').textContent = fmtDA(feesTotal);
+  document.getElementById('c-fees-cnt').textContent = 'dont retours : ' + fmtDA(feesReturned);
+  document.getElementById('c-cost').textContent = fmtDA(productCost);
+  document.getElementById('c-cost-cnt').textContent = piecesDelivered + ' pièces × ' + UNIT_COST_DA.toLocaleString('fr-FR') + ' DA';
+  window.__compta = { caGross, feesTotal, productCost };
+  loadAdSpend();
+
   const closedParcels = delRows.length + retRows.length;
   document.getElementById('d-rate-base').textContent = closedParcels + ' colis clôturés';
   document.getElementById('d-rate-del').textContent = closedParcels ? Math.round(100 * delRows.length / closedParcels) + ' %' : '—';
