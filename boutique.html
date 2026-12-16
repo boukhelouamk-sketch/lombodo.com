@@ -280,7 +280,11 @@ function render(data, p) {
   const thumbs = p.photos.map((src, i) =>
     `<img src="${src}" alt="" loading="lazy" class="thumb ${i === 0 ? 'selected' : ''}" data-photo="${src}">`
   ).join('');
-  const wilayaOpts = WILAYAS.map(w => `<option value="${w}">${w}</option>`).join('');
+  // Wilayas not served by the carrier (verified 2026-12-16): shown but disabled.
+  const WILAYA_UNAVAILABLE = { '50': 1, '54': 1 };
+  const wilayaOpts = WILAYAS.map(w => WILAYA_UNAVAILABLE[w.slice(0, 2)]
+    ? `<option value="${w}" disabled>${w} — غير متوفر حالياً</option>`
+    : `<option value="${w}">${w}</option>`).join('');
 
   box.innerHTML = `
     <article class="product">

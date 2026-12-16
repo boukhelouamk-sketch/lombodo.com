@@ -573,9 +573,14 @@ THUMBS.forEach(function (t) {
   tbox.appendChild(im);
 });
 var wsel = document.getElementById('f-wilaya');
+// Wilayas the carrier does NOT serve at all (verified 2026-12-16 in the
+// Easy and Speed parcel form): kept visible per Mohammed's choice, but
+// disabled and labelled «غير متوفر» so no order can be placed to them.
+var WILAYA_UNAVAILABLE = { '50': 1, '54': 1 }; // Bordj Badji Mokhtar, In Guezzam
 WILAYAS.forEach(function (w) {
   var o = document.createElement('option');
   o.value = w; o.textContent = w;
+  if (WILAYA_UNAVAILABLE[w.slice(0, 2)]) { o.disabled = true; o.textContent = w + ' — غير متوفر حالياً'; }
   wsel.appendChild(o);
 });
 function deliveryFee() {
