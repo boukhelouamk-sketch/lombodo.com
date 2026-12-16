@@ -252,7 +252,7 @@
         <div class="pulse"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
         <h2>Dashboard</h2>
       </div>
-      <p class="dash-sub">Vue d'ensemble de votre boutique LOMBODO</p>
+      <p class="dash-sub">Commandes confirmées uniquement (confirmées + expédiées + livrées) — les nouvelles, annulées et retours ne sont pas comptés ici</p>
 
       <div class="stats" id="stats-grid">
         <div class="stat hot"><div class="lbl">Aujourd'hui</div><div class="amt" id="stat-today-amt">0 DA</div><div class="cnt" id="stat-today-cnt">0 cmd</div></div>
@@ -538,7 +538,7 @@ document.getElementById('new-password-form').addEventListener('submit', async (e
 /* ---------- Orders + stats ---------- */
 function setStat(name, rows) {
   const total = rows.reduce((sum, o) => sum + (o.total_dzd || 0), 0);
-  document.getElementById('stat-' + name + '-amt').textContent = total + ' DA';
+  document.getElementById('stat-' + name + '-amt').textContent = total.toLocaleString('fr-FR') + ' DA';
   document.getElementById('stat-' + name + '-cnt').textContent = rows.length + ' cmd';
 }
 
@@ -589,14 +589,16 @@ async function loadOrders() {
   const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const startWeek = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
   const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const inRange = (from) => data.filter(o => new Date(o.created_at) >= from);
+  /* Vue d'ensemble : confirmées uniquement, jamais les nouvelles/annulées/retours */
+  const confAll = data.filter(o => ['confirmed', 'shipped', 'delivered'].includes(o.status));
+  const inRange = (from) => confAll.filter(o => new Date(o.created_at) >= from);
   setStat('today', inRange(startToday));
   setStat('week', inRange(startWeek));
   setStat('month', inRange(startMonth));
-  setStat('total', data);
+  setStat('total', confAll);
 
   /* Détail : confirmées / livrées / retours / taux */
-  const sumAmt = rows => rows.reduce((s, o) => s + (o.total_dzd || 0), 0);
+  const sumAmt = rows => rows.reduce((s, o) => s + (o.total_dzd || 0), 0).toLocaleString('fr-FR');
   const byStatus = sts => data.filter(o => sts.includes(o.status));
   const confRows = byStatus(['confirmed', 'shipped', 'delivered']);
   const delRows = byStatus(['delivered']);
