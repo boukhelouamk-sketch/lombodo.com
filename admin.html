@@ -90,6 +90,12 @@
   .stat .cnt{color:var(--muted);font-size:14px}
   .stat.hot{background:linear-gradient(150deg,#7D1226,var(--wine-dark));color:#fff;border:0}
   .stat.hot .lbl{color:#E9C3CB}.stat.hot .cnt{color:#E9C3CB}
+  .signals{display:flex;flex-direction:column;gap:10px}
+  .signal{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:flex;gap:12px;align-items:flex-start;box-shadow:var(--shadow)}
+  .signal .dot{width:12px;height:12px;border-radius:50%;margin-top:4px;flex:none}
+  .sig-ok .dot{background:#1E9E5A}.sig-warn .dot{background:#E8A100}.sig-danger .dot{background:#D33A2C}.sig-info .dot{background:#9AA0A6}
+  .signal .t{font-weight:700}
+  .signal .d{color:var(--muted);font-size:13px;margin-top:2px}
   .refresh-row{display:flex;gap:12px;margin-bottom:16px}
   .refresh-row .btn{flex:1}
   .refresh-row .icon-btn{width:54px;height:auto;border-radius:14px}
@@ -275,6 +281,13 @@
         <div class="stat"><div class="lbl">Taux de livraison</div><div class="amt" id="d-rate-del">—</div><div class="cnt" id="d-rate-base">0 colis clôturés</div></div>
         <div class="stat"><div class="lbl">Taux de retour</div><div class="amt" id="d-rate-ret">—</div><div class="cnt">sur colis clôturés (livrés + retours)</div></div>
       </div>
+
+      <div class="dash-head" style="margin-top:26px">
+        <div class="pulse"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 21V4"/><path d="M4 4h13l-2.5 4L17 12H4"/></svg></div>
+        <h2>Signaux</h2>
+      </div>
+      <p class="dash-sub">Alertes automatiques selon des règles — où la caisse est positive, où est le danger, où l'argent fuit</p>
+      <div class="signals" id="signals-list"></div>
     </section>
 
     <!-- Commandes -->
@@ -575,6 +588,67 @@ function phoneHistory(order, all) {
   return { total, delivered, bad, fresh, prev, prevBad, prevDelivered, nearDup, exactDup, badge, cls };
 }
 
+/* ---------- Signaux : alertes par règles ---------- */
+function renderSignals(data) {
+  const el = document.getElementById('signals-list');
+  if (!el) return;
+  const now = Date.now();
+  const H = 3600e3;
+  const by = sts => data.filter(o => sts.includes(o.status));
+  const sum = rs => rs.reduce((s, o) => s + (o.total_dzd || 0), 0).toLocaleString('fr-FR');
+  const ids = rs => rs.map(o => '#' + o.id).join(', ');
+  const conf = by(['confirmed', 'shipped', 'delivered']);
+  const del = by(['delivered']);
+  const ret = by(['returned']);
+  const can = by(['cancelled']);
+  const closed = del.length + ret.length;
+  const rateDel = closed ? del.length / closed : null;
+  const rateRet = closed ? ret.length / closed : null;
+  const sigs = [];
+
+  /* Caisse : revenu réellement livré */
+  if (del.length) sigs.push({ cls: 'ok', t: 'Caisse positive — revenu livré', d: del.length + ' commande(s) livrée(s) = ' + sum(del) + ' DA encaissés (COD).' });
+  else sigs.push({ cls: 'info', t: 'Caisse : aucun revenu livré pour le moment', d: '0 commande livrée — le revenu réel démarre à la première livraison.' });
+
+  /* Objectif 68 confirmations */
+  if (conf.length >= 68) sigs.push({ cls: 'ok', t: 'Objectif atteint : ' + conf.length + ' / 68 confirmées', d: 'L\u2019argent des ensembles est récupéré.' });
+  else sigs.push({ cls: 'info', t: 'Objectif récupération : ' + conf.length + ' / 68 confirmées', d: 'Encore ' + (68 - conf.length) + ' confirmations pour récupérer l\u2019argent des ensembles.' });
+
+  /* Taux de livraison */
+  if (rateDel === null) sigs.push({ cls: 'info', t: 'Taux de livraison : pas encore mesurable', d: 'Aucun colis clôturé (livré ou retour) pour le moment.' });
+  else if (rateDel >= 0.7) sigs.push({ cls: 'ok', t: 'Taux de livraison sain : ' + Math.round(rateDel * 100) + ' %', d: 'Au-dessus du seuil de 70 %.' });
+  else if (rateDel >= 0.5) sigs.push({ cls: 'warn', t: 'Taux de livraison fragile : ' + Math.round(rateDel * 100) + ' %', d: 'Entre 50 % et 70 % — chaque retour mange la marge.' });
+  else sigs.push({ cls: 'danger', t: 'Danger : taux de livraison ' + Math.round(rateDel * 100) + ' %', d: 'Moins d\u2019un colis sur deux arrive — la campagne brûle de l\u2019argent.' });
+
+  /* Taux de retour = fuite de frais */
+  if (rateRet !== null) {
+    if (rateRet > 0.3) sigs.push({ cls: 'danger', t: 'Fuite : taux de retour ' + Math.round(rateRet * 100) + ' %', d: ret.length + ' colis retourné(s) = frais de livraison perdus dans les deux sens.' });
+    else if (rateRet > 0.15) sigs.push({ cls: 'warn', t: 'Retours à surveiller : ' + Math.round(rateRet * 100) + ' %', d: 'Alerte au-delà de 15 %, danger au-delà de 30 %.' });
+    else sigs.push({ cls: 'ok', t: 'Retours sous contrôle : ' + Math.round(rateRet * 100) + ' %', d: 'Sous le seuil d\u2019alerte de 15 %.' });
+  }
+
+  /* Fuite : confirmations en retard */
+  const fresh = by(['new']);
+  const freshOld = fresh.filter(o => now - new Date(o.created_at).getTime() > 3 * H);
+  const freshVeryOld = fresh.filter(o => now - new Date(o.created_at).getTime() > 24 * H);
+  if (freshVeryOld.length) sigs.push({ cls: 'danger', t: 'Fuite : ' + freshVeryOld.length + ' commande(s) sans confirmation depuis +24 h', d: ids(freshVeryOld) + ' — clients probablement perdus (' + sum(freshVeryOld) + ' DA).' });
+  else if (freshOld.length) sigs.push({ cls: 'warn', t: 'Fuite possible : ' + freshOld.length + ' commande(s) en attente de confirmation depuis +3 h', d: ids(freshOld) + ' — la vitesse de confirmation décide de la vente.' });
+  else sigs.push({ cls: 'ok', t: 'Confirmations : aucune commande en retard', d: 'Aucune commande « Nouveau » de plus de 3 h.' });
+
+  /* Danger : confirmées sans colis (automatisation) */
+  const noTrackOld = by(['confirmed']).filter(o => !o.tracking_number && now - new Date(o.created_at).getTime() > 2 * H);
+  if (noTrackOld.length) sigs.push({ cls: 'danger', t: 'Danger : ' + noTrackOld.length + ' commande(s) confirmée(s) sans colis créé depuis +2 h', d: ids(noTrackOld) + ' — vérifier l\u2019automatisation Easy and Speed.' });
+
+  /* Transit trop long : argent et stock bloqués */
+  const stuck = by(['confirmed', 'shipped']).filter(o => o.tracking_number && o.delivery_updated_at && now - new Date(o.delivery_updated_at).getTime() > 7 * 24 * H && !/livr/i.test(o.delivery_status || ''));
+  if (stuck.length) sigs.push({ cls: 'warn', t: 'Colis en transit depuis +7 jours : ' + stuck.length, d: ids(stuck) + ' — argent et stock bloqués en route.' });
+
+  /* Annulations */
+  if (data.length && can.length / data.length > 0.3) sigs.push({ cls: 'warn', t: 'Annulations élevées : ' + can.length + ' / ' + data.length + ' commandes (' + Math.round(100 * can.length / data.length) + ' %)', d: sum(can) + ' DA de commandes annulées.' });
+
+  el.innerHTML = sigs.map(s => `<div class="signal sig-${s.cls}"><span class="dot"></span><div><div class="t">${s.t}</div><div class="d">${s.d}</div></div></div>`).join('');
+}
+
 async function loadOrders() {
   const status = document.getElementById('orders-status');
   const list = document.getElementById('orders-list');
@@ -617,6 +691,7 @@ async function loadOrders() {
   document.getElementById('d-rate-base').textContent = closedParcels + ' colis clôturés';
   document.getElementById('d-rate-del').textContent = closedParcels ? Math.round(100 * delRows.length / closedParcels) + ' %' : '—';
   document.getElementById('d-rate-ret').textContent = closedParcels ? Math.round(100 * retRows.length / closedParcels) + ' %' : '—';
+  renderSignals(data);
 
   if (!data.length) {
     status.textContent = 'Aucune commande pour le moment.';
