@@ -896,7 +896,7 @@ function renderAnalytics(data) {
     Object.entries(byWil).forEach(([code, w]) => {
       if (!w.n) return;
       const p = DZ_MAP.labels[code]; if (!p) return;
-      s += `<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="#2B2B2B"/><text x="${p[0]}" y="${p[1] + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${code}</text>`;
+      s += `<g><title>${esc(w.name) || ('Wilaya ' + code)} — ${w.n} confirmée(s) · ${w.amt.toLocaleString('fr-FR')} DA</title><path transform="translate(${p[0] - 23},${p[1] - 48}) scale(2)" d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z" fill="#6E0E20" stroke="#FCF8F4" stroke-width="0.7"/><text x="${p[0]}" y="${p[1] - 25}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${w.n}</text></g>`;
     });
     document.getElementById('dz-map-wrap').innerHTML = s + '</svg>';
   }
