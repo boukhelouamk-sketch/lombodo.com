@@ -260,6 +260,20 @@
         <div class="stat"><div class="lbl">Mois</div><div class="amt" id="stat-month-amt">0 DA</div><div class="cnt" id="stat-month-cnt">0 cmd</div></div>
         <div class="stat"><div class="lbl">Total</div><div class="amt" id="stat-total-amt">0 DA</div><div class="cnt" id="stat-total-cnt">0 cmd</div></div>
       </div>
+
+      <div class="dash-head" style="margin-top:26px">
+        <div class="pulse"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></div>
+        <h2>Détail des commandes</h2>
+      </div>
+      <p class="dash-sub">Confirmées, livrées, retours et taux — toutes périodes</p>
+
+      <div class="stats" id="stats-detail">
+        <div class="stat"><div class="lbl">Confirmées</div><div class="amt" id="d-conf-amt">0 DA</div><div class="cnt" id="d-conf-cnt">0 cmd</div></div>
+        <div class="stat hot"><div class="lbl">Livrées — revenu réel</div><div class="amt" id="d-del-amt">0 DA</div><div class="cnt" id="d-del-cnt">0 cmd</div></div>
+        <div class="stat"><div class="lbl">Retours</div><div class="amt" id="d-ret-cnt">0 colis</div><div class="cnt" id="d-ret-amt">0 DA</div></div>
+        <div class="stat"><div class="lbl">Taux de livraison</div><div class="amt" id="d-rate-del">—</div><div class="cnt" id="d-rate-base">0 colis clôturés</div></div>
+        <div class="stat"><div class="lbl">Taux de retour</div><div class="amt" id="d-rate-ret">—</div><div class="cnt">sur colis clôturés (livrés + retours)</div></div>
+      </div>
     </section>
 
     <!-- Commandes -->
@@ -580,6 +594,23 @@ async function loadOrders() {
   setStat('week', inRange(startWeek));
   setStat('month', inRange(startMonth));
   setStat('total', data);
+
+  /* Détail : confirmées / livrées / retours / taux */
+  const sumAmt = rows => rows.reduce((s, o) => s + (o.total_dzd || 0), 0);
+  const byStatus = sts => data.filter(o => sts.includes(o.status));
+  const confRows = byStatus(['confirmed', 'shipped', 'delivered']);
+  const delRows = byStatus(['delivered']);
+  const retRows = byStatus(['returned']);
+  document.getElementById('d-conf-amt').textContent = sumAmt(confRows) + ' DA';
+  document.getElementById('d-conf-cnt').textContent = confRows.length + ' cmd';
+  document.getElementById('d-del-amt').textContent = sumAmt(delRows) + ' DA';
+  document.getElementById('d-del-cnt').textContent = delRows.length + ' cmd';
+  document.getElementById('d-ret-cnt').textContent = retRows.length + ' colis';
+  document.getElementById('d-ret-amt').textContent = sumAmt(retRows) + ' DA';
+  const closedParcels = delRows.length + retRows.length;
+  document.getElementById('d-rate-base').textContent = closedParcels + ' colis clôturés';
+  document.getElementById('d-rate-del').textContent = closedParcels ? Math.round(100 * delRows.length / closedParcels) + ' %' : '—';
+  document.getElementById('d-rate-ret').textContent = closedParcels ? Math.round(100 * retRows.length / closedParcels) + ' %' : '—';
 
   if (!data.length) {
     status.textContent = 'Aucune commande pour le moment.';
