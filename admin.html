@@ -304,6 +304,13 @@
         <div class="stat"><div class="lbl">Coût produit (livrées)</div><div class="amt" id="c-cost">0 DA</div><div class="cnt" id="c-cost-cnt">0 pièces</div></div>
         <div class="stat hot"><div class="lbl">Bénéfice net</div><div class="amt" id="c-profit">0 DA</div><div class="cnt">CA livré − transport − pub − produit</div></div>
       </div>
+
+      <div class="dash-head" style="margin-top:26px">
+        <div class="pulse"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+        <h2>Leads — بدّاو وما كملوش</h2>
+      </div>
+      <p class="dash-sub">زوار كتبوا الاسم والهاتف في الاستمارة وما أرسلوش الطلب — عيّطولهم قبل ما يبردوا</p>
+      <div id="leads-list"><p class="dash-sub">Chargement…</p></div>
     </section>
 
     <!-- Commandes -->
@@ -504,6 +511,7 @@ async function refreshSession() {
     document.getElementById('account-email').textContent = 'Connecté : ' + user.email;
     applyRole(user);
     loadOrders();
+    loadLeads();
   } else {
     loginView.style.display = 'block';
     appView.style.display = 'none';
@@ -602,6 +610,49 @@ function phoneHistory(order, all) {
   else if (!prev.length) { badge = 'جديد'; cls = 'trust-new'; }
   else { badge = 'قيد التأكيد'; cls = 'trust-pending'; }
   return { total, delivered, bad, fresh, prev, prevBad, prevDelivered, nearDup, exactDup, badge, cls };
+}
+
+/* ---------- Leads : visiteurs qui ont commencé le formulaire ---------- */
+async function loadLeads() {
+  const el = document.getElementById('leads-list');
+  if (!el) return;
+  try {
+    const { data, error } = await supabaseClient
+      .from('lombodo_leads')
+      .select('id,name,phone,wilaya,color,size,quantity,status,created_at,updated_at')
+      .neq('status', 'converted')
+      .order('updated_at', { ascending: false })
+      .limit(50);
+    if (error) { el.innerHTML = '<p class="dash-sub">Table des leads pas encore créée.</p>'; return; }
+    if (!data || !data.length) { el.innerHTML = '<p class="dash-sub">Aucun lead en attente.</p>'; return; }
+    const ago = ts => {
+      const m = Math.max(1, Math.round((Date.now() - new Date(ts).getTime()) / 60000));
+      if (m < 60) return 'قبل ' + m + ' دقيقة';
+      const h = Math.round(m / 60);
+      if (h < 24) return 'قبل ' + h + ' ساعة';
+      return 'قبل ' + Math.round(h / 24) + ' يوم';
+    };
+    el.innerHTML = data.map(l => {
+      const wa = '213' + String(l.phone || '').replace(/^0/, '');
+      const meta = [l.wilaya || '', l.color || '', l.size || '', l.quantity ? '×' + l.quantity : ''].filter(Boolean).join(' • ');
+      const called = l.status === 'called';
+      return '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--card,#fff);border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:10px 14px;margin-bottom:8px;' + (called ? 'opacity:.55' : '') + '">'
+        + '<div><strong>' + (l.name || '—') + '</strong> <span dir="ltr">' + (l.phone || '') + '</span>'
+        + (meta ? '<div class="dash-sub" style="margin:2px 0 0">' + meta + '</div>' : '')
+        + '<div class="dash-sub" style="margin:2px 0 0">' + ago(l.updated_at) + (called ? ' — تم الاتصال' : '') + '</div></div>'
+        + '<div style="display:flex;gap:8px">'
+        + '<a href="tel:' + (l.phone || '') + '" style="text-decoration:none">📞 اتصال</a>'
+        + '<a href="https://wa.me/' + wa + '" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp</a>'
+        + (called ? '' : '<button onclick="markLeadCalled(' + l.id + ')" style="cursor:pointer">تم الاتصال ✓</button>')
+        + '</div></div>';
+    }).join('');
+  } catch (e) { el.innerHTML = '<p class="dash-sub">Leads indisponibles.</p>'; }
+}
+async function markLeadCalled(id) {
+  try {
+    await supabaseClient.from('lombodo_leads').update({ status: 'called' }).eq('id', id);
+  } catch (e) {}
+  loadLeads();
 }
 
 /* ---------- Comptabilité : publicité + bénéfice net ---------- */

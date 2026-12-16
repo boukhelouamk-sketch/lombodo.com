@@ -382,6 +382,54 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
 })();
 </script>
 <script>
+/* Lombodo partial-form leads (2026-12-16): when a visitor has typed a name
+   and a valid Algerian phone but leaves without ordering, save the lead so
+   the team can call them back. Fire-and-forget upsert keyed by the same
+   session id as the behaviour tracking; never blocks or slows the form.
+   The order itself flips the lead to 'converted' server-side. */
+(function () {
+  var LEADS = 'https://ktnbihzblxlwmvihjsfc.supabase.co/rest/v1/lombodo_leads?on_conflict=session_id';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
+  var sent = '';
+  function sid() {
+    try { return sessionStorage.getItem('lombodo_sid') || ''; } catch (e) { return ''; }
+  }
+  function capture() {
+    try {
+      if (typeof normalizePhoneDZ !== 'function') return;
+      var phone = normalizePhoneDZ(document.getElementById('f-phone').value);
+      var name = document.getElementById('f-name').value.trim();
+      if (!phone || name.length < 2) return;
+      var wsel = document.getElementById('f-wilaya');
+      var row = {
+        session_id: sid() || ('w' + Date.now().toString(36)),
+        page: /boutique/.test(location.pathname) ? 'boutique' : 'landing',
+        name: name.slice(0, 80),
+        phone: phone,
+        wilaya: wsel && wsel.value ? wsel.value : null,
+        color: (typeof state !== 'undefined' && state.color) ? String(state.color) : null,
+        size: (typeof state !== 'undefined' && state.size) ? String(state.size) : null,
+        quantity: parseInt(document.getElementById('f-qty').value, 10) || 1
+      };
+      var sig = JSON.stringify(row);
+      if (sig === sent) return;
+      sent = sig;
+      fetch(LEADS, {
+        method: 'POST', keepalive: true,
+        headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: sig
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  ['f-phone', 'f-name'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('blur', capture); el.addEventListener('change', capture); }
+  });
+  var form = document.getElementById('order-form');
+  if (form) form.addEventListener('change', capture);
+})();
+</script>
+<script>
 var PRICE = 8900;
 var PRODUCT = 'أونسوبل رجالي مخملي مضلع 3 قطع (قميص + بنطلون + تيشيرت أبيض) — LOMBODO';
 var COLORS = ['كريمي','أسود','بني','بيج غامق','بيج فاتح','أزرق رمادي','تاوب رمادي','رمادي غامق','أبيض'];

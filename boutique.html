@@ -549,6 +549,62 @@ function render(data, p) {
 loadShop();
 </script>
 
+<script>
+/* Lombodo partial-form leads (2026-12-16): save name + valid phone of
+   visitors who start the boutique order form but never submit, so the team
+   can call them back. Delegated listeners (the form is rendered on product
+   pick); fire-and-forget upsert by session id; never blocks the form. */
+(function () {
+  var LEADS = 'https://ktnbihzblxlwmvihjsfc.supabase.co/rest/v1/lombodo_leads?on_conflict=session_id';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
+  var sent = '';
+  function normPhone(raw) {
+    var d = String(raw || '').replace(/\D/g, '');
+    if (d.indexOf('00213') === 0) d = '0' + d.slice(5);
+    else if (d.indexOf('213') === 0 && d.length === 12) d = '0' + d.slice(3);
+    return /^0[567]\d{8}$/.test(d) ? d : null;
+  }
+  function capture() {
+    try {
+      var form = document.getElementById('order-form');
+      if (!form) return;
+      var nameEl = form.querySelector('input[name="الاسم الكامل"]');
+      var phoneEl = form.querySelector('input[name="رقم الهاتف"]');
+      if (!nameEl || !phoneEl) return;
+      var phone = normPhone(phoneEl.value);
+      var name = nameEl.value.trim();
+      if (!phone || name.length < 2) return;
+      var wsel = document.getElementById('f-wilaya');
+      var sid = '';
+      try { sid = sessionStorage.getItem('lombodo_sid') || ''; } catch (e) {}
+      var row = {
+        session_id: sid || ('w' + Date.now().toString(36)),
+        page: 'boutique',
+        name: name.slice(0, 80),
+        phone: phone,
+        wilaya: wsel && wsel.value ? wsel.value : null,
+        color: (typeof state !== 'undefined' && state.color && state.color.ar) ? String(state.color.ar) : null,
+        size: (typeof state !== 'undefined' && state.size) ? String(state.size) : null,
+        quantity: parseInt((document.getElementById('f-qty') || {}).value, 10) || 1
+      };
+      var sig = JSON.stringify(row);
+      if (sig === sent) return;
+      sent = sig;
+      fetch(LEADS, {
+        method: 'POST', keepalive: true,
+        headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: sig
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  document.addEventListener('focusout', function (e) {
+    if (e.target && e.target.closest && e.target.closest('#order-form')) capture();
+  }, true);
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.closest && e.target.closest('#order-form')) capture();
+  }, true);
+})();
+</script>
 
 </body>
 </html>
