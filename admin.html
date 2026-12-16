@@ -143,6 +143,17 @@
   button.menu-link{background:none;border:none;border-bottom:1px solid var(--line);width:100%;
     text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
   button.menu-link:last-of-type{border-bottom:0}
+  /* Accueil facon panel : Pilotage en colonne a gauche sur grand ecran,
+     sous les chiffres sur mobile. */
+  .home-layout{display:flex;flex-direction:column;gap:14px}
+  .home-main{order:1;min-width:0}
+  .pilotage-card{order:2}
+  @media (min-width:900px){
+    .wrap{max-width:1060px}
+    .home-layout{flex-direction:row;align-items:flex-start}
+    .pilotage-card{order:1;width:260px;flex:none;position:sticky;top:14px}
+    .home-main{order:2;flex:1}
+  }
 
   /* ---------- Bottom nav ---------- */
   .bottom-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
@@ -257,6 +268,15 @@
         </div>
       </div>
 
+      <div class="home-layout">
+        <aside class="card pilotage-card">
+          <h3>Pilotage</h3>
+          <button class="menu-link" data-goto="view-detail">Détail des commandes <span>›</span></button>
+          <button class="menu-link" data-goto="view-signaux">Signaux <span>›</span></button>
+          <button class="menu-link" data-goto="view-compta">Comptabilité <span>›</span></button>
+          <button class="menu-link" data-goto="view-leads">Leads — بدّاو وما كملوش <span>›</span></button>
+        </aside>
+        <div class="home-main">
       <div class="dash-head">
         <div class="pulse"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
         <h2>Dashboard</h2>
@@ -269,7 +289,8 @@
         <div class="stat"><div class="lbl">Mois</div><div class="amt" id="stat-month-amt">0 DA</div><div class="cnt" id="stat-month-cnt">0 cmd</div></div>
         <div class="stat"><div class="lbl">Total</div><div class="amt" id="stat-total-amt">0 DA</div><div class="cnt" id="stat-total-cnt">0 cmd</div></div>
       </div>
-
+        </div>
+      </div>
     </section>
 
     <section class="view" id="view-detail">
@@ -401,13 +422,6 @@
         <h2>Menu</h2>
       </div>
       <p class="dash-sub" id="account-email"></p>
-      <div class="card">
-        <h3>Pilotage</h3>
-        <button class="menu-link" data-goto="view-detail">Détail des commandes <span>›</span></button>
-        <button class="menu-link" data-goto="view-signaux">Signaux <span>›</span></button>
-        <button class="menu-link" data-goto="view-compta">Comptabilité <span>›</span></button>
-        <button class="menu-link" data-goto="view-leads">Leads — بدّاو وما كملوش <span>›</span></button>
-      </div>
       <div class="card">
         <a class="menu-link" href="boutique.html">Voir la boutique <span>›</span></a>
         <a class="menu-link" href="landing.html">Page de commande <span>›</span></a>
