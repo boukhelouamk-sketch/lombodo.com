@@ -276,6 +276,7 @@
       <div class="stats" id="stats-detail">
         <div class="stat"><div class="lbl">Confirmées</div><div class="amt" id="d-conf-amt">0 DA</div><div class="cnt" id="d-conf-cnt">0 cmd</div></div>
         <div class="stat hot"><div class="lbl">Livrées — revenu réel</div><div class="amt" id="d-del-amt">0 DA</div><div class="cnt" id="d-del-cnt">0 cmd</div></div>
+        <div class="stat"><div class="lbl">Chez le transporteur</div><div class="amt" id="d-car-amt">0 DA</div><div class="cnt" id="d-car-cnt">0 cmd livrées non reversées</div></div>
         <div class="stat"><div class="lbl">Retours</div><div class="amt" id="d-ret-cnt">0 colis</div><div class="cnt" id="d-ret-amt">0 DA</div></div>
         <div class="stat"><div class="lbl">Annulées</div><div class="amt" id="d-can-cnt">0 cmd</div><div class="cnt" id="d-can-amt">0 DA</div></div>
         <div class="stat"><div class="lbl">Taux de livraison</div><div class="amt" id="d-rate-del">—</div><div class="cnt" id="d-rate-base">0 colis clôturés</div></div>
@@ -643,6 +644,11 @@ function renderSignals(data) {
   const stuck = by(['confirmed', 'shipped']).filter(o => o.tracking_number && o.delivery_updated_at && now - new Date(o.delivery_updated_at).getTime() > 7 * 24 * H && !/livr/i.test(o.delivery_status || ''));
   if (stuck.length) sigs.push({ cls: 'warn', t: 'Colis en transit depuis +7 jours : ' + stuck.length, d: ids(stuck) + ' — argent et stock bloqués en route.' });
 
+  /* Argent bloqué chez le transporteur */
+  const paidTest = o => /paye|paid|verse|regle/.test(String(o.carrier_payment_status || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+  const atCarrierOld = del.filter(o => !paidTest(o) && o.delivery_updated_at && now - new Date(o.delivery_updated_at).getTime() > 3 * 24 * H);
+  if (atCarrierOld.length) sigs.push({ cls: 'warn', t: 'Argent chez le transporteur depuis +3 jours : ' + atCarrierOld.length + ' commande(s)', d: ids(atCarrierOld) + ' — livrées mais pas encore reversées (' + sum(atCarrierOld) + ' DA).' });
+
   /* Annulations */
   if (data.length && can.length / data.length > 0.3) sigs.push({ cls: 'warn', t: 'Annulations élevées : ' + can.length + ' / ' + data.length + ' commandes (' + Math.round(100 * can.length / data.length) + ' %)', d: sum(can) + ' DA de commandes annulées.' });
 
@@ -682,6 +688,10 @@ async function loadOrders() {
   document.getElementById('d-conf-cnt').textContent = confRows.length + ' cmd';
   document.getElementById('d-del-amt').textContent = sumAmt(delRows) + ' DA';
   document.getElementById('d-del-cnt').textContent = delRows.length + ' cmd';
+  const carrierPaid = o => /paye|paid|verse|regle/.test(String(o.carrier_payment_status || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+  const atCarrier = delRows.filter(o => !carrierPaid(o));
+  document.getElementById('d-car-amt').textContent = sumAmt(atCarrier) + ' DA';
+  document.getElementById('d-car-cnt').textContent = atCarrier.length + ' cmd livrées non reversées';
   document.getElementById('d-ret-cnt').textContent = retRows.length + ' colis';
   document.getElementById('d-ret-amt').textContent = sumAmt(retRows) + ' DA';
   const canRows = byStatus(['cancelled']);
@@ -730,6 +740,7 @@ async function loadOrders() {
         <a href="https://easyandspeed.app/app/" target="_blank" rel="noopener">Easy and Speed</a>
       </div>
       ${o.delivery_status ? `<p class="muted">Livraison : ${esc(o.delivery_status)}${o.delivery_updated_at ? ' · ' + new Date(o.delivery_updated_at).toLocaleString('fr-FR') : ''}</p>` : ''}
+      ${o.carrier_payment_status ? `<p class="muted">Paiement transporteur : ${esc(o.carrier_payment_status)}</p>` : ''}
       <div class="order-actions">
         <select data-order="${o.id}">
           ${Object.entries(STATUS_LABELS).map(([v, l]) => `<option value="${v}" ${o.status === v ? 'selected' : ''}>${l}</option>`).join('')}
