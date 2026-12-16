@@ -271,6 +271,7 @@
         <div class="stat"><div class="lbl">Confirmées</div><div class="amt" id="d-conf-amt">0 DA</div><div class="cnt" id="d-conf-cnt">0 cmd</div></div>
         <div class="stat hot"><div class="lbl">Livrées — revenu réel</div><div class="amt" id="d-del-amt">0 DA</div><div class="cnt" id="d-del-cnt">0 cmd</div></div>
         <div class="stat"><div class="lbl">Retours</div><div class="amt" id="d-ret-cnt">0 colis</div><div class="cnt" id="d-ret-amt">0 DA</div></div>
+        <div class="stat"><div class="lbl">Annulées</div><div class="amt" id="d-can-cnt">0 cmd</div><div class="cnt" id="d-can-amt">0 DA</div></div>
         <div class="stat"><div class="lbl">Taux de livraison</div><div class="amt" id="d-rate-del">—</div><div class="cnt" id="d-rate-base">0 colis clôturés</div></div>
         <div class="stat"><div class="lbl">Taux de retour</div><div class="amt" id="d-rate-ret">—</div><div class="cnt">sur colis clôturés (livrés + retours)</div></div>
       </div>
@@ -609,6 +610,9 @@ async function loadOrders() {
   document.getElementById('d-del-cnt').textContent = delRows.length + ' cmd';
   document.getElementById('d-ret-cnt').textContent = retRows.length + ' colis';
   document.getElementById('d-ret-amt').textContent = sumAmt(retRows) + ' DA';
+  const canRows = byStatus(['cancelled']);
+  document.getElementById('d-can-cnt').textContent = canRows.length + ' cmd';
+  document.getElementById('d-can-amt').textContent = sumAmt(canRows) + ' DA';
   const closedParcels = delRows.length + retRows.length;
   document.getElementById('d-rate-base').textContent = closedParcels + ' colis clôturés';
   document.getElementById('d-rate-del').textContent = closedParcels ? Math.round(100 * delRows.length / closedParcels) + ' %' : '—';
