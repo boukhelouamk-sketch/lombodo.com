@@ -171,7 +171,7 @@
   .hbar .hl{width:118px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hbar .ht{flex:1;background:var(--line);border-radius:99px;height:12px;overflow:hidden}
   .hbar .hf{display:block;height:100%;background:var(--wine);border-radius:99px}
-  .hbar .hv{width:86px;flex:none;text-align:right;color:var(--muted)}
+  .hbar .hv{width:104px;flex:none;text-align:right;color:var(--muted)}
   #dz-map-wrap svg{width:100%;height:auto;display:block}
   .map-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0 4px}
   .map-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
@@ -388,9 +388,10 @@
         <div id="dz-map-wrap"></div>
         <div class="map-legend">
           <span><i style="background:#EFE9E1"></i>Aucune commande</span>
-          <span><i style="background:#D9A7B0"></i>1</span>
-          <span><i style="background:#A63A50"></i>2</span>
-          <span><i style="background:#6E0E20"></i>3 et +</span>
+          <span><i style="background:#D9A7B0"></i>1 confirmée</span>
+          <span><i style="background:#A63A50"></i>2 confirmées</span>
+          <span><i style="background:#6E0E20"></i>3 confirmées et +</span>
+          <span><i style="background:#CFC8BC"></i>Annulées seulement</span>
         </div>
         <div id="top-wilayas"></div>
       </div>
@@ -411,7 +412,7 @@
       </div>
 
       <div class="card">
-        <h3>Top couleurs (pièces)</h3>
+        <h3>Top couleurs (pièces confirmées)</h3>
         <div id="chart-colors"></div>
       </div>
 
@@ -873,31 +874,39 @@ function renderAnalytics(data) {
   const codeOf = o => { const m = String(o.wilaya || '').match(/^\s*(\d{1,2})/); return m ? parseInt(m[1], 10) : null; };
   const hbar = (label, val, max, txt) => `<div class="hbar"><span class="hl">${label}</span><span class="ht"><span class="hf" style="width:${max ? Math.round(100 * val / max) : 0}%"></span></span><span class="hv">${txt}</span></div>`;
 
-  /* Carte : commandes par wilaya (toutes statuts confondus) */
+  /* Carte : la couleur = commandes confirmées/expédiées/livrées seulement.
+     Une wilaya qui n'a que des annulées reste visible en gris, sans être
+     comptée comme une zone active ; le détail est dans l'infobulle. */
+  const CONFIRMED = ['confirmed', 'shipped', 'delivered'];
   const byWil = {};
   data.forEach(o => { const c = codeOf(o); if (!c) return;
-    const w = byWil[c] = byWil[c] || { n: 0, amt: 0, name: String(o.wilaya || '').replace(/^\s*\d+\s*[—-]\s*/, '') };
-    w.n++; w.amt += (o.total_dzd || 0); });
+    const w = byWil[c] = byWil[c] || { n: 0, can: 0, amt: 0, name: String(o.wilaya || '').replace(/^\s*\d+\s*[—-]\s*/, '') };
+    if (CONFIRMED.includes(o.status)) { w.n++; w.amt += (o.total_dzd || 0); }
+    else if (o.status === 'cancelled') w.can++; });
   if (window.DZ_MAP) {
-    const fillFor = n => n >= 3 ? '#6E0E20' : n === 2 ? '#A63A50' : n === 1 ? '#D9A7B0' : '#EFE9E1';
-    let s = `<svg viewBox="${DZ_MAP.viewBox}" role="img" aria-label="Carte des commandes par wilaya">`;
+    const fillFor = w => !w ? '#EFE9E1' : w.n >= 3 ? '#6E0E20' : w.n === 2 ? '#A63A50' : w.n === 1 ? '#D9A7B0' : '#CFC8BC';
+    let s = `<svg viewBox="${DZ_MAP.viewBox}" role="img" aria-label="Carte des commandes confirmées par wilaya">`;
     Object.entries(DZ_MAP.paths).forEach(([code, d]) => {
       const w = byWil[code];
-      s += `<path d="${d}" fill="${fillFor(w ? w.n : 0)}" stroke="#FCF8F4" stroke-width="1.2"><title>${w ? (esc(w.name) || ('Wilaya ' + code)) + ' — ' + w.n + ' commande(s) · ' + w.amt.toLocaleString('fr-FR') + ' DA' : 'Wilaya ' + code + ' — aucune commande'}</title></path>`;
+      const tip = w
+        ? (esc(w.name) || ('Wilaya ' + code)) + ' — ' + w.n + ' confirmée(s) · ' + w.amt.toLocaleString('fr-FR') + ' DA' + (w.can ? ' · ' + w.can + ' annulée(s)' : '')
+        : 'Wilaya ' + code + ' — aucune commande';
+      s += `<path d="${d}" fill="${fillFor(w)}" stroke="#FCF8F4" stroke-width="1.2"><title>${tip}</title></path>`;
     });
     Object.entries(byWil).forEach(([code, w]) => {
+      if (!w.n) return;
       const p = DZ_MAP.labels[code]; if (!p) return;
       s += `<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="#2B2B2B"/><text x="${p[0]}" y="${p[1] + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${code}</text>`;
     });
     document.getElementById('dz-map-wrap').innerHTML = s + '</svg>';
   }
-  const topW = Object.entries(byWil).sort((a, b) => b[1].n - a[1].n).slice(0, 6);
+  const topW = Object.entries(byWil).filter(([, w]) => w.n > 0).sort((a, b) => b[1].n - a[1].n || b[1].amt - a[1].amt).slice(0, 6);
   document.getElementById('top-wilayas').innerHTML = topW.length
-    ? topW.map(([code, w]) => hbar(esc(w.name) || ('Wilaya ' + code), w.n, topW[0][1].n, w.n + ' cmd')).join('')
-    : '<p class="muted">Aucune commande pour le moment.</p>';
+    ? topW.map(([code, w]) => hbar(esc(w.name) || ('Wilaya ' + code), w.n, topW[0][1].n, w.n + ' confirmée(s)')).join('')
+    : '<p class="muted">Aucune commande confirmée pour le moment.</p>';
 
   /* Revenu confirmé par jour (14 jours) */
-  const conf = data.filter(o => ['confirmed', 'shipped', 'delivered'].includes(o.status));
+  const conf = data.filter(o => CONFIRMED.includes(o.status));
   const perDay = [];
   for (let i = 13; i >= 0; i--) {
     const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
@@ -929,9 +938,9 @@ function renderAnalytics(data) {
     ? order.map(st => hbar(STATUS_LABELS[st] || st, cnt(st), data.length, cnt(st) + ' · ' + Math.round(100 * cnt(st) / data.length) + ' %')).join('')
     : '<p class="muted">Aucune commande pour le moment.</p>';
 
-  /* Top couleurs (pièces) */
+  /* Top couleurs : pièces confirmées seulement (les annulées faussaient le classement) */
   const byCol = {};
-  data.forEach(o => { if (o.color) byCol[o.color] = (byCol[o.color] || 0) + (Number(o.quantity) || 1); });
+  conf.forEach(o => { if (o.color) byCol[o.color] = (byCol[o.color] || 0) + (Number(o.quantity) || 1); });
   const topC = Object.entries(byCol).sort((a, b) => b[1] - a[1]).slice(0, 6);
   document.getElementById('chart-colors').innerHTML = topC.length
     ? topC.map(([c, n]) => hbar(esc(c), n, topC[0][1], n + ' pièces')).join('')
