@@ -166,6 +166,19 @@
     .pilotage-card:hover .pl-lbl,.pilotage-card:hover .pl-chev{opacity:1}
     .home-main{order:2;flex:1}
   }
+  /* Statistiques */
+  .hbar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+  .hbar .hl{width:118px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbar .ht{flex:1;background:var(--line);border-radius:99px;height:12px;overflow:hidden}
+  .hbar .hf{display:block;height:100%;background:var(--wine);border-radius:99px}
+  .hbar .hv{width:86px;flex:none;text-align:right;color:var(--muted)}
+  #dz-map-wrap svg{width:100%;height:auto;display:block}
+  .map-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0 4px}
+  .map-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+  .feed-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;align-items:flex-start}
+  .feed-item:last-child{border-bottom:0}
+  .feed-dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none}
+  .feed-item .ft{color:var(--muted);font-size:12px;white-space:nowrap}
 
   /* ---------- Bottom nav ---------- */
   .bottom-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
@@ -287,6 +300,7 @@
           <button class="menu-link" data-goto="view-signaux" title="Signaux"><svg class="pl-ico" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 21V4"/><path d="M4 4h13l-2.5 4L17 12H4"/></svg><span class="pl-lbl">Signaux</span><span class="pl-chev">›</span></button>
           <button class="menu-link" data-goto="view-compta" title="Comptabilité"><svg class="pl-ico" viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span class="pl-lbl">Comptabilité</span><span class="pl-chev">›</span></button>
           <button class="menu-link" data-goto="view-leads" title="Leads"><svg class="pl-ico" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span class="pl-lbl">Leads — بدّاو وما كملوش</span><span class="pl-chev">›</span></button>
+          <button class="menu-link" data-goto="view-stats" title="Statistiques"><svg class="pl-ico" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-9"/></svg><span class="pl-lbl">Statistiques</span><span class="pl-chev">›</span></button>
         </aside>
         <div class="home-main">
       <div class="dash-head">
@@ -362,6 +376,61 @@
     </section>
 
     <!-- Commandes -->
+    <section class="view" id="view-stats">
+      <div class="dash-head">
+        <div class="pulse"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-9"/></svg></div>
+        <h2>Statistiques</h2>
+      </div>
+      <p class="dash-sub">D'où viennent les commandes, quand elles arrivent, et comment elles avancent dans le temps</p>
+
+      <div class="card">
+        <h3>Carte des commandes — الولايات النشطة</h3>
+        <div id="dz-map-wrap"></div>
+        <div class="map-legend">
+          <span><i style="background:#EFE9E1"></i>Aucune commande</span>
+          <span><i style="background:#D9A7B0"></i>1</span>
+          <span><i style="background:#A63A50"></i>2</span>
+          <span><i style="background:#6E0E20"></i>3 et +</span>
+        </div>
+        <div id="top-wilayas"></div>
+      </div>
+
+      <div class="card">
+        <h3>Revenu confirmé — 14 derniers jours</h3>
+        <div id="chart-days"></div>
+      </div>
+
+      <div class="card">
+        <h3>Heures d'arrivée des commandes</h3>
+        <div id="chart-hours"></div>
+      </div>
+
+      <div class="card">
+        <h3>Parcours des commandes</h3>
+        <div id="chart-funnel"></div>
+      </div>
+
+      <div class="card">
+        <h3>Top couleurs (pièces)</h3>
+        <div id="chart-colors"></div>
+      </div>
+
+      <div class="card">
+        <h3>Suivi du temps</h3>
+        <div class="stats">
+          <div class="stat"><div class="lbl">Délai moyen de confirmation</div><div class="amt" id="tk-conf">—</div><div class="cnt">commande → confirmée</div></div>
+          <div class="stat"><div class="lbl">Temps moyen chez le transporteur</div><div class="amt" id="tk-carrier">—</div><div class="cnt">confirmée → dernier statut</div></div>
+          <div class="stat"><div class="lbl">Heure de pointe</div><div class="amt" id="tk-peak">—</div><div class="cnt">heure d'arrivée des commandes</div></div>
+          <div class="stat hot"><div class="lbl">Dernières 24 h</div><div class="amt" id="tk-24h">0</div><div class="cnt">commandes reçues</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Chronologie</h3>
+        <div id="timeline-feed"></div>
+      </div>
+    </section>
+
     <section class="view" id="view-orders">
       <div class="dash-head">
         <div class="pulse"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg></div>
@@ -474,6 +543,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="dz-map.js"></script>
 <script>
 const SUPABASE_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bmJpaHpibHhsd212aWhqc2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM3NDcsImV4cCI6MjExMjQ5OTc0N30.-7xU4PLdZ54jEGppzHfrWunRH1vaBQOf6KpStf50gc4';
@@ -797,6 +867,101 @@ function renderSignals(data) {
   el.innerHTML = sigs.map(s => `<div class="signal sig-${s.cls}"><span class="dot"></span><div><div class="t">${s.t}</div><div class="d">${s.d}</div></div></div>`).join('');
 }
 
+/* ---------- Statistiques : carte des wilayas, graphes, suivi du temps ---------- */
+function renderAnalytics(data) {
+  if (!document.getElementById('dz-map-wrap')) return;
+  const codeOf = o => { const m = String(o.wilaya || '').match(/^\s*(\d{1,2})/); return m ? parseInt(m[1], 10) : null; };
+  const hbar = (label, val, max, txt) => `<div class="hbar"><span class="hl">${label}</span><span class="ht"><span class="hf" style="width:${max ? Math.round(100 * val / max) : 0}%"></span></span><span class="hv">${txt}</span></div>`;
+
+  /* Carte : commandes par wilaya (toutes statuts confondus) */
+  const byWil = {};
+  data.forEach(o => { const c = codeOf(o); if (!c) return;
+    const w = byWil[c] = byWil[c] || { n: 0, amt: 0, name: String(o.wilaya || '').replace(/^\s*\d+\s*[—-]\s*/, '') };
+    w.n++; w.amt += (o.total_dzd || 0); });
+  if (window.DZ_MAP) {
+    const fillFor = n => n >= 3 ? '#6E0E20' : n === 2 ? '#A63A50' : n === 1 ? '#D9A7B0' : '#EFE9E1';
+    let s = `<svg viewBox="${DZ_MAP.viewBox}" role="img" aria-label="Carte des commandes par wilaya">`;
+    Object.entries(DZ_MAP.paths).forEach(([code, d]) => {
+      const w = byWil[code];
+      s += `<path d="${d}" fill="${fillFor(w ? w.n : 0)}" stroke="#FCF8F4" stroke-width="1.2"><title>${w ? (esc(w.name) || ('Wilaya ' + code)) + ' — ' + w.n + ' commande(s) · ' + w.amt.toLocaleString('fr-FR') + ' DA' : 'Wilaya ' + code + ' — aucune commande'}</title></path>`;
+    });
+    Object.entries(byWil).forEach(([code, w]) => {
+      const p = DZ_MAP.labels[code]; if (!p) return;
+      s += `<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="#2B2B2B"/><text x="${p[0]}" y="${p[1] + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${code}</text>`;
+    });
+    document.getElementById('dz-map-wrap').innerHTML = s + '</svg>';
+  }
+  const topW = Object.entries(byWil).sort((a, b) => b[1].n - a[1].n).slice(0, 6);
+  document.getElementById('top-wilayas').innerHTML = topW.length
+    ? topW.map(([code, w]) => hbar(esc(w.name) || ('Wilaya ' + code), w.n, topW[0][1].n, w.n + ' cmd')).join('')
+    : '<p class="muted">Aucune commande pour le moment.</p>';
+
+  /* Revenu confirmé par jour (14 jours) */
+  const conf = data.filter(o => ['confirmed', 'shipped', 'delivered'].includes(o.status));
+  const perDay = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
+    const rows = conf.filter(o => { const t = new Date(o.created_at); return t.getFullYear() === d.getFullYear() && t.getMonth() === d.getMonth() && t.getDate() === d.getDate(); });
+    perDay.push({ d, amt: rows.reduce((s, o) => s + (o.total_dzd || 0), 0), n: rows.length });
+  }
+  const bars = (series, labelFn, valFn, color) => {
+    const BW = 640, BH = 168, bw = BW / series.length, max = Math.max(1, ...series.map(valFn));
+    let s = `<svg viewBox="0 0 ${BW} ${BH}" style="width:100%;height:auto;display:block">`;
+    series.forEach((x, i) => {
+      const v = valFn(x), h = Math.round((BH - 36) * v / max), bx = i * bw + 4;
+      s += `<rect x="${bx}" y="${BH - 20 - h}" width="${bw - 8}" height="${h}" rx="4" fill="${v ? color : '#EFE9E1'}"><title>${labelFn(x)} — ${v}</title></rect>`;
+      if (v) s += `<text x="${bx + (bw - 8) / 2}" y="${BH - 26 - h}" text-anchor="middle" font-size="11" font-weight="700" fill="${color}">${v >= 1000 ? Math.round(v / 1000) + 'k' : v}</text>`;
+      s += `<text x="${bx + (bw - 8) / 2}" y="${BH - 6}" text-anchor="middle" font-size="10" fill="#8a7f76">${labelFn(x)}</text>`;
+    });
+    return s + '</svg>';
+  };
+  document.getElementById('chart-days').innerHTML = bars(perDay, x => x.d.getDate() + '/' + (x.d.getMonth() + 1), x => x.amt, '#6E0E20');
+
+  /* Heures d'arrivée */
+  const hrs = new Array(24).fill(0);
+  data.forEach(o => { hrs[new Date(o.created_at).getHours()]++; });
+  document.getElementById('chart-hours').innerHTML = bars(hrs.map((n, h) => ({ h, n })), x => (x.h % 3 === 0 ? x.h + 'h' : ''), x => x.n, '#A63A50');
+
+  /* Parcours (statuts) */
+  const order = ['new', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned'];
+  const cnt = st => data.filter(o => o.status === st).length;
+  document.getElementById('chart-funnel').innerHTML = data.length
+    ? order.map(st => hbar(STATUS_LABELS[st] || st, cnt(st), data.length, cnt(st) + ' · ' + Math.round(100 * cnt(st) / data.length) + ' %')).join('')
+    : '<p class="muted">Aucune commande pour le moment.</p>';
+
+  /* Top couleurs (pièces) */
+  const byCol = {};
+  data.forEach(o => { if (o.color) byCol[o.color] = (byCol[o.color] || 0) + (Number(o.quantity) || 1); });
+  const topC = Object.entries(byCol).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  document.getElementById('chart-colors').innerHTML = topC.length
+    ? topC.map(([c, n]) => hbar(esc(c), n, topC[0][1], n + ' pièces')).join('')
+    : '<p class="muted">Aucune commande pour le moment.</p>';
+
+  /* Suivi du temps */
+  const fmtDur = ms => { const h = ms / 3600000; if (h < 1) return Math.max(1, Math.round(ms / 60000)) + ' min'; if (h < 48) return (Math.round(h * 10) / 10) + ' h'; return (Math.round(h / 2.4) / 10) + ' j'; };
+  const avg = a => a.reduce((s, x) => s + x, 0) / a.length;
+  const confDelays = data.filter(o => o.confirmed_at).map(o => new Date(o.confirmed_at) - new Date(o.created_at)).filter(x => x >= 0);
+  document.getElementById('tk-conf').textContent = confDelays.length ? fmtDur(avg(confDelays)) : '—';
+  const carr = data.filter(o => o.confirmed_at && o.delivery_updated_at && ['shipped', 'delivered'].includes(o.status))
+    .map(o => new Date(o.delivery_updated_at) - new Date(o.confirmed_at)).filter(x => x >= 0);
+  document.getElementById('tk-carrier').textContent = carr.length ? fmtDur(avg(carr)) : '—';
+  const peak = hrs.indexOf(Math.max(...hrs));
+  document.getElementById('tk-peak').textContent = data.length ? peak + ' h' : '—';
+  document.getElementById('tk-24h').textContent = data.filter(o => Date.now() - new Date(o.created_at).getTime() < 24 * 3600000).length;
+
+  /* Chronologie */
+  const ev = [];
+  data.forEach(o => {
+    ev.push({ t: new Date(o.created_at), c: '#B45A6E', txt: `Commande #${o.id} reçue — ${esc(o.wilaya || '')} · ${esc(o.color || '')} ${esc(o.size || '')} ×${o.quantity || 1} · ${(o.total_dzd || 0).toLocaleString('fr-FR')} DA` });
+    if (o.confirmed_at) ev.push({ t: new Date(o.confirmed_at), c: '#2E7D32', txt: `Commande #${o.id} confirmée` });
+    if (o.delivery_updated_at && o.delivery_status) ev.push({ t: new Date(o.delivery_updated_at), c: '#6E0E20', txt: `Commande #${o.id} — livraison : ${esc(o.delivery_status)}` });
+  });
+  ev.sort((a, b) => b.t - a.t);
+  document.getElementById('timeline-feed').innerHTML = ev.length
+    ? ev.slice(0, 15).map(e => `<div class="feed-item"><span class="feed-dot" style="background:${e.c}"></span><span style="flex:1">${e.txt}</span><span class="ft">${e.t.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div>`).join('')
+    : '<p class="muted">Aucun événement pour le moment.</p>';
+}
+
 async function loadOrders() {
   const status = document.getElementById('orders-status');
   const list = document.getElementById('orders-list');
@@ -865,6 +1030,7 @@ async function loadOrders() {
   document.getElementById('d-rate-del').textContent = closedParcels ? Math.round(100 * delRows.length / closedParcels) + ' %' : '—';
   document.getElementById('d-rate-ret').textContent = closedParcels ? Math.round(100 * retRows.length / closedParcels) + ' %' : '—';
   renderSignals(data);
+  renderAnalytics(data);
 
   if (!data.length) {
     status.textContent = 'Aucune commande pour le moment.';
