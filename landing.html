@@ -534,6 +534,23 @@ buildGallery('crema');
 updateStock();
 if (window.LombodoTrack) LombodoTrack('view_color', { color: state.color });
 
+/* Ad colour deep-link (2026-12-16): each ad's URL carries ?c=<slug> so the
+   visitor lands with the colour from the ad already selected. Before this,
+   every ad click landed on the Creme default, so non-Creme ads leaked
+   conversions while the visitor hunted for the colour they had clicked. */
+(function () {
+  try {
+    var c = new URLSearchParams(location.search).get('c');
+    if (!c) return;
+    var BY_SLUG = { 'crema': 'كريمي', 'negro': 'أسود', 'marron': 'بني', 'taupe': 'بيج غامق', 'beige-claro': 'بيج فاتح', 'azul-gris': 'أزرق رمادي', 'gris-verde': 'تاوب رمادي', 'gris-fonce': 'رمادي غامق', 'blanco': 'أبيض' };
+    var ar = BY_SLUG[String(c).toLowerCase()];
+    if (ar && ar !== state.color) {
+      selectColor(ar);
+      if (window.LombodoTrack) LombodoTrack('view_color', { color: ar, source: 'ad_param' });
+    }
+  } catch (e) {}
+})();
+
 /* Customer reviews — DISPLAY ONLY on the landing (Supabase table lombodo_reviews).
    Submission is invite-only: after an order is delivered, the customer receives
    a private link to the review page; submitted reviews publish immediately. */
