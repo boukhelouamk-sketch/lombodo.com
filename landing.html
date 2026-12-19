@@ -210,11 +210,11 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
         <option value="" selected>— اختر ولايتك —</option>
       </select>
     </label>
-    <button type="button" id="extra-toggle" class="extra-toggle">+ البلدية وطريقة التوصيل والكمية</button>
-    <div id="extra-fields" hidden>
     <label>البلدية
       <input type="text" id="f-address" placeholder="اسم البلدية برك — نعيّطولك للتفاصيل">
     </label>
+    <button type="button" id="extra-toggle" class="extra-toggle">+ طريقة التوصيل والكمية</button>
+    <div id="extra-fields" hidden>
     <div class="form-grid">
     <label>طريقة التوصيل
       <select id="f-delivery" required>
@@ -711,22 +711,23 @@ function guideToForm() {
     if (window.LombodoTrack) LombodoTrack('guide_scroll', {});
   }
 }
-/* Secondary fields (commune, delivery method, quantity) start folded so
-   the form opens on name + phone + wilaya only; delivery defaults to
-   home and quantity to 1. The block opens on demand, and the submit
-   handler opens it automatically if the commune is missing. */
+/* Secondary fields (delivery method, quantity) start folded so the form
+   opens on name + phone + wilaya + commune only; delivery defaults to
+   home and quantity to 1. The commune is always visible (moved out of
+   the folded block 2026-12-19: it is required at submit, and hiding it
+   behind the toggle made customers abandon at the last step). */
 var extraBtn = document.getElementById('extra-toggle');
 var extraBox = document.getElementById('extra-fields');
 function openExtra() {
   if (!extraBox || !extraBox.hidden) return;
   extraBox.hidden = false;
-  extraBtn.textContent = '− البلدية وطريقة التوصيل والكمية';
+  extraBtn.textContent = '− طريقة التوصيل والكمية';
   if (window.LombodoTrack) LombodoTrack('field_focus', { field: 'extra' });
 }
 if (extraBtn && extraBox) {
   extraBtn.addEventListener('click', function () {
     if (extraBox.hidden) openExtra();
-    else { extraBox.hidden = true; extraBtn.textContent = '+ البلدية وطريقة التوصيل والكمية'; }
+    else { extraBox.hidden = true; extraBtn.textContent = '+ طريقة التوصيل والكمية'; }
   });
 }
 var checkoutStarted = false;
@@ -754,7 +755,6 @@ document.getElementById('order-form').addEventListener('submit', async function 
   if (submittingOrder) return;
   if (window.LombodoTrack) LombodoTrack('submit_attempt', { color: state.color, size: state.size, quantity: state.qty, wilaya: parseInt(document.getElementById('f-wilaya').value, 10) || 0, delivery: document.getElementById('f-delivery').value.indexOf('stopdesk') !== -1 ? 'stopdesk' : 'home', total: grandTotal() });
   if (!document.getElementById('f-address').value.trim()) {
-    openExtra();
     status.textContent = 'زيد اسم البلدية باش نكملو الطلب.';
     if (window.LombodoTrack) LombodoTrack('submit_error', { reason: 'missing_address' });
     document.getElementById('f-address').focus();
