@@ -126,6 +126,13 @@ button.submit { display: block; width: 100%; background: #15803D; color: #fff; f
 button.submit:hover, button.submit:active { background:#166534; }
 button.submit:disabled { opacity: .6; cursor: wait; }
 #order-status { text-align: center; margin-top: 10px; }
+#otp-box { background:#F7E9EC; border:1px solid #E9C3CB; border-radius:14px; padding:14px; margin-top:14px; text-align:center; }
+#otp-box .otp-title { font-weight:800; color:#6E0E20; font-size:16px; margin:0 0 6px; }
+#otp-box .otp-hint { color:#6d565d; font-size:13px; margin:0 0 10px; }
+#otp-code { text-align:center; font-size:24px; letter-spacing:8px; font-weight:800; background:#fff; }
+#otp-verify-btn { margin-top:10px; }
+#otp-resend-btn { background:none; border:0; color:#6E0E20; font-family:inherit; font-size:14px; font-weight:700; text-decoration:underline; cursor:pointer; margin-top:8px; }
+#otp-resend-btn:disabled { opacity:.5; cursor:wait; text-decoration:none; }
 .notes { text-align: center; color: #6d565d; font-size: 13px; margin-top: 10px; }
 table.size-guide { width: 100%; border-collapse: collapse; font-size: 15px; margin: 12px 0 4px; }
 table.size-guide caption { color: #6E0E20; font-weight: 700; margin-bottom: 8px; text-align: center; }
@@ -204,6 +211,9 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
     <label>رقم الهاتف
       <input type="tel" id="f-phone" required autocomplete="tel" inputmode="tel" pattern="(\+213|00213|0)(5|6|7)[0-9 .\-]{8,12}" title="رقم هاتف جزائري صحيح: 05 أو 06 أو 07 + 8 أرقام" placeholder="مثال: 0550123456">
     </label>
+    <label>أعد كتابة رقم الهاتف
+      <input type="tel" id="f-phone2" required autocomplete="off" inputmode="tel" placeholder="نفس الرقم مرة أخرى للتأكيد">
+    </label>
     </div>
     <label>الولاية
       <select id="f-wilaya" required>
@@ -235,6 +245,13 @@ src="https://www.facebook.com/tr?id=1568072157754810&ev=PageView&noscript=1"
     </div>
     <p class="total">المجموع: <strong id="total-show">8900 دج</strong> <span class="muted" id="delivery-note">التوصيل مجاني — الدفع عند الاستلام</span></p>
     <button type="submit" class="submit" id="submit-btn">أكّد الطلب — الدفع عند الاستلام</button>
+    <div id="otp-box" hidden>
+      <p class="otp-title">📲 تأكيد الرقم — خطوة أخيرة</p>
+      <p class="otp-hint">بعثنالك كود من 6 أرقام في واتساب على رقمك. كتبو هنا باش يتسجل طلبك. الكود صالح 10 دقائق.</p>
+      <input type="tel" id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" dir="ltr">
+      <button type="button" class="submit" id="otp-verify-btn">تأكيد الكود وإتمام الطلب</button>
+      <button type="button" id="otp-resend-btn">إعادة إرسال الكود</button>
+    </div>
     <p class="reassure">الدفع عند الاستلام — ما تخلّص والو دروك</p>
     <p class="muted" id="stock-line" style="text-align:center;margin-top:8px"></p>
 <details class="size-details"><summary>دليل المقاسات — اضغط باش تشوف مقاسك</summary>
@@ -747,6 +764,75 @@ function normalizePhoneDZ(raw) {
   else if (d.indexOf('213') === 0 && d.length === 12) d = '0' + d.slice(3);
   return /^0[567]\d{8}$/.test(d) ? d : null;
 }
+/* Order gateway (2026-12-22, anti-fake-orders pack): submissions go
+   through the order-otp Edge Function, which validates the phone,
+   checks the blacklist and the 24 h duplicate rule server-side, and —
+   once the WhatsApp OTP template is approved and OTP_ENABLED is set —
+   only creates the order after the customer enters the code received
+   on WhatsApp. TRANSITIONAL FALLBACK: if the function is unreachable
+   (not deployed yet / network), the legacy direct insert below is used
+   so the shop never breaks; it disappears once the lockdown lines at
+   the end of supabase/order-otp-2026-12-22.sql are run. */
+var OTP_FN_URL = 'https://ktnbihzblxlwmvihjsfc.supabase.co/functions/v1/order-otp';
+var pendingOtpId = null;
+var pendingOrderKey = null;
+var pendingPhone = null;
+
+function orderPayload(phone) {
+  return {
+    customer_name: document.getElementById('f-name').value.trim(),
+    phone: phone,
+    wilaya: document.getElementById('f-wilaya').value,
+    address: document.getElementById('f-address').value.trim(),
+    delivery_method: document.getElementById('f-delivery').value,
+    product: PRODUCT,
+    color: state.color,
+    size: state.size,
+    quantity: state.qty,
+    total_dzd: grandTotal(),
+    status: 'new'
+  };
+}
+function orderDone(phone, orderKey) {
+  try { localStorage.setItem('lombodo_last_order', JSON.stringify({ phone: phone, key: orderKey, at: Date.now() })); } catch (err) {}
+  if (window.fbq) fbq('track', 'Purchase', { content_name: PRODUCT, value: grandTotal(), currency: 'DZD' });
+  if (window.LombodoTrack) LombodoTrack('submit_success', { color: state.color, size: state.size, quantity: state.qty, total: grandTotal() });
+  if (window.LombodoTrackFlush) LombodoTrackFlush();
+  window.location.href = 'thanks.html';
+}
+async function legacyInsert(phone, orderKey, status) {
+  var res = await fetch(SB_URL, {
+    method: 'POST',
+    headers: {
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=minimal'
+    },
+    body: JSON.stringify(orderPayload(phone))
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  orderDone(phone, orderKey);
+}
+async function otpCall(body) {
+  var res = await fetch(OTP_FN_URL, {
+    method: 'POST',
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return await res.json();
+}
+var OTP_ERRORS = {
+  invalid_phone: 'رقم الهاتف غير صحيح. دخّل رقم جزائري يبدأ بـ 05 أو 06 أو 07 وفيه 10 أرقام، مثال: 0550123456',
+  missing_fields: 'كمّل جميع الخانات المطلوبة باش نكملو الطلب.',
+  blocked: 'تعذّر تسجيل هاد الطلب بهاد الرقم. إذا كنت بالصح باغي تطلب، عيّطلنا ولا جرّب برقم آخر.',
+  duplicate: 'عندك طلب بنفس الرقم ونفس اللون والمقاس في آخر 24 ساعة. ما تعاودش الإرسال، غادي نعيّطولك للتأكيد.',
+  too_many_codes: 'طلبت بزاف ديال الأكواد في وقت قصير. استنى شوية وعاود المحاولة.',
+  send_failed: 'تعذّر إرسال كود التأكيد لواتساب تاعك. تحقق من الرقم ومن الاتصال وعاود المحاولة.',
+  insert_failed: 'تعذّر تسجيل الطلب. عاود المحاولة بعد لحظات.',
+  server_error: 'تعذّر إرسال الطلب. تحقق من الاتصال وحاول مجددًا.'
+};
 var submittingOrder = false;
 document.getElementById('order-form').addEventListener('submit', async function (e) {
   e.preventDefault();
@@ -762,9 +848,16 @@ document.getElementById('order-form').addEventListener('submit', async function 
   }
   var phone = normalizePhoneDZ(document.getElementById('f-phone').value);
   if (!phone) {
-    status.textContent = 'رقم الهاتف غير صحيح. دخّل رقم جزائري يبدأ بـ 05 أو 06 أو 07 وفيه 10 أرقام، مثال: 0550123456';
+    status.textContent = OTP_ERRORS.invalid_phone;
     if (window.LombodoTrack) LombodoTrack('submit_error', { reason: 'invalid_phone' });
     document.getElementById('f-phone').focus();
+    return;
+  }
+  var phone2 = normalizePhoneDZ(document.getElementById('f-phone2').value);
+  if (!phone2 || phone2 !== phone) {
+    status.textContent = 'الرقم في الخانة الثانية ما يطابقش الرقم الأول. عاود كتابتو بنفس الطريقة.';
+    if (window.LombodoTrack) LombodoTrack('submit_error', { reason: 'phone_mismatch' });
+    document.getElementById('f-phone2').focus();
     return;
   }
   var orderKey = phone + '|' + state.color + '|' + state.size + '|' + state.qty;
@@ -785,40 +878,96 @@ document.getElementById('order-form').addEventListener('submit', async function 
   btn.disabled = true;
   status.textContent = 'جارٍ إرسال طلبك…';
   try {
-    var res = await fetch(SB_URL, {
-      method: 'POST',
-      headers: {
-        'apikey': SB_KEY,
-        'Authorization': 'Bearer ' + SB_KEY,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=minimal'
-      },
-      body: JSON.stringify({
-        customer_name: document.getElementById('f-name').value.trim(),
-        phone: phone,
-        wilaya: document.getElementById('f-wilaya').value,
-        address: document.getElementById('f-address').value.trim(),
-        delivery_method: document.getElementById('f-delivery').value,
-        product: PRODUCT,
-        color: state.color,
-        size: state.size,
-        quantity: state.qty,
-        total_dzd: grandTotal(),
-        status: 'new'
-      })
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    try { localStorage.setItem('lombodo_last_order', JSON.stringify({ phone: phone, key: orderKey, at: Date.now() })); } catch (err) {}
-    if (window.fbq) fbq('track', 'Purchase', { content_name: PRODUCT, value: grandTotal(), currency: 'DZD' });
-    if (window.LombodoTrack) LombodoTrack('submit_success', { color: state.color, size: state.size, quantity: state.qty, total: grandTotal() });
-    if (window.LombodoTrackFlush) LombodoTrackFlush();
-    window.location.href = 'thanks.html';
+    var out;
+    try {
+      out = await otpCall({ action: 'start', order: orderPayload(phone) });
+    } catch (fnErr) {
+      // Function unreachable -> transitional fallback (see note above).
+      if (window.LombodoTrack) LombodoTrack('submit_error', { reason: 'otp_fn_fallback' });
+      await legacyInsert(phone, orderKey, status);
+      return;
+    }
+    if (!out || !out.ok) {
+      var msg = (out && OTP_ERRORS[out.error]) || OTP_ERRORS.server_error;
+      status.textContent = msg;
+      if (window.LombodoTrack) LombodoTrack('submit_error', { reason: 'otp_' + ((out && out.error) || 'unknown') });
+      submittingOrder = false;
+      btn.disabled = false;
+      return;
+    }
+    if (out.mode === 'otp') {
+      pendingOtpId = out.pending_id;
+      pendingOrderKey = orderKey;
+      pendingPhone = phone;
+      document.getElementById('otp-box').hidden = false;
+      btn.hidden = true;
+      status.textContent = 'وصلّك الكود في واتساب — كتبو هنا باش يكمل الطلب.';
+      document.getElementById('otp-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('otp-code').focus();
+      submittingOrder = false;
+      return;
+    }
+    orderDone(phone, orderKey);
   } catch (err) {
     status.textContent = 'تعذّر إرسال الطلب. تحقق من الاتصال وحاول مجددًا.';
     if (window.LombodoTrack) LombodoTrack('submit_error', { reason: 'network' });
     submittingOrder = false;
     btn.disabled = false;
   }
+});
+document.getElementById('otp-verify-btn').addEventListener('click', async function () {
+  var status = document.getElementById('order-status');
+  var vbtn = document.getElementById('otp-verify-btn');
+  var code = document.getElementById('otp-code').value.replace(/\D/g, '');
+  if (!pendingOtpId) return;
+  if (code.length !== 6) {
+    status.textContent = 'الكود فيه 6 أرقام — كتبو كامل كيما وصلك في واتساب.';
+    document.getElementById('otp-code').focus();
+    return;
+  }
+  vbtn.disabled = true;
+  status.textContent = 'جارٍ التحقق من الكود…';
+  try {
+    var out = await otpCall({ action: 'verify', pending_id: pendingOtpId, code: code });
+    if (out && out.ok) { orderDone(pendingPhone, pendingOrderKey); return; }
+    var msgs = {
+      wrong_code: 'الكود غير صحيح.' + (out && typeof out.attempts_left === 'number' ? ' بقاو ليك ' + out.attempts_left + ' محاولات.' : ''),
+      expired: 'الكود انتهت صلاحيتو (10 دقائق). اطلب كود جديد.',
+      too_many_attempts: 'تجاوزت عدد المحاولات. اطلب كود جديد.',
+      closed: 'هاد التأكيد تسدّ. عاود إرسال الطلب من جديد.',
+      not_found: 'ما لقينا حتى تأكيد بهاد الكود. عاود إرسال الطلب.'
+    };
+    status.textContent = (out && msgs[out.error]) || 'تعذّر التحقق. عاود المحاولة.';
+    if (window.LombodoTrack) LombodoTrack('submit_error', { reason: 'otp_verify_' + ((out && out.error) || 'unknown') });
+  } catch (err) {
+    status.textContent = 'تعذّر التحقق. تحقق من الاتصال وعاود المحاولة.';
+  }
+  vbtn.disabled = false;
+});
+document.getElementById('otp-resend-btn').addEventListener('click', async function () {
+  var status = document.getElementById('order-status');
+  var rbtn = document.getElementById('otp-resend-btn');
+  if (!pendingOtpId) return;
+  rbtn.disabled = true;
+  try {
+    var out = await otpCall({ action: 'resend', pending_id: pendingOtpId });
+    if (out && out.ok) {
+      status.textContent = 'تعاود تبعث الكود في واتساب. كتبو هنا.';
+      document.getElementById('otp-code').value = '';
+      document.getElementById('otp-code').focus();
+    } else {
+      var msgs = {
+        resend_too_soon: 'استنى دقيقة على الأقل قبل إعادة الإرسال.',
+        too_many_resends: 'وصلت للحد الأقصى ديال إعادة الإرسال. عاود إرسال الطلب من بعد.',
+        send_failed: 'تعذّر إعادة إرسال الكود. عاود المحاولة.',
+        closed: 'هاد التأكيد تسدّ. عاود إرسال الطلب من جديد.'
+      };
+      status.textContent = (out && msgs[out.error]) || 'تعذّرت إعادة الإرسال.';
+    }
+  } catch (err) {
+    status.textContent = 'تعذّرت إعادة الإرسال. تحقق من الاتصال.';
+  }
+  setTimeout(function () { rbtn.disabled = false; }, 5000);
 });
 </script>
 </body>

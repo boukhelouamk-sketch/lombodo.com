@@ -301,6 +301,7 @@
           <button class="menu-link" data-goto="view-compta" title="Comptabilité"><svg class="pl-ico" viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span class="pl-lbl">Comptabilité</span><span class="pl-chev">›</span></button>
           <button class="menu-link" data-goto="view-leads" title="Leads"><svg class="pl-ico" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span class="pl-lbl">Leads — بدّاو وما كملوش</span><span class="pl-chev">›</span></button>
           <button class="menu-link" data-goto="view-stats" title="Statistiques"><svg class="pl-ico" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-9"/></svg><span class="pl-lbl">Statistiques</span><span class="pl-chev">›</span></button>
+          <button class="menu-link" id="blocked-menu-link" data-goto="view-blocked" title="Numéros bloqués"><svg class="pl-ico" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg><span class="pl-lbl">Numéros bloqués — الأرقام المحظورة</span><span class="pl-chev">›</span></button>
         </aside>
         <div class="home-main">
       <div class="dash-head">
@@ -429,6 +430,26 @@
       <div class="card">
         <h3>Chronologie</h3>
         <div id="timeline-feed"></div>
+      </div>
+    </section>
+
+    <!-- Numéros bloqués (anti-fake-orders, 2026-12-22) -->
+    <section class="view" id="view-blocked">
+      <div class="dash-head">
+        <div class="pulse"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg></div>
+        <h2>Numéros bloqués</h2>
+      </div>
+      <p class="dash-sub">الأرقام اللي قالو لنيهد «ما درتش الطلب». أي رقم هنا يترفض طلبو في صفحة الطلب قبل ما يتسجل. الحظر يتحقق في السيرفر (fonction order-otp).</p>
+      <div class="card">
+        <h3>Ajouter un numéro</h3>
+        <div class="input-row"><input id="blocked-phone" type="tel" inputmode="tel" placeholder="0550123456"></div>
+        <div class="input-row"><input id="blocked-reason" type="text" placeholder="Raison (optionnel) — مثال: قال ما دارش الطلب"></div>
+        <button id="blocked-add" class="btn" style="margin-top:10px">Bloquer ce numéro</button>
+        <p id="blocked-status" class="muted center"></p>
+      </div>
+      <div class="card">
+        <h3>Liste actuelle</h3>
+        <div id="blocked-list"><p class="dash-sub">Chargement…</p></div>
       </div>
     </section>
 
@@ -571,6 +592,10 @@ function applyRole(user) {
   if (euView && !isOwner) euView.classList.remove('active');
   const productsView = document.getElementById('view-products');
   if (productsView && !isOwner) productsView.classList.remove('active');
+  const blockedLink = document.getElementById('blocked-menu-link');
+  if (blockedLink) blockedLink.style.display = isOwner ? '' : 'none';
+  const blockedView = document.getElementById('view-blocked');
+  if (blockedView && !isOwner) blockedView.classList.remove('active');
   const stats = document.getElementById('stats-grid');
   if (stats) stats.style.display = isOwner ? '' : 'none';
   document.getElementById('hello-name').textContent = isOwner ? 'Mohammed' : 'Nihed';
@@ -606,6 +631,60 @@ document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('clic
   document.querySelectorAll('.nav-item').forEach(i => i.classList.toggle('active', i.dataset.view === 'view-menu'));
   window.scrollTo(0, 0);
 }));
+
+/* ---------- Numéros bloqués (anti-fake-orders, 2026-12-22) ----------
+   Table lombodo_blocked_phones (voir supabase/order-otp-2026-12-22.sql).
+   Propriétaire uniquement (RLS + masquage dans applyRole). */
+function normalizeBlockedPhone(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.indexOf('00213') === 0) d = '0' + d.slice(5);
+  else if (d.indexOf('213') === 0 && d.length === 12) d = '0' + d.slice(3);
+  return /^0[567]\d{8}$/.test(d) ? d : null;
+}
+async function loadBlocked() {
+  const box = document.getElementById('blocked-list');
+  if (!box) return;
+  const { data, error } = await supabaseClient.from('lombodo_blocked_phones').select('phone,reason,created_at').order('created_at', { ascending: false });
+  if (error) {
+    box.innerHTML = '<p class="dash-sub">Table introuvable — lancez d\'abord le SQL <strong>supabase/order-otp-2026-12-22.sql</strong> dans Supabase (SQL Editor).</p>';
+    return;
+  }
+  if (!data || !data.length) { box.innerHTML = '<p class="dash-sub">Aucun numéro bloqué.</p>'; return; }
+  box.innerHTML = '';
+  data.forEach(row => {
+    const div = document.createElement('div');
+    div.className = 'refresh-row';
+    const when = row.created_at ? new Date(row.created_at).toLocaleDateString('fr-DZ') : '';
+    div.innerHTML = '<span><strong dir="ltr">' + row.phone + '</strong>' + (row.reason ? ' — ' + String(row.reason).replace(/</g, '&lt;') : '') + (when ? ' <span class="muted">(' + when + ')</span>' : '') + '</span>';
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-ghost';
+    btn.textContent = 'Débloquer';
+    btn.addEventListener('click', async () => {
+      if (!confirm('Débloquer le ' + row.phone + ' ?')) return;
+      const { error: delErr } = await supabaseClient.from('lombodo_blocked_phones').delete().eq('phone', row.phone);
+      document.getElementById('blocked-status').textContent = delErr ? ('Erreur : ' + delErr.message) : (row.phone + ' débloqué.');
+      loadBlocked();
+    });
+    div.appendChild(btn);
+    box.appendChild(div);
+  });
+}
+const blockedGoto = document.getElementById('blocked-menu-link');
+if (blockedGoto) blockedGoto.addEventListener('click', loadBlocked);
+const blockedAddBtn = document.getElementById('blocked-add');
+if (blockedAddBtn) blockedAddBtn.addEventListener('click', async () => {
+  const status = document.getElementById('blocked-status');
+  const phone = normalizeBlockedPhone(document.getElementById('blocked-phone').value);
+  if (!phone) { status.textContent = 'Numéro invalide : 05, 06 ou 07 + 8 chiffres.'; return; }
+  const reason = document.getElementById('blocked-reason').value.trim();
+  const { data: userData } = await supabaseClient.auth.getUser();
+  const { error } = await supabaseClient.from('lombodo_blocked_phones').insert({ phone, reason: reason || null, created_by: (userData && userData.user && userData.user.email) || null });
+  if (error) { status.textContent = 'Erreur : ' + error.message; return; }
+  status.textContent = phone + ' bloqué.';
+  document.getElementById('blocked-phone').value = '';
+  document.getElementById('blocked-reason').value = '';
+  loadBlocked();
+});
 document.getElementById('eye-btn').addEventListener('click', () => {
   const input = document.getElementById('login-password');
   input.type = input.type === 'password' ? 'text' : 'password';
